@@ -884,3 +884,18 @@ Readings (n=10 per cell, run-to-run noise ~+-2/10):
   lifted -> the frozen-VLM radio fine-tune does not follow how-to language (H1-type result for M2').
 - Scene: rotation tolerated (6/10); clutter (3/10) and partial occlusion (2/10) hurt -> targets for the scripted
   perturbed-demo fine-tune. Paraphrase 3/10 vs base 6/10 is within noise but worth re-checking.
+
+## Scripted perturbed demos + ft-cont2 (2026-11-28 afternoon)
+- Generation (unit after-suite, steering/gen_scripted_demos.py, PressAssist v4 scripted, training instances 1-80,
+  30 attempts per config, success-only): yaw0 10/30, yaw45 3/9 so far (~1/3 yield; 3/4 on the val setups).
+  Failure analysis (yaw0): almost all failures = radio-moved abort; first abort usually while the arm sweeps toward a
+  button on the far side of the radio (face < 0: front points away), then immediate re-aborts while still in contact.
+- PressAssist v5 (opt-in STEER_PRESS_V5=1, not used by the running generation): lift waypoint 12 cm above the
+  pre-press point, "go around" (radial back-out to 1.2 m, arc to the radio's front side) when face < 0.3, retreat
+  (arm home + base back) after an abort. Untested in sim.
+- mentor_ft.py: --extra-roots "dir:repeat,..." (MixDataset oversampling) and --init-from; scripted demos load through
+  MentorRadioDataset (same 61-d state / 32x23 chunks / 3 cams) - CPU-checked.
+- Queued (unit after-gen, /home/behavior/ext/logs/after_gen.sh): ft-cont2 = init ft-cont 5999, original demos +
+  all scripted configs x5, 3000 steps, bs32, lr 1e-5 (warmup 200), prefix stop-grad; then val20 (runs/ft/
+  ftcont2_val20) and suite cells S1/S2/S4/L_garbage/L2_right/L3_para (runs/suite/ft_cont2_2999).
+  Question: do scripted perturbed demos raise S1/S2 success, and what happens to language following?
