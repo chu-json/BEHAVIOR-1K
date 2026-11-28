@@ -24,6 +24,9 @@ CONFIGS = {
     "yaw-45": ["--radio-yaw-deg", "-45"],
     "yaw90": ["--radio-yaw-deg", "90"],
     "yaw-90": ["--radio-yaw-deg", "-90"],
+    "yaw90v5": ["--radio-yaw-deg", "90"],  # run with STEER_PRESS_V5=1 (go-around)
+    "yaw-90v5": ["--radio-yaw-deg", "-90"],
+    "yaw45v5": ["--radio-yaw-deg", "45"],
     "clutter6": ["--clutter", "6"],
     "occluder": ["--occluder"],
 }
@@ -47,7 +50,10 @@ def main():
         rflags = ["--press-assist", "--record-demos", out, "--record-only-success", *CONFIGS[cfg]]
         if cfg != "yaw0":
             rflags += ["--perturb-seed", str(k)]
-        run(cfg, [], rflags, pairs, args.steps, f"{EXT}/runs/scripted_demos", {"STEER_PRESS_SCRIPTED": "1"}, server)
+        env = {"STEER_PRESS_SCRIPTED": "1"}
+        if cfg.endswith("v5"):
+            env["STEER_PRESS_V5"] = "1"
+        run(cfg, [], rflags, pairs, args.steps, f"{EXT}/runs/scripted_demos", env, server)
 
 
 if __name__ == "__main__":
