@@ -106,8 +106,27 @@ def make_config(exp="debug", batch_size=32, steps=6000, peak_lr=2.5e-5, warmup=1
     )
 
 
-def install_dataset(exclude=mentor_data.HOLDOUT):
-    """Swap the mentor's LeRobot B1K dataset for ours; their transform_dataset/TorchDataLoader still run."""
+class MixDataset:
+    """Concatenation of datasets, each repeated an integer number of times (oversampling small scripted sets)."""
+
+    def __init__(self, parts):
+        self.parts = parts  # [(dataset, repeat)]
+        self.index = []
+        for k, (d, rep) in enumerate(parts):
+            self.index += [(k, i) for _ in range(rep) for i in range(len(d))]
+
+    def __len__(self):
+        return len(self.index)
+
+    def __getitem__(self, j):
+        k, i = self.index[j]
+        return self.parts[k][0][i]
+
+
+def install_dataset(exclude=mentor_data.HOLDOUT, extra_roots=""):
+    """Swap the mentor's LeRobot B1K dataset for ours; their transform_dataset/TorchDataLoader still run.
+    extra_roots: "dir:repeat,dir:repeat" of additional demo dirs (e.g. scripted perturbed demos, steering/
+    demo_recorder.py format), mixed in with the original demos, each repeated `repeat` times."""
     from openpi.training import data_loader as _dl
 
     prompt = radio_prompt()
@@ -115,7 +134,17 @@ def install_dataset(exclude=mentor_data.HOLDOUT):
     def create_b1k_dataset(data_config, action_horizon, *a, **k):
         ds = mentor_data.MentorRadioDataset(prompt, action_horizon=action_horizon, exclude=exclude)
         logging.info(f"MentorRadioDataset: {len(ds.ds.episodes)} episodes, {len(ds)} frames (held out {exclude})")
-        return ds
+        if not extra_roots:
+            return ds
+        parts = [(ds, 1)]
+        for spec in extra_roots.split(","):
+            root, rep = spec.rsplit(":", 1)
+            d = mentor_data.MentorRadioDataset(prompt, action_horizon=action_horizon, exclude=(), root=root)
+            parts.append((d, int(rep)))
+            logging.info(f"  + {root}: {len(d.ds.episodes)} episodes, {len(d)} frames x{rep}")
+        mix = MixDataset(parts)
+        logging.info(f"MixDataset: {len(mix)} samples")
+        return mix
 
     _dl.create_b1k_dataset = create_b1k_dataset
 
@@ -210,11 +239,12 @@ def cmd_train(args):
     cfg = make_config(exp=args.exp, batch_size=args.batch_size, steps=args.steps, peak_lr=args.lr,
                       warmup=args.warmup, save_interval=args.save_interval, keep_period=args.keep_period,
                       log_interval=args.log_interval, workers=args.workers, seed=args.seed, resume=args.resume,
-                      overwrite=args.overwrite)  # fmt: skip
+                      overwrite=args.overwrite,
+                      **({"init_params": args.init_from} if args.init_from else {}))  # fmt: skip
     os.makedirs(CKPT_BASE, exist_ok=True)
     with open(os.path.join(CKPT_BASE, f"{args.exp}.args.json"), "w") as f:
         json.dump({**vars(args), "config": repr(cfg)}, f, indent=2, default=str)
-    install_dataset()
+    install_dataset(extra_roots=args.extra_roots)
     if args.prefix_stopgrad:
         install_prefix_stopgrad(cfg)
     train = load_train_module()
@@ -413,6 +443,8 @@ def main():
     t.add_argument("--workers", type=int, default=1)
     t.add_argument("--seed", type=int, default=42)
     t.add_argument("--prefix-stopgrad", action="store_true")
+    t.add_argument("--extra-roots", default="", help='extra demo dirs "dir:repeat,..." mixed into training')
+    t.add_argument("--init-from", default=None, help="params dir to initialise from (default: released params)")
     t.add_argument("--params-only-save", action="store_true", help="save params (+step) only, no optimizer state")
     t.add_argument("--resume", action="store_true")
     t.add_argument("--overwrite", action="store_true")
