@@ -145,12 +145,20 @@ class PressAssist:
         mode="torso",
         approach_max=0.85,
         radio_abort_m=0.03,
+        lift_m=0.12,
+        around_face=0.3,
+        around_r=1.2,
+        retreat_steps=40,
     ):
         self.ev = evaluator
         self.p = dict(locals())
         del self.p["self"], self.p["evaluator"]
         if os.environ.get("STEER_PRESS_SCRIPTED"):  # debugging / scripted demos: take over at once, no policy
             self.p.update(always=True, near_m=10.0, min_policy_steps=0, base_steps=1500)
+        if not os.environ.get("STEER_PRESS_V5"):  # v5 features (lift waypoint, go-around, retreat) are opt-in
+            self.p.update(lift_m=0.0, around_face=-9.0, retreat_steps=0)
+        else:
+            self.p["base_steps"] = max(self.p["base_steps"], 900)
         if os.environ.get("STEER_PRESS_MODE"):
             self.p["mode"] = os.environ["STEER_PRESS_MODE"]
         self.ik = ArmIK()
@@ -227,6 +235,11 @@ class PressAssist:
             yaw_goal = math.atan2(-float(to_robot[1]), -float(to_robot[0]))  # look at the button
             P["torso"] = torso0.copy()
         P["goal"] = (None, None, yaw_goal)
+        # v5: if the button faces away from the robot, first back out to around_r from the radio and circle to its front
+        P["wps"] = []
+        if self.p["mode"] == "torso" and facing < self.p["around_face"]:
+            P["wps"] = ["radial", "arc"]
+        P["front_angle"] = math.atan2(float(n[1]), float(n[0]))
         self.plan = P
         self.log.append(f"t{self.step}:{side},{self.p['mode']},d={d[side]:.3f},face={facing:.2f}")
 
@@ -247,7 +260,12 @@ class PressAssist:
             q_press, r_press = self.ik.solve(side, P["torso"], q_pre, press_b)
             x_pre, x_press = np.r_[P["torso"], q_pre], np.r_[P["torso"], q_press]
         else:
-            x_pre, r_pre = self.ik.solve_full(side, x0, pre_b)
+            if self.p["lift_m"] > 0:
+                x_lift, _ = self.ik.solve_full(side, x0, pre_b + np.array([0.0, 0.0, self.p["lift_m"]]))
+                P["x_lift"] = x_lift
+            else:
+                x_lift = x0
+            x_pre, r_pre = self.ik.solve_full(side, x_lift, pre_b)
             x_press, r_press = self.ik.solve_full(side, x_pre, press_b)
         P.update(x0=x0, x_pre=x_pre, x_press=x_press)
         self.log.append(
@@ -286,12 +304,43 @@ class PressAssist:
             eyaw = _wrap(self.plan["goal"][2] - _yaw(robot.get_position_orientation()[1]))
             done = math.hypot(fx, fy) < 0.02 and abs(eyaw) < math.radians(4)
             return (clip(1.5 * fx, 0.25), clip(1.5 * fy, 0.25), clip(2.0 * eyaw, 0.5)), done
+        if self.plan["wps"]:
+            return self._waypoint_cmd(robot, radio), False
         eyaw = math.atan2(tb[1], tb[0])
         dist = math.hypot(tb[0], tb[1])
         far = dist - (self.p["approach_max"] - 0.1)
         v = clip(1.5 * far, 0.2) if dist > self.p["approach_max"] and abs(eyaw) < math.radians(20) else 0.0
         done = abs(eyaw) < math.radians(5) and dist <= self.p["approach_max"]
         return (v, 0.0, clip(2.0 * eyaw, 0.5)), done
+
+    def _waypoint_cmd(self, robot, radio):
+        """v5 'go around': radial back-out to around_r, then an arc at around_r to the radio's front side, always
+        looking at the radio. World-frame P-control on a moving target, converted to a robot-frame holonomic command."""
+        P, R = self.plan, self.p["around_r"]
+        c = radio.get_position_orientation()[0].cpu().float()[:2]
+        pos, quat = robot.get_position_orientation()
+        x, y, yaw = float(pos[0]), float(pos[1]), _yaw(quat)
+        ang = math.atan2(y - float(c[1]), x - float(c[0]))
+        r = math.hypot(x - float(c[0]), y - float(c[1]))
+        wp = P["wps"][0]
+        if wp == "radial":
+            tgt_ang = ang
+            if abs(r - R) < 0.05:
+                P["wps"].pop(0)
+                self.log.append(f"t{self.step}:wp_radial_ok")
+        else:
+            d = _wrap(P["front_angle"] - ang)
+            tgt_ang = ang + max(-0.25, min(0.25, d))
+            if abs(d) < 0.1 and abs(r - R) < 0.08:
+                P["wps"].pop(0)
+                self.log.append(f"t{self.step}:wp_arc_ok")
+        gx, gy = float(c[0]) + R * math.cos(tgt_ang), float(c[1]) + R * math.sin(tgt_ang)
+        ex, ey = gx - x, gy - y
+        cy, sy = math.cos(yaw), math.sin(yaw)
+        fx, fy = cy * ex + sy * ey, -sy * ex + cy * ey
+        eyaw = _wrap(math.atan2(float(c[1]) - y, float(c[0]) - x) - yaw)
+        clip = lambda v, m: max(-m, min(m, v))  # noqa: E731
+        return (clip(1.5 * fx, 0.25), clip(1.5 * fy, 0.25), clip(2.0 * eyaw, 0.5))
 
     def _radio_moved(self, radio):
         return float(th.linalg.norm(radio.get_position_orientation()[0].cpu().float() - self.plan["radio0"]))
@@ -317,12 +366,16 @@ class PressAssist:
                     return forward(*args, **kwargs)
             self.t += 1
             P, m = self.plan, p["move_steps"]
-            if self.state in ("base", "pre") and self._radio_moved(radio) > p["radio_abort_m"]:
+            if self.state in ("base", "lift", "pre") and self._radio_moved(radio) > p["radio_abort_m"]:
                 self.log.append(f"t{self.step}:abort_radio_moved({self._radio_moved(radio):.3f})")
-                self.state = "policy"
-                self._segment()
-                self.ev.policy.reset()
-                return forward(*args, **kwargs)
+                self.state, self.t = "retreat", 0
+                return self._action(robot, np.r_[P["torso0"], P["arm_hold"][P["side"]]], gripper=1.0, base=(-0.15, 0, 0))
+            if self.state == "retreat":  # v5: arm back to its hold pose and base backs off before handing back
+                if self.t >= p["retreat_steps"]:
+                    self.state = "policy"
+                    self._segment()
+                    self.ev.policy.reset()
+                return self._action(robot, np.r_[P["torso0"], P["arm_hold"][P["side"]]], gripper=1.0, base=(-0.15, 0, 0))
             if self.state == "base":
                 cmd, done = self._base_cmd(robot, radio, button)
                 self._done_n = self._done_n + 1 if done else 0
@@ -330,8 +383,14 @@ class PressAssist:
                     done = self._done_n >= 10
                     self.log.append(f"t{self.step}:base_{'ok' if done else 'timeout'}")
                     self._ik(robot, radio, button)
-                    self.state, self.t = "pre", 0
+                    self.state, self.t = ("lift" if "x_lift" in P else "pre"), 0
                     return self._action(robot)
+            if self.state == "lift":
+                a = min(1.0, self.t / m)
+                if self.t >= m + 5:
+                    self.state, self.t = "pre", 0
+                    P["x0"] = P["x_lift"]
+                return self._action(robot, (1 - a) * P["x0"] + a * P["x_lift"])
                 return self._action(robot, base=cmd)
             if self.state == "pre":
                 a = min(1.0, self.t / m)
