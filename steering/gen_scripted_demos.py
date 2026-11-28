@@ -52,7 +52,7 @@ def main():
             rflags += ["--perturb-seed", str(k)]
         env = {"STEER_PRESS_SCRIPTED": "1"}
         if cfg.endswith("v5"):
-            env["STEER_PRESS_V5"] = "1"
+            env.update(STEER_PRESS_V5="1", STEER_PRESS_NOAROUND="1")  # lift waypoint + retreat; no go-around
         run(cfg, [], rflags, pairs, args.steps, f"{EXT}/runs/scripted_demos", env, server)
 
 

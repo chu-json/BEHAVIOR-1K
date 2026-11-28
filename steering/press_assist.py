@@ -159,6 +159,8 @@ class PressAssist:
             self.p.update(lift_m=0.0, around_face=-9.0, retreat_steps=0)
         else:
             self.p["base_steps"] = max(self.p["base_steps"], 900)
+            if os.environ.get("STEER_PRESS_NOAROUND"):  # go-around bumps furniture without a map (2026-11-28 test)
+                self.p["around_face"] = -9.0
         if os.environ.get("STEER_PRESS_MODE"):
             self.p["mode"] = os.environ["STEER_PRESS_MODE"]
         self.ik = ArmIK()
