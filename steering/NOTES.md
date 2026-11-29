@@ -904,3 +904,7 @@ Readings (n=10 per cell, run-to-run noise ~+-2/10):
   driving at a far-side button; or IK-reachable press ends 0.245 m away -> suspected pushing the radio: press target
   was 1 cm inside the face; v5 now presses at the face and logs radio displacement at hold). Stopped yaw90v5 at 4/15.
   Collision-aware base motion (a 2D occupancy map from the scene, or the curobo stack) would be needed for rotations.
+- clutter6 (v4): 5/27 so far. Failure modes: radio-moved aborts (~half), base never reaches the radio within 900
+  steps (straight-line drive blocked by furniture; start 1-2 m away), and one confirmed push: hold ended with the hand
+  7.9 cm from the button after the radio moved 7.7 cm (episode still succeeded on a retry). => The scripted press is
+  reliable once the base is near a front-facing button; the bottleneck is collision-free base motion.
