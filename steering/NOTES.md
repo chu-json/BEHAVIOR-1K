@@ -911,3 +911,7 @@ Readings (n=10 per cell, run-to-run noise ~+-2/10):
 - clutter6 final 5/30; occluder 0/23 so far (15 never reach the radio: the fixed panel blocks the straight-line
   base approach; 7 radio-moved aborts). Scripted demo totals: yaw0 10, yaw45 6, yaw-45 1, clutter6 5, occluder 0
   (= 22 demos, ~7k frames). ft-cont2 will train on these (x5); it mostly tests clutter + mild rotation, not occlusion.
+- occluder final 0/30. yaw-90v5 (lift + retreat + press at the face): 2/13 so far (v4 rotated: 1/30). With the
+  face-level press the radio barely moves at hold (0.5-1.3 cm) but the eef stops ~4.5 cm from the marker center
+  (> 2.24 cm trigger radius) although position-IK reports 2 mm: the gripper's side/fingers touch the radio first
+  (position-only IK leaves the gripper orientation free). Next fix: 6-DOF IK with the fingertips pointing along -n.
