@@ -190,7 +190,7 @@ class PressAssist:
         always=False,
         mode="torso",
         approach_max=0.85,
-        radio_abort_m=0.03,
+        radio_abort_m=0.08,
         lift_m=0.12,
         around_face=0.3,
         around_r=1.2,
