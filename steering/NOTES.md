@@ -920,3 +920,10 @@ Readings (n=10 per cell, run-to-run noise ~+-2/10):
   (v4/v5 before: 0/12), yaw-90 position-only v5: 2/15.** Successes include faces pointing sideways/away; remaining
   failures are base-motion (radio-moved aborts while approaching, base timeout when blocked). Orientation error
   at IK <= 0.01. These demos (yaw0v5o, yaw90v5o) are included in ft-cont2.
+- **ft-cont2 attempt 1 aborted** (21:05): loss 16 at step 0 (vs 0.13 for ft-cont) and swinging 4-33. Cause: the
+  full-body press IK moved torso_joint4 (waist yaw, 0.2-0.4 rad); in the human demos it is ~constant (norm std ~1e-3)
+  -> scripted state |z| ~ 600 (action |z| ~ 16) on that dim. Fix: torso_joint4 locked at its current value in the IK
+  (reach/orientation still fine offline except a left-arm cross-reach); mentor_ft check_extra_root() now refuses any
+  extra demo dir with |z| > 20. Old demos moved to /home/behavior/ext/data/scripted_demos_torso4moving.
+- Regenerating (unit gen3, log logs/gen_demos3.log): v5o (orientation IK, lift, retreat, torso4 locked) yaw0 30,
+  clutter6 30, yaw +-45/+-90 20 each (1500 steps). after-gen re-queued (ft-cont2 + val20 + 6 suite cells).
