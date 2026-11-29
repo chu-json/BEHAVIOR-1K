@@ -930,3 +930,8 @@ Readings (n=10 per cell, run-to-run noise ~+-2/10):
 - gen3 (torso4 locked): yaw0v5o 5/30 (21 radio-moved aborts, 4 never reached), clutter6v5o 0/20. Locking the waist
   yaw cost yield (5/8 before). Raised the radio-moved abort 3 -> 8 cm from the yaw configs on (the evaluator only
   needs the toggle; human demos rotate the radio ~31 deg).
+- gen3 final (v5o, torso4 locked; abort 3 cm for yaw0/clutter, 8 cm for the yaw configs): yaw0 5/30, clutter6 1/30,
+  yaw45 3/20, yaw-45 1/20, yaw90 2/20, yaw-90 0/20 -> 12 demos (6.4k frames). All pass check_extra_root.
+- **ft-cont2 attempt 2 started 05:30** (init ft-cont 5999, original + 12 scripted demos x5 = 7% of 454k samples,
+  3000 steps, lr 1e-5): step-0 loss 0.076 (healthy). ETA ~08:35, then val20 + 6 suite cells (~16:00).
+  Caveat: only 12 scripted demos -> a weak test of perturbed-demo augmentation; mainly validates the pipeline.
