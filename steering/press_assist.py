@@ -159,6 +159,7 @@ class PressAssist:
             self.p.update(lift_m=0.0, around_face=-9.0, retreat_steps=0)
         else:
             self.p["base_steps"] = max(self.p["base_steps"], 900)
+            self.p["press_m"] = 0.0  # stop at the marker center (~ the face): pressing 1 cm into the face pushes the radio
             if os.environ.get("STEER_PRESS_NOAROUND"):  # go-around bumps furniture without a map (2026-11-28 test)
                 self.p["around_face"] = -9.0
         if os.environ.get("STEER_PRESS_MODE"):
@@ -410,7 +411,10 @@ class PressAssist:
                 return self._action(robot, x)
             if self.state == "hold":
                 if on or self.t >= p["hold_steps"]:
-                    self.log.append(f"t{self.step}:{'ON' if on else 'no-toggle'}(hold),d={min(d.values()):.3f}")
+                    self.log.append(
+                        f"t{self.step}:{'ON' if on else 'no-toggle'}(hold),d={min(d.values()):.3f},"
+                        f"radio_moved={self._radio_moved(radio):.3f}"
+                    )
                     self.state, self.t = "back", 0
                 return self._action(robot, P["x_press"])
             if self.state == "back":
