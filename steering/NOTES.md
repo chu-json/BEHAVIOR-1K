@@ -899,3 +899,8 @@ Readings (n=10 per cell, run-to-run noise ~+-2/10):
   all scripted configs x5, 3000 steps, bs32, lr 1e-5 (warmup 200), prefix stop-grad; then val20 (runs/ft/
   ftcont2_val20) and suite cells S1/S2/S4/L_garbage/L2_right/L3_para (runs/suite/ft_cont2_2999).
   Question: do scripted perturbed demos raise S1/S2 success, and what happens to language following?
+- Rotated radios are the hard case for scripted demos: v4 yaw-45 1/30, yaw90 0/8; v5 go-around (arc at 1.2 m) bumps
+  furniture/table -> radio-moved aborts (disabled: STEER_PRESS_NOAROUND); v5 lift-only yaw90 0/4 (base bumps when
+  driving at a far-side button; or IK-reachable press ends 0.245 m away -> suspected pushing the radio: press target
+  was 1 cm inside the face; v5 now presses at the face and logs radio displacement at hold). Stopped yaw90v5 at 4/15.
+  Collision-aware base motion (a 2D occupancy map from the scene, or the curobo stack) would be needed for rotations.
