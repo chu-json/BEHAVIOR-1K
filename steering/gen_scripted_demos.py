@@ -27,6 +27,9 @@ CONFIGS = {
     "yaw90v5": ["--radio-yaw-deg", "90"],  # run with STEER_PRESS_V5=1 (go-around)
     "yaw-90v5": ["--radio-yaw-deg", "-90"],
     "yaw45v5": ["--radio-yaw-deg", "45"],
+    "yaw0v5o": [],  # v5 + orientation IK (STEER_PRESS_ORIENT)
+    "yaw90v5o": ["--radio-yaw-deg", "90"],
+    "clutter6v5o": ["--clutter", "6"],
     "clutter6": ["--clutter", "6"],
     "occluder": ["--occluder"],
 }
@@ -51,8 +54,10 @@ def main():
         if cfg != "yaw0":
             rflags += ["--perturb-seed", str(k)]
         env = {"STEER_PRESS_SCRIPTED": "1"}
-        if cfg.endswith("v5"):
+        if cfg.endswith("v5") or cfg.endswith("v5o"):
             env.update(STEER_PRESS_V5="1", STEER_PRESS_NOAROUND="1")  # lift waypoint + retreat; no go-around
+        if cfg.endswith("v5o"):
+            env["STEER_PRESS_ORIENT"] = "1"
         run(cfg, [], rflags, pairs, args.steps, f"{EXT}/runs/scripted_demos", env, server)
 
 

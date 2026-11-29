@@ -124,6 +124,45 @@ class ArmIK:
         return min(sols, key=lambda s: s[1])
 
 
+    def solve_full_dir(self, side, x0, target, z_dir, w=0.15, iters=250, damp=0.05, step=0.5, restarts=8, seed=0):
+        """Torso+arm IK on the eef position AND the gripper_link z axis (fingers extend along -z, so z_dir = the button
+        face's outward normal makes the fingertips point into the button). Orientation rows weighted by w (m per unit).
+        Returns (x, position residual, axis error)."""
+        tl = np.array([self.tlim[n] for n in TORSO])
+        lo, hi = np.r_[tl[:, 0], self.lim[side][:, 0]], np.r_[tl[:, 1], self.lim[side][:, 1]]
+        z_dir = np.asarray(z_dir, dtype=np.float64) / np.linalg.norm(z_dir)
+
+        def f(x):
+            q = dict(zip(TORSO, x[:4]))
+            q.update(zip(ARM[side], x[4:]))
+            T = self.fk.transform(f"{side}_gripper_link", q)
+            return np.r_[(T @ self.fk.EEF_OFFSET)[:3], w * T[:3, 2]]
+
+        goal = np.r_[target, w * z_dir]
+        rng = np.random.default_rng(seed)
+        sols = []
+        for s0 in [np.asarray(x0, dtype=np.float64)] + [lo + (hi - lo) * rng.uniform(0.2, 0.8, 11) for _ in range(restarts)]:
+            x = np.clip(s0.copy(), lo, hi)
+            for _ in range(iters):
+                y = f(x)
+                e = goal - y
+                if np.linalg.norm(e[:3]) < 2e-3 and np.linalg.norm(e[3:]) < w * 0.05:
+                    break
+                J = np.zeros((6, 11))
+                for k in range(11):
+                    d = x.copy()
+                    d[k] += 1e-4
+                    J[:, k] = (f(d) - y) / 1e-4
+                x = np.clip(x + step * J.T @ np.linalg.solve(J @ J.T + damp**2 * np.eye(6), e), lo, hi)
+            y = f(x)
+            sols.append((x, float(np.linalg.norm(goal[:3] - y[:3])), float(np.linalg.norm(goal[3:] - y[3:]) / w)))
+        good = [s for s in sols if s[1] < 5e-3 and s[2] < 0.1]
+        wt = np.r_[2 * np.ones(4), np.ones(7)]
+        if good:
+            return min(good, key=lambda s: np.linalg.norm(wt * (s[0] - x0)))
+        return min(sols, key=lambda s: s[1] + 0.05 * s[2])
+
+
 class PressAssist:
     def __init__(
         self,
@@ -263,13 +302,23 @@ class PressAssist:
             q_press, r_press = self.ik.solve(side, P["torso"], q_pre, press_b)
             x_pre, x_press = np.r_[P["torso"], q_pre], np.r_[P["torso"], q_press]
         else:
-            if self.p["lift_m"] > 0:
-                x_lift, _ = self.ik.solve_full(side, x0, pre_b + np.array([0.0, 0.0, self.p["lift_m"]]))
-                P["x_lift"] = x_lift
+            if os.environ.get("STEER_PRESS_ORIENT"):  # fingertips point into the button (gripper z = face normal)
+                n_b = self._to_base(robot, b + n) - self._to_base(robot, b)
+                lift_b = pre_b + np.array([0.0, 0.0, self.p["lift_m"]])
+                if self.p["lift_m"] > 0:
+                    P["x_lift"], _, _ = self.ik.solve_full_dir(side, x0, lift_b, n_b)
+                x_lift = P.get("x_lift", x0)
+                x_pre, r_pre, a_pre = self.ik.solve_full_dir(side, x_lift, pre_b, n_b)
+                x_press, r_press, a_press = self.ik.solve_full_dir(side, x_pre, press_b, n_b)
+                self.log.append(f"t{self.step}:orient_err_pre={a_pre:.3f},press={a_press:.3f}")
             else:
-                x_lift = x0
-            x_pre, r_pre = self.ik.solve_full(side, x_lift, pre_b)
-            x_press, r_press = self.ik.solve_full(side, x_pre, press_b)
+                if self.p["lift_m"] > 0:
+                    x_lift, _ = self.ik.solve_full(side, x0, pre_b + np.array([0.0, 0.0, self.p["lift_m"]]))
+                    P["x_lift"] = x_lift
+                else:
+                    x_lift = x0
+                x_pre, r_pre = self.ik.solve_full(side, x_lift, pre_b)
+                x_press, r_press = self.ik.solve_full(side, x_pre, press_b)
         P.update(x0=x0, x_pre=x_pre, x_press=x_press)
         self.log.append(
             f"t{self.step}:ik_pre={r_pre:.3f},ik_press={r_press:.3f},torso_pre={np.round(x_pre[:4], 2).tolist()}"
