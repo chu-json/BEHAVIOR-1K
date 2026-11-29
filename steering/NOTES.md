@@ -915,3 +915,8 @@ Readings (n=10 per cell, run-to-run noise ~+-2/10):
   face-level press the radio barely moves at hold (0.5-1.3 cm) but the eef stops ~4.5 cm from the marker center
   (> 2.24 cm trigger radius) although position-IK reports 2 mm: the gripper's side/fingers touch the radio first
   (position-only IK leaves the gripper orientation free). Next fix: 6-DOF IK with the fingertips pointing along -n.
+- **Orientation-aware press (STEER_PRESS_ORIENT: torso+arm IK on eef position + gripper z axis = face normal,
+  so the fingertips point into the button; v5 lift + retreat, no go-around): yaw0 5/8 (v4: 10/30), yaw90 2/8
+  (v4/v5 before: 0/12), yaw-90 position-only v5: 2/15.** Successes include faces pointing sideways/away; remaining
+  failures are base-motion (radio-moved aborts while approaching, base timeout when blocked). Orientation error
+  at IK <= 0.01. These demos (yaw0v5o, yaw90v5o) are included in ft-cont2.
