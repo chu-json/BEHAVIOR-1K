@@ -927,3 +927,6 @@ Readings (n=10 per cell, run-to-run noise ~+-2/10):
   extra demo dir with |z| > 20. Old demos moved to /home/behavior/ext/data/scripted_demos_torso4moving.
 - Regenerating (unit gen3, log logs/gen_demos3.log): v5o (orientation IK, lift, retreat, torso4 locked) yaw0 30,
   clutter6 30, yaw +-45/+-90 20 each (1500 steps). after-gen re-queued (ft-cont2 + val20 + 6 suite cells).
+- gen3 (torso4 locked): yaw0v5o 5/30 (21 radio-moved aborts, 4 never reached), clutter6v5o 0/20. Locking the waist
+  yaw cost yield (5/8 before). Raised the radio-moved abort 3 -> 8 cm from the yaw configs on (the evaluator only
+  needs the toggle; human demos rotate the radio ~31 deg).
