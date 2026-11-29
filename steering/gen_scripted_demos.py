@@ -29,6 +29,9 @@ CONFIGS = {
     "yaw45v5": ["--radio-yaw-deg", "45"],
     "yaw0v5o": [],  # v5 + orientation IK (STEER_PRESS_ORIENT)
     "yaw90v5o": ["--radio-yaw-deg", "90"],
+    "yaw45v5o": ["--radio-yaw-deg", "45"],
+    "yaw-45v5o": ["--radio-yaw-deg", "-45"],
+    "yaw-90v5o": ["--radio-yaw-deg", "-90"],
     "clutter6v5o": ["--clutter", "6"],
     "clutter6": ["--clutter", "6"],
     "occluder": ["--occluder"],

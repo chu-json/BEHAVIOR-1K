@@ -96,10 +96,18 @@ class ArmIK:
         return min(sols, key=lambda s: s[1])
 
 
-    def solve_full(self, side, x0, target, iters=200, damp=0.05, step=0.5, restarts=6, seed=0):
-        """Torso (4) + arm (7) IK. x0 = r_[torso, arm]. Prefers the good solution closest to x0 (torso weighted x2)."""
+    def _bounds(self, side, x0):
+        """Joint bounds for torso (4) + arm (7). torso_joint4 (waist yaw) is locked at its current value: it is ~constant
+        in the human demos (normalization std ~1e-3), so scripted demos that move it are far out of distribution
+        (|z| ~ 600, 2026-11-28)."""
         tl = np.array([self.tlim[n] for n in TORSO])
         lo, hi = np.r_[tl[:, 0], self.lim[side][:, 0]], np.r_[tl[:, 1], self.lim[side][:, 1]]
+        lo[3] = hi[3] = float(np.clip(x0[3], lo[3], hi[3]))
+        return lo, hi
+
+    def solve_full(self, side, x0, target, iters=200, damp=0.05, step=0.5, restarts=6, seed=0):
+        """Torso (4) + arm (7) IK. x0 = r_[torso, arm]. Prefers the good solution closest to x0 (torso weighted x2)."""
+        lo, hi = self._bounds(side, x0)
         rng = np.random.default_rng(seed)
         f = lambda x: self.eef(side, x[:4], x[4:])  # noqa: E731
         sols = []
@@ -128,8 +136,7 @@ class ArmIK:
         """Torso+arm IK on the eef position AND the gripper_link z axis (fingers extend along -z, so z_dir = the button
         face's outward normal makes the fingertips point into the button). Orientation rows weighted by w (m per unit).
         Returns (x, position residual, axis error)."""
-        tl = np.array([self.tlim[n] for n in TORSO])
-        lo, hi = np.r_[tl[:, 0], self.lim[side][:, 0]], np.r_[tl[:, 1], self.lim[side][:, 1]]
+        lo, hi = self._bounds(side, x0)
         z_dir = np.asarray(z_dir, dtype=np.float64) / np.linalg.norm(z_dir)
 
         def f(x):

@@ -123,6 +123,29 @@ class MixDataset:
         return self.parts[k][0][i]
 
 
+def check_extra_root(root, max_z=20.0):
+    """Refuse extra demos whose state / delta-action leave the released norm stats by > max_z std (2026-11-28: scripted
+    demos that moved torso_joint4, std ~1e-3, reached |z| ~ 600 and blew the loss up from 0.03 to 16)."""
+    import glob
+
+    ns = json.load(open(os.path.join(RELEASED, "assets", ASSET_ID, "norm_stats.json")))["norm_stats"]
+    sm, ss = np.array(ns["state"]["mean"][:23]), np.array(ns["state"]["std"][:23])
+    am, sa = np.array(ns["actions"]["mean"][:23]), np.array(ns["actions"]["std"][:23])
+    delta = list(range(3, 14)) + list(range(15, 22))
+    zs, za = np.zeros(23), np.zeros(23)
+    for f in glob.glob(f"{root}/ep_*[0-9].npz"):
+        with np.load(f) as d:
+            st, a = d["state"], d["action"].copy()
+        a[:, delta] -= st[:, delta]
+        zs = np.maximum(zs, np.abs((st - sm) / ss).max(0))
+        za = np.maximum(za, np.abs((a - am) / sa).max(0))
+    bad = [(k, round(float(v), 1)) for k, v in enumerate(zs) if v > max_z] + [
+        (f"a{k}", round(float(v), 1)) for k, v in enumerate(za) if v > max_z
+    ]
+    if bad:
+        raise ValueError(f"{root}: out-of-distribution dims (|z| > {max_z}): {bad}")
+
+
 def install_dataset(exclude=mentor_data.HOLDOUT, extra_roots=""):
     """Swap the mentor's LeRobot B1K dataset for ours; their transform_dataset/TorchDataLoader still run.
     extra_roots: "dir:repeat,dir:repeat" of additional demo dirs (e.g. scripted perturbed demos, steering/
@@ -139,6 +162,7 @@ def install_dataset(exclude=mentor_data.HOLDOUT, extra_roots=""):
         parts = [(ds, 1)]
         for spec in extra_roots.split(","):
             root, rep = spec.rsplit(":", 1)
+            check_extra_root(root)
             d = mentor_data.MentorRadioDataset(prompt, action_horizon=action_horizon, exclude=(), root=root)
             parts.append((d, int(rep)))
             logging.info(f"  + {root}: {len(d.ds.episodes)} episodes, {len(d)} frames x{rep}")
