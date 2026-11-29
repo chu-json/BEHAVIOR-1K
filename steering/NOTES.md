@@ -908,3 +908,6 @@ Readings (n=10 per cell, run-to-run noise ~+-2/10):
   steps (straight-line drive blocked by furniture; start 1-2 m away), and one confirmed push: hold ended with the hand
   7.9 cm from the button after the radio moved 7.7 cm (episode still succeeded on a retry). => The scripted press is
   reliable once the base is near a front-facing button; the bottleneck is collision-free base motion.
+- clutter6 final 5/30; occluder 0/23 so far (15 never reach the radio: the fixed panel blocks the straight-line
+  base approach; 7 radio-moved aborts). Scripted demo totals: yaw0 10, yaw45 6, yaw-45 1, clutter6 5, occluder 0
+  (= 22 demos, ~7k frames). ft-cont2 will train on these (x5); it mostly tests clutter + mild rotation, not occlusion.
