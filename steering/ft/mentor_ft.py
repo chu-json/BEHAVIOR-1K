@@ -146,16 +146,21 @@ def check_extra_root(root, max_z=20.0):
         raise ValueError(f"{root}: out-of-distribution dims (|z| > {max_z}): {bad}")
 
 
-def install_dataset(exclude=mentor_data.HOLDOUT, extra_roots=""):
+def install_dataset(exclude=mentor_data.HOLDOUT, extra_roots="", prompt_labels=None):
     """Swap the mentor's LeRobot B1K dataset for ours; their transform_dataset/TorchDataLoader still run.
     extra_roots: "dir:repeat,dir:repeat" of additional demo dirs (e.g. scripted perturbed demos, steering/
     demo_recorder.py format), mixed in with the original demos, each repeated `repeat` times."""
     from openpi.training import data_loader as _dl
 
     prompt = radio_prompt()
+    labels = {}
+    if prompt_labels:  # steering/ft/lang_labels.py output: {root: {episode: [prompt alternatives]}}
+        labels = {r: {int(e): v for e, v in m.items()} for r, m in json.load(open(prompt_labels)).items()}
+        logging.info(f"prompt labels: {[(r, len(m)) for r, m in labels.items()]}")
 
     def create_b1k_dataset(data_config, action_horizon, *a, **k):
-        ds = mentor_data.MentorRadioDataset(prompt, action_horizon=action_horizon, exclude=exclude)
+        ds = mentor_data.MentorRadioDataset(prompt, action_horizon=action_horizon, exclude=exclude,
+                                            prompt_map=labels.get(radio_data.DATA))  # fmt: skip
         logging.info(f"MentorRadioDataset: {len(ds.ds.episodes)} episodes, {len(ds)} frames (held out {exclude})")
         if not extra_roots:
             return ds
@@ -163,7 +168,8 @@ def install_dataset(exclude=mentor_data.HOLDOUT, extra_roots=""):
         for spec in extra_roots.split(","):
             root, rep = spec.rsplit(":", 1)
             check_extra_root(root)
-            d = mentor_data.MentorRadioDataset(prompt, action_horizon=action_horizon, exclude=(), root=root)
+            d = mentor_data.MentorRadioDataset(prompt, action_horizon=action_horizon, exclude=(), root=root,
+                                               prompt_map=labels.get(root))  # fmt: skip
             parts.append((d, int(rep)))
             logging.info(f"  + {root}: {len(d.ds.episodes)} episodes, {len(d)} frames x{rep}")
         mix = MixDataset(parts)
@@ -268,7 +274,7 @@ def cmd_train(args):
     os.makedirs(CKPT_BASE, exist_ok=True)
     with open(os.path.join(CKPT_BASE, f"{args.exp}.args.json"), "w") as f:
         json.dump({**vars(args), "config": repr(cfg)}, f, indent=2, default=str)
-    install_dataset(extra_roots=args.extra_roots)
+    install_dataset(extra_roots=args.extra_roots, prompt_labels=args.prompt_labels)
     if args.prefix_stopgrad:
         install_prefix_stopgrad(cfg)
     train = load_train_module()
@@ -468,6 +474,7 @@ def main():
     t.add_argument("--seed", type=int, default=42)
     t.add_argument("--prefix-stopgrad", action="store_true")
     t.add_argument("--extra-roots", default="", help='extra demo dirs "dir:repeat,..." mixed into training')
+    t.add_argument("--prompt-labels", default=None, help="lang_labels.py JSON: per-episode prompt alternatives")
     t.add_argument("--init-from", default=None, help="params dir to initialise from (default: released params)")
     t.add_argument("--params-only-save", action="store_true", help="save params (+step) only, no optimizer state")
     t.add_argument("--resume", action="store_true")

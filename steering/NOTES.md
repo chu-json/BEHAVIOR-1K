@@ -969,3 +969,7 @@ steps / lower-LR continued training. Control needed: ft-cont 5999 + 3000 steps o
 - Control run 1 killed by systemd-oomd at its step-1000 checkpoint save (14:52; desktop session restarted at 14:47
   after the crash -> more host RAM in use). steer-perturb then started as queued. Control re-queued as unit control2
   after steer-perturb, saving only once at the end (--save-interval 3000).
+- Language-labelled fine-tune prepared + queued (unit ft-lang, after control2): steering/ft/lang_labels.py (human:
+  right 136 / left 60 / unclear 4 by the lifting hand; 12 scripted -> "without picking the radio up"; 50/50 with the
+  plain prompt per sample), mentor_ft --prompt-labels. Init ft-cont 5999, 3000 steps; eval base + L2_left/right/
+  nolift + L_garbage (runs/suite/ft_lang_2999). CPU-checked prompt mix.

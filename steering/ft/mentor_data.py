@@ -59,8 +59,10 @@ def proprio61_from_state23(s):
 class MentorRadioDataset:
     """Map-style dataset (torch-compatible) over every frame of the preprocessed episodes."""
 
-    def __init__(self, prompt, action_horizon=32, exclude=HOLDOUT, episodes=None, seed=0, root=radio_data.DATA):
+    def __init__(self, prompt, action_horizon=32, exclude=HOLDOUT, episodes=None, seed=0, root=radio_data.DATA,
+                 prompt_map=None):  # fmt: skip
         self.prompt = prompt
+        self.prompt_map = prompt_map or {}  # episode id -> prompt (language-labelled fine-tune); default self.prompt
         self.ds = radio_data.RadioDataset(
             root=root, action_horizon=action_horizon, episodes=episodes, exclude=tuple(exclude), seed=seed
         )
@@ -73,7 +75,11 @@ class MentorRadioDataset:
         row = {CAM_DATASET_KEYS[c]: x[radio_data.CAM_KEYS[c]] for c in radio_data.CAMS}
         row["observation.state"] = proprio61_from_state23(x["observation/state"])
         row["action"] = np.asarray(x["actions"], dtype=np.float32)
-        row["prompt"] = self.prompt
+        e = self.ds.episodes[self.ds.locate(i)[0]]
+        pr = self.prompt_map.get(int(e), self.prompt)
+        if isinstance(pr, (list, tuple)):  # alternatives: pick one per sample (e.g. [task prompt, labelled prompt])
+            pr = pr[np.random.randint(len(pr))]
+        row["prompt"] = pr
         return row
 
     def as_sim_obs(self, i):
