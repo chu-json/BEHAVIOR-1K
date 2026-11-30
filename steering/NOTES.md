@@ -966,3 +966,6 @@ steps / lower-LR continued training. Control needed: ft-cont 5999 + 3000 steps o
   on") only checked the toggle moment. => policies lifting the radio imitate the humans; the scripted PressAssist demos
   (no pickup) are a second strategy mixed into ft-cont2 (7%). Lifting rate after ft-cont2 is unchanged so far.
   Idea: prompt-tag scripted demos ("... without picking the radio up") so language selects the strategy (L2_nolift).
+- Control run 1 killed by systemd-oomd at its step-1000 checkpoint save (14:52; desktop session restarted at 14:47
+  after the crash -> more host RAM in use). steer-perturb then started as queued. Control re-queued as unit control2
+  after steer-perturb, saving only once at the end (--save-interval 3000).
