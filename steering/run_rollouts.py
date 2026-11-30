@@ -259,7 +259,7 @@ def main():
             evaluator.env.overlay_cams = args.overlay_cams
             evaluator.env.depth_target = args.depth_target
         if perturber is not None:
-            fields = fields + ["perturb"]
+            fields = fields + ["perturb", "clutter_moved_n", "clutter_tipped_n", "clutter_moved_max_cm", "occluder_moved_cm"]
         writer = csv.DictWriter(f, fieldnames=fields)
         if new_csv:
             writer.writeheader()
@@ -386,6 +386,10 @@ def main():
                 row.update(assist.summary())
             if perturber is not None:
                 row["perturb"] = ";".join(f"{k}={v}" for k, v in evaluator.env.perturb_log.items())
+                try:  # never let the metric kill a run
+                    row.update(perturber.disturbance())
+                except Exception as e:  # noqa: BLE001
+                    print(f"=== disturbance metric failed: {e!r}", flush=True)
             if vision:
                 row.update(overlay=f"{args.overlay or ''}:{args.overlay_cams}", **evaluator.env.summary())
             if recorder is not None:

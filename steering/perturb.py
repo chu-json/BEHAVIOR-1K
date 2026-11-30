@@ -6,8 +6,9 @@
   radio_yaw D   rotate the radio by D degrees about z at episode start (S4: button facing elsewhere)
 
 The extra objects are added to the env config at creation (adding objects to a running sim can break cached
-per-object buffers, e.g. ToggledOn's marker arrays) and are kinematic: they do not fall or drift between episodes
-and the robot cannot push them (v1 limitation). Each episode they are re-placed after the task reset, from a
+per-object buffers, e.g. ToggledOn's marker arrays). NOTE (2026-11-30): `kinematic_only=True` is IGNORED for these
+objects (OmniGibson's compute_kinematic_only returns False for non-fixed-base objects), so clutter and the occluder
+are ordinary dynamic objects: the robot can push or knock them over. `disturbance()` measures that per episode. Each episode they are re-placed after the task reset, from a
 per-episode RNG (perturb_seed + rollout seed), so pairs of (setup, seed) see the same layout across conditions.
 Used via run_rollouts.py --clutter N / --occluder / --radio-yaw-deg D.
 """
@@ -132,5 +133,35 @@ class ScenePerturber:
 
         for _ in range(5):  # let the scene settle and refresh poses/renders
             og.sim.step()
+        self._ref = {}
+        for name in [f"steer_clutter_{i}" for i in range(self.n_clutter)] + (["steer_occluder"] if self.occluder else []):
+            obj = scene.object_registry("name", name)
+            p, q = obj.get_position_orientation()
+            self._ref[name] = (p.cpu().float().clone(), q.cpu().float().clone())
+        self._scene = scene
         self.log = log
         return log
+
+    def disturbance(self):
+        """Clutter/occluder disturbance since the episode start: max displacement (cm), number of clutter objects moved
+        > 2 cm, number tipped (> 30 deg from their start orientation), occluder displacement (cm)."""
+        import omnigibson.utils.transform_utils as T
+
+        if not getattr(self, "_ref", None):
+            return {}
+        moved, tipped, dmax, occ = 0, 0, 0.0, ""
+        for name, (p0, q0) in self._ref.items():
+            p, q = (v.cpu().float() for v in self._scene.object_registry("name", name).get_position_orientation())
+            d = float(th.linalg.norm(p - p0)) * 100
+            z0, z1 = T.quat2mat(q0)[:, 2], T.quat2mat(q)[:, 2]
+            ang = math.degrees(math.acos(max(-1.0, min(1.0, float(z0 @ z1)))))
+            if name == "steer_occluder":
+                occ = round(d, 1)
+                continue
+            dmax = max(dmax, d)
+            moved += d > 2.0
+            tipped += ang > 30.0
+        out = {"clutter_moved_n": moved, "clutter_tipped_n": tipped, "clutter_moved_max_cm": round(dmax, 1)}
+        if occ != "":
+            out["occluder_moved_cm"] = occ
+        return out

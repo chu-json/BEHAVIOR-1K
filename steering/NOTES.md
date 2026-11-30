@@ -973,3 +973,8 @@ steps / lower-LR continued training. Control needed: ft-cont 5999 + 3000 steps o
   right 136 / left 60 / unclear 4 by the lifting hand; 12 scripted -> "without picking the radio up"; 50/50 with the
   plain prompt per sample), mentor_ft --prompt-labels. Init ft-cont 5999, 3000 steps; eval base + L2_left/right/
   nolift + L_garbage (runs/suite/ft_lang_2999). CPU-checked prompt mix.
+- CORRECTION (2026-11-30, user saw the arm knock a bottle): clutter and occluder are NOT kinematic. OmniGibson's
+  compute_kinematic_only() ignores kinematic_only=True for non-fixed-base objects, so they are dynamic. Added
+  ScenePerturber.disturbance() -> CSV columns clutter_moved_n / clutter_tipped_n (> 30 deg) / clutter_moved_max_cm /
+  occluder_moved_cm (from the next run_rollouts process on, incl. the S1_* cells of steer-perturb). Basis for the
+  "clean success" (radio on, nothing knocked over) steering experiment.
