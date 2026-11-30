@@ -951,3 +951,7 @@ Pooled scene cells: 10 F->S vs 2 S->F (p=0.039); scene + val20: 15 vs 4 (p=0.019
 Readings: robustness to clutter/occlusion/rotation improved; language following unchanged (still instruction-blind:
 garbage prompt 5/10). Caveat: occluder improved with ZERO occluder demos -> part of the gain may be just 3000 more
 steps / lower-LR continued training. Control needed: ft-cont 5999 + 3000 steps on original demos only (same recipe).
+- 2026-11-30: Claude Code session crashed after all queued units had finished (machine stayed up). Report v2
+  ("Radio Fine-Tune Log", private artifact https://claude.ai/artifact/KUvJtdsoGJw3W8r4rB6EXC) covers Nov 20-30.
+- Control run started 13:5x (unit control, /home/behavior/ext/logs/control.sh): ft-cont 5999 + 3000 steps, same
+  recipe, ORIGINAL demos only (ft_cont3_ctrl) -> val20 (runs/ft/ftcont3ctrl_val20) + S1/S2/S4 cells.
