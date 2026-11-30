@@ -126,6 +126,25 @@ Workstreams (in order):
    behavior-changing robustness can be added while steerability is kept (H4). Toggle primitive in OmniGibson is not
    implemented and curobo is not installed, hence our own IK press.
 
+
+## Plan 2026-11-30 (after the user's notes; until CyberWAM weights arrive)
+Definitions: **robustness / generalization** = success in changed scenes with no signal (clutter, occluder,
+rotation). **Steerability** = an external test-time signal changes behavior with no weight change. Two test forms:
+(a) fix a failure (occluder + outline / hint / assist), (b) change a working behavior on request (hand, no-lift,
+avoid objects) - (b) is cleaner (compliance x success).
+1. [running] steering under perturbation on ft-cont 5999 (S1/S2 x outline / hint / PressAssist).
+2. [queued] control run (more training without scripted demos) -> attributes the ft-cont2 robustness gain.
+3. **Language-labelled fine-tune ("ft-lang")**: give the instruction information during training so it becomes a
+   steering channel. Human demos auto-labelled by the hand that lifts the radio (right 136 / left 60 / unclear 4, from
+   gripper widths at the radio's highest point) -> "... using your right/left hand"; scripted press-only demos ->
+   "... without picking the radio up"; rest keep the task prompt. Init ft-cont 5999. Test: L2_left/right compliance,
+   L2_nolift lift rate, L_garbage, base success. Hypothesis: prompt now switches behavior (M3 recipe #3).
+4. More scripted press-only demos (normal scenes) to back the no-lift label.
+5. **Clutter without knocking things over**: dynamic clutter + displacement/tip metric ("clean success"); test-time
+   steering by best-of-N with an FK hand-path vs clutter critic, then guided sampling (inference-time policy steering,
+   Wang et al. 2024). Concern: low sample diversity (Comet: 0.8 cm spread) -> noise scale.
+6. **CyberWAM** pre-empts the queue when weights arrive: preflight -> val20 -> same robustness + steerability suite.
+
 ## What the literature says (details: LITERATURE.md, 2026-11-20 survey)
 - Closest prior work: "Flatness Preserves Instruction Following in VLAs" (arXiv 2606.23641) names "instruction
   blindness" after fine-tuning and fixes it with sharpness-aware minimisation; Knowledge Insulation (2505.23705),
