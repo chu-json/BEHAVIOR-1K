@@ -960,3 +960,9 @@ steps / lower-LR continued training. Control needed: ft-cont 5999 + 3000 steps o
   (ft-cont2) is robustness via data, not steerability.
 - Queued (unit steer-perturb, after control): steering under perturbation on ft-cont 5999 (never saw perturbed scenes):
   S1/S2 x {outline overlay (all cams), language hint, PressAssist}, 10 pairs each; unsteered baselines S1 3/10, S2 2/10.
+- **CORRECTION (2026-11-30): human demos DO pick up the radio.** task_info col 13 (radio z): starts 0.534 (table),
+  rises mid-episode (all 200 demos rise > 10 cm; median peak rise 0.28 m), right gripper closed (~3 cm) at the peak,
+  then the radio is put back down (0.534) before the press. The old note ("radio always on the table when it turns
+  on") only checked the toggle moment. => policies lifting the radio imitate the humans; the scripted PressAssist demos
+  (no pickup) are a second strategy mixed into ft-cont2 (7%). Lifting rate after ft-cont2 is unchanged so far.
+  Idea: prompt-tag scripted demos ("... without picking the radio up") so language selects the strategy (L2_nolift).
