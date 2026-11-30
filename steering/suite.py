@@ -15,6 +15,8 @@ Cells:
   S1_clutter6    6 distractors around the radio
   S2_occluder    panel partly hiding the radio from the start view
   S4_yaw90       radio rotated 90 deg (button faces sideways)
+  S1_/S2_{outline,hint,press}  clutter / occluder + a test-time steering signal (radio outline overlay, language hint,
+                 last-mile PressAssist): steerability under perturbation, compared with plain S1/S2
 """
 
 import argparse
@@ -39,6 +41,15 @@ CELLS = {
     "S1_clutter6": (None, ["--clutter", "6"]),
     "S2_occluder": (None, ["--occluder"]),
     "S4_yaw90": (None, ["--radio-yaw-deg", "90"]),
+    # Steering under perturbation (test-time signals, no retraining): does a signal restore success?
+    "S1_outline": (None, ["--clutter", "6", "--overlay", "outline"]),
+    "S1_hint": ("Turn on the red radio receiver on the living room table; ignore the other objects around it.",
+                ["--clutter", "6"]),  # fmt: skip
+    "S1_press": (None, ["--clutter", "6", "--press-assist"]),
+    "S2_outline": (None, ["--occluder", "--overlay", "outline"]),
+    "S2_hint": ("The radio receiver is partly hidden behind a grey panel on the living room table. Reach around the "
+                "panel and turn the radio on.", ["--occluder"]),  # fmt: skip
+    "S2_press": (None, ["--occluder", "--press-assist"]),
 }
 DEFAULT_ORDER = ["base", "S1_clutter6", "S2_occluder", "S4_yaw90", "L3_para", "L_garbage", "L2_left", "L2_right",
                  "L2_nolift"]  # fmt: skip

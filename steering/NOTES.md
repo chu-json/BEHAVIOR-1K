@@ -955,3 +955,8 @@ steps / lower-LR continued training. Control needed: ft-cont 5999 + 3000 steps o
   ("Radio Fine-Tune Log", private artifact https://claude.ai/artifact/KUvJtdsoGJw3W8r4rB6EXC) covers Nov 20-30.
 - Control run started 13:5x (unit control, /home/behavior/ext/logs/control.sh): ft-cont 5999 + 3000 steps, same
   recipe, ORIGINAL demos only (ft_cont3_ctrl) -> val20 (runs/ft/ftcont3ctrl_val20) + S1/S2/S4 cells.
+- Terminology (2026-11-30, with the user): clutter/occluder/rotation tests = **robustness**; "steerability" = a
+  test-time signal changes behavior without retraining (language, visual prompt, assist). Training on perturbed demos
+  (ft-cont2) is robustness via data, not steerability.
+- Queued (unit steer-perturb, after control): steering under perturbation on ft-cont 5999 (never saw perturbed scenes):
+  S1/S2 x {outline overlay (all cams), language hint, PressAssist}, 10 pairs each; unsteered baselines S1 3/10, S2 2/10.
