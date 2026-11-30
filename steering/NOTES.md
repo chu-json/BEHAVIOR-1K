@@ -935,3 +935,19 @@ Readings (n=10 per cell, run-to-run noise ~+-2/10):
 - **ft-cont2 attempt 2 started 05:30** (init ft-cont 5999, original + 12 scripted demos x5 = 7% of 454k samples,
   3000 steps, lr 1e-5): step-0 loss 0.076 (healthy). ETA ~08:35, then val20 + 6 suite cells (~16:00).
   Caveat: only 12 scripted demos -> a weak test of perturbed-demo augmentation; mainly validates the pipeline.
+
+## ft-cont2 results (finished 2026-11-29 15:47; session crashed afterwards, all units had completed)
+ft-cont2 = ft-cont 5999 + 3000 steps on original + 12 scripted perturbed demos (x5, 7%), lr 1e-5.
+| test | ft-cont 5999 | ft-cont2 2999 | paired F->S / S->F |
+|---|---|---|---|
+| 20 val pairs | 9/20 | **12/20** | 5 / 2 (p=0.45) |
+| S1 clutter6 | 3/10 | 5/10 | 2 / 0 |
+| S2 occluder | 2/10 | **6/10** | 5 / 1 |
+| S4 yaw90 | 6/10 | 8/10 | 3 / 1 |
+| L_garbage | 5/10 | 5/10 | 2 / 2 |
+| L2 right hand | 4/10 (L/R 8/2) | 4/10 (L/R 6/4) | 2 / 2 |
+| L3 paraphrase | 3/10 | 4/10 | 3 / 2 |
+Pooled scene cells: 10 F->S vs 2 S->F (p=0.039); scene + val20: 15 vs 4 (p=0.019).
+Readings: robustness to clutter/occlusion/rotation improved; language following unchanged (still instruction-blind:
+garbage prompt 5/10). Caveat: occluder improved with ZERO occluder demos -> part of the gain may be just 3000 more
+steps / lower-LR continued training. Control needed: ft-cont 5999 + 3000 steps on original demos only (same recipe).
