@@ -978,3 +978,8 @@ steps / lower-LR continued training. Control needed: ft-cont 5999 + 3000 steps o
   ScenePerturber.disturbance() -> CSV columns clutter_moved_n / clutter_tipped_n (> 30 deg) / clutter_moved_max_cm /
   occluder_moved_cm (from the next run_rollouts process on, incl. the S1_* cells of steer-perturb). Basis for the
   "clean success" (radio on, nothing knocked over) steering experiment.
+- Taxonomy (2026-11-30, with the user): **intrinsic steerability** = the policy itself responds to a test-time
+  signal (language, visual prompt; created/kept by e.g. the language-labelled FT) vs **external steering** = an outside
+  mechanism selects or modifies actions (best-of-N + critic, guided sampling, PressAssist). Report separately; the
+  research question is about intrinsic. Best-of-N for clutter avoidance: first measure sample spread of ft-cont near
+  clutter (Comet's was 0.8 cm) - skip if the samples barely differ.
