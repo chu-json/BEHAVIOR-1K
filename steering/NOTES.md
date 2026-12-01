@@ -983,3 +983,9 @@ steps / lower-LR continued training. Control needed: ft-cont 5999 + 3000 steps o
   mechanism selects or modifies actions (best-of-N + critic, guided sampling, PressAssist). Report separately; the
   research question is about intrinsic. Best-of-N for clutter avoidance: first measure sample spread of ft-cont near
   clutter (Comet's was 0.8 cm) - skip if the samples barely differ.
+- **FOUND (2026-11-30): all mentor-fork policy evals (released, ft-cont, ft-cont2, suite) ran with WORLD-frame
+  base_qvel in the state** (CompatWrapper default world_frame_base_qvel=True, needed for Comet / 2025 data), but those
+  checkpoints are trained on robot-frame base_qvel (2026 demos; our preprocessing). 3 of 23 state dims rotated by yaw
+  while the base moves. A/B queued (unit frame-ab, after steer-perturb): ft-cont 5999 val20 with
+  --robot-frame-base-qvel (FT_ROBOT_FRAME=1 in ft_closed_loop.py) -> runs/ft/ftcont_val20_robotframe. control2 and
+  ft-lang stay in the world frame for comparability with existing results; re-evaluate in the robot frame if A/B wins.

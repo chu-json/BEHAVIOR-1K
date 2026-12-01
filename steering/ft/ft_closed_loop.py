@@ -13,6 +13,8 @@ from steer_campaign import EXT, PAIRS, REPO, run  # noqa: E402
 
 rflags = sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else []  # extra run_rollouts flags
 sys.argv = sys.argv[: sys.argv.index("--")] if "--" in sys.argv else sys.argv
+if os.environ.get("FT_ROBOT_FRAME"):  # mentor-fork checkpoints are trained on robot-frame base_qvel (2026-11-30)
+    rflags = rflags + ["--robot-frame-base-qvel"]
 mentor = "--mentor" in sys.argv
 sys.argv = [a for a in sys.argv if a != "--mentor"]
 ckpt, name = sys.argv[1], sys.argv[2]
