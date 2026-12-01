@@ -1021,3 +1021,5 @@ steps / lower-LR continued training. Control needed: ft-cont 5999 + 3000 steps o
   avg10 70% -> most of it is page cache from mmapping the 18 GB image arrays over hours (short smoke runs saved fine).
   Fix: mentor_ft reclaim_cgroup_cache() writes 12G to the unit's cgroup memory.reclaim before every save (tested:
   file 0.5 -> 0.0 GiB) and logs anon/file; saves every 1000 steps (fallback checkpoints). ft-lang relaunched 10:0x.
+- Reclaim fix confirmed at ft-lang step 1000: cgroup before save anon 2.8 GiB / file 14.9 GiB -> after reclaim
+  file 5.7 GiB; save completed in 29 s, no oomd kill (the page cache was the problem).
