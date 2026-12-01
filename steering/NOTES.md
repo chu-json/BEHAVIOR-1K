@@ -989,3 +989,9 @@ steps / lower-LR continued training. Control needed: ft-cont 5999 + 3000 steps o
   while the base moves. A/B queued (unit frame-ab, after steer-perturb): ft-cont 5999 val20 with
   --robot-frame-base-qvel (FT_ROBOT_FRAME=1 in ft_closed_loop.py) -> runs/ft/ftcont_val20_robotframe. control2 and
   ft-lang stay in the world frame for comparability with existing results; re-evaluate in the robot frame if A/B wins.
+- Steer-perturb so far: S2_outline 2/10 (= S2_occluder 2/10): drawing the radio outline does not help under occlusion.
+  Disturbance metric verified (S2_hint rows: occluder_moved_cm 0.7 / 0.0).
+- Best-of-N clutter avoidance implemented (external steering): run_rollouts --inject-obstacles (clutter positions in
+  the base frame) + mentor_server --best-of-n N (FK hand paths along the integrated base motion; penalty = squared
+  intrusion within 10 cm of any clutter object; logs candidate hand-path spread). Suite cell S1_best8. CPU-tested;
+  not queued yet (after ft-lang).

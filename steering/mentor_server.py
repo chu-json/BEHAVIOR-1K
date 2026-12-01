@@ -28,7 +28,61 @@ import numpy as np
 
 REPO_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 FORK_NETWORK_UTILS = os.path.join(REPO_ROOT, "OmniGibson", "omnigibson", "eval", "utils", "network_utils.py")
-SEED_KEY, TARGET_KEY = "steering_seed", "steering_target"
+SEED_KEY, TARGET_KEY, OBST_KEY = "steering_seed", "steering_target", "steering_obstacles"
+DT = 1.0 / 30.0  # control period (s) for integrating the predicted base velocity over a chunk
+
+
+class BestOfN:
+    """External steering (not intrinsic steerability): sample N action chunks (different flow-matching noise) and keep
+    the one whose predicted hand paths stay clearest of the clutter (positions sent by the client, base frame).
+    Hand path = URDF FK of the absolute torso/arm targets, carried along the chunk's integrated base motion. Logs the
+    spread between candidates so we can tell whether selection has anything to choose from."""
+
+    def __init__(self, policy, n, radius=0.10):
+        import sys as _sys
+
+        _sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        from urdf_fk import R1ProFK
+
+        self.policy, self.n, self.radius, self.fk = policy, n, radius, R1ProFK()
+        self.obstacles = None
+        self.stats = []
+
+    def __getattr__(self, k):  # metadata, reset, _rng, ... -> the wrapped openpi policy
+        return getattr(self.policy, k)
+
+    def hand_paths(self, a):
+        """(T, 2, 3) left/right eef positions in the chunk-start base frame for absolute 23-d actions a (T, 23)."""
+        x = y = th_ = 0.0
+        out = []
+        for t in range(len(a)):
+            vx, vy, wz = a[t, 0:3]
+            c, s_ = np.cos(th_), np.sin(th_)
+            x, y, th_ = x + (c * vx - s_ * vy) * DT, y + (s_ * vx + c * vy) * DT, th_ + wz * DT
+            h = self.fk.hands(a[t, 3:7], a[t, 7:14], a[t, 15:22])
+            c, s_ = np.cos(th_), np.sin(th_)
+            R = np.array([[c, -s_, 0], [s_, c, 0], [0, 0, 1.0]])
+            out.append([R @ h[k] + np.array([x, y, 0.0]) for k in ("left", "right")])
+        return np.asarray(out)
+
+    def penalty(self, paths):
+        if self.obstacles is None or len(self.obstacles) == 0:
+            return 0.0
+        d = np.linalg.norm(paths[:, :, None, :] - self.obstacles[None, None, :, :], axis=-1)  # (T, 2, K)
+        return float((np.clip(self.radius - d, 0, None) ** 2).sum())
+
+    def infer(self, batch):
+        if self.n <= 1 or self.obstacles is None:
+            return self.policy.infer(batch)
+        outs = [self.policy.infer(batch) for _ in range(self.n)]
+        paths = [self.hand_paths(np.asarray(o["actions"])) for o in outs]
+        pens = [self.penalty(p) for p in paths]
+        k = int(np.argmin(pens))
+        spread = float(np.median([np.linalg.norm(p - paths[0], axis=-1).max() for p in paths[1:]]))
+        self.stats.append((spread, min(pens), max(pens)))
+        logging.info(f"best-of-{self.n}: penalty min {min(pens):.4f} max {max(pens):.4f} chose {k}; "
+                     f"hand-path spread vs sample 0 (median of max) {100 * spread:.1f} cm")  # fmt: skip
+        return outs[k]
 
 
 def load_network_utils():
@@ -48,8 +102,8 @@ def load_network_utils():
 
 
 class Adapter:
-    def __init__(self, wrapper, openpi_policy):
-        self.wrapper, self.openpi_policy = wrapper, openpi_policy
+    def __init__(self, wrapper, openpi_policy, best=None):
+        self.wrapper, self.openpi_policy, self.best = wrapper, openpi_policy, best
         self._need_seed = True
 
     def reset(self):
@@ -58,7 +112,11 @@ class Adapter:
 
     def act(self, obs):
         seed = obs.get(SEED_KEY)
-        obs = {k.replace("robot_r1", "robot"): np.asarray(v) for k, v in obs.items() if k not in (SEED_KEY, TARGET_KEY)}
+        if self.best is not None:
+            o = obs.get(OBST_KEY)
+            self.best.obstacles = None if o is None else np.asarray(o, dtype=np.float64).reshape(-1, 3)
+        obs = {k.replace("robot_r1", "robot"): np.asarray(v) for k, v in obs.items()
+               if k not in (SEED_KEY, TARGET_KEY, OBST_KEY)}  # fmt: skip
         if self._need_seed and seed is not None:
             import jax
 
@@ -82,6 +140,8 @@ def main():
     ap.add_argument("--action-horizon", type=int, default=16)
     ap.add_argument("--prompt", default=None)
     ap.add_argument("--port", type=int, default=8000)
+    ap.add_argument("--best-of-n", type=int, default=1, help="clutter-avoiding chunk selection (needs --inject-obstacles)")
+    ap.add_argument("--obstacle-radius", type=float, default=0.10)
     args = ap.parse_args()
 
     from openpi.configs.tasks import TASK_REGISTRY
@@ -96,8 +156,9 @@ def main():
         config, data=dataclasses.replace(config.data, repo_id=args.repo_id, robot_config_name=args.robot)
     )
     policy = _policy_config.create_trained_policy(config, args.ckpt, default_prompt=prompt)
+    best = BestOfN(policy, args.best_of_n, args.obstacle_radius) if args.best_of_n > 1 else None
     wrapper = B1KPolicyWrapper(
-        policy=policy,
+        policy=best or policy,
         robot=args.robot,
         text_prompt=prompt,
         control_mode=args.control_mode,
@@ -107,7 +168,7 @@ def main():
     logging.info(f"PROMPT in use: {prompt!r}; control {args.control_mode} K={args.action_horizon}")
     net = load_network_utils()
     server = net.WebsocketPolicyServer(
-        policy=Adapter(wrapper, policy), host="0.0.0.0", port=args.port, metadata=policy.metadata
+        policy=Adapter(wrapper, policy, best), host="0.0.0.0", port=args.port, metadata=policy.metadata
     )
     logging.info(f"Serving {args.ckpt} ({args.config}) on port {args.port}")
     server.serve_forever()

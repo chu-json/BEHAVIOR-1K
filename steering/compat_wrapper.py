@@ -19,7 +19,8 @@ from omnigibson.eval.wrappers import DefaultWrapper
 PROPRIO_DIM = 61  # fork eval/r1pro.yaml proprio_obs layout; base_qvel is proprio[0:3]
 BASE_QVEL = slice(0, 3)
 SEED_KEY = "steering_seed"
-TARGET_KEY = "steering_target"  # privileged: radio button position in the robot base frame (best-of-N critic)
+TARGET_KEY = "steering_target"
+OBST_KEY = "steering_obstacles"  # privileged: clutter object positions (K, 3) in the robot base frame (best-of-N)  # privileged: radio button position in the robot base frame (best-of-N critic)
 RADIO = "radio_receiver.n.01_1"
 
 
@@ -33,6 +34,7 @@ class CompatWrapper(DefaultWrapper):
         super().__init__(env=env)
         self.rollout_seed = 0
         self.inject_target = False  # set by run_rollouts.py --inject-target
+        self.inject_obstacles = False  # set by run_rollouts.py --inject-obstacles
         self.perturber = None  # steering.perturb.ScenePerturber, set by run_rollouts.py --clutter/--occluder/...
         self.perturb_log = {}
 
@@ -61,6 +63,18 @@ class CompatWrapper(DefaultWrapper):
                 0
             ]
             obs[TARGET_KEY] = rel.float().cpu()
+        if self.inject_obstacles and self.perturber is not None and getattr(self.perturber, "_ref", None):
+            import omnigibson.utils.transform_utils as T
+
+            scene = self.env.scenes[env_idx]
+            bp, bq = robot.get_position_orientation()
+            pts = []
+            for name in self.perturber._ref:
+                if name.startswith("steer_clutter_"):
+                    p = scene.object_registry("name", name).get_position_orientation()[0]
+                    pts.append(T.relative_pose_transform(p, th.tensor([0.0, 0.0, 0.0, 1.0]), bp, bq)[0].float().cpu())
+            if pts:
+                obs[OBST_KEY] = th.stack(pts)
         return obs
 
     def _fix_list(self, obs_list, env_indices=None):

@@ -50,6 +50,8 @@ CELLS = {
     "S2_hint": ("The radio receiver is partly hidden behind a grey panel on the living room table. Reach around the "
                 "panel and turn the radio on.", ["--occluder"]),  # fmt: skip
     "S2_press": (None, ["--occluder", "--press-assist"]),
+    # External steering (selection, not intrinsic steerability): best-of-8 chunks avoiding the clutter (mentor server)
+    "S1_best8": (None, ["--clutter", "6", "--inject-obstacles"], ["--best-of-n", "8"]),
 }
 DEFAULT_ORDER = ["base", "S1_clutter6", "S2_occluder", "S4_yaw90", "L3_para", "L_garbage", "L2_left", "L2_right",
                  "L2_nolift"]  # fmt: skip
@@ -121,8 +123,10 @@ def main():
         return report()
     root = f"{ROOT}/{model_tag(args.model)}"
     for cell in args.cells.split(","):
-        prompt, rflags = CELLS[cell]
-        run(cell, [], rflags, PAIRS[: args.n], args.steps, root, None, server_for(args.model, prompt))
+        prompt, rflags, *sflags = CELLS[cell]
+        srv = server_for(args.model, prompt)
+        srv["cmd"] = srv["cmd"] + (sflags[0] if sflags else [])
+        run(cell, [], rflags, PAIRS[: args.n], args.steps, root, None, srv)
 
 
 if __name__ == "__main__":

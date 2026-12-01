@@ -128,6 +128,7 @@ def parse_args():
         "--depth-target", action="store_true", help="Send a depth+segmentation radio estimate as steering_target."
     )
     ap.add_argument("--recovery", action="store_true", help="Failure monitor + back off / re-approach / retry.")
+    ap.add_argument("--inject-obstacles", action="store_true", help="Send clutter positions (base frame) for best-of-N.")
     ap.add_argument("--record-demos", default=None, help="Save each rollout as a demo (steering/demo_recorder.py).")
     ap.add_argument("--record-only-success", action="store_true")
     ap.add_argument(
@@ -266,6 +267,7 @@ def main():
         evaluator.env.world_frame_base_qvel = not args.robot_frame_base_qvel
         evaluator.env.inject_target = args.inject_target
         evaluator.env.perturber = perturber
+        evaluator.env.inject_obstacles = args.inject_obstacles
 
         # Time spent waiting on the policy server (vs. simulating), per rollout.
         policy_time = [0.0]
