@@ -123,6 +123,33 @@ class MixDataset:
         return self.parts[k][0][i]
 
 
+def reclaim_cgroup_cache(amount="12G"):
+    """Ask the kernel to reclaim (mostly page cache) from this process's own cgroup before a checkpoint save.
+    2026-11-30/12-01: three runs were killed by systemd-oomd at a save after hours of training; the unit was at 24 GB,
+    most of it file cache from reading the 18 GB of image arrays, so the save's extra host memory pushed memory pressure
+    over the limit. cgroup v2 memory.reclaim is writable by the delegated user cgroup. Logs anon/file before/after."""
+    import gc
+
+    gc.collect()
+    try:
+        cg = open("/proc/self/cgroup").read().strip().split("::", 1)[1]
+        base = f"/sys/fs/cgroup{cg}"
+
+        def stat():
+            d = dict(line.split() for line in open(f"{base}/memory.stat"))
+            return f"anon {int(d['anon']) / 2**30:.1f} GiB, file {int(d['file']) / 2**30:.1f} GiB"
+
+        before = stat()
+        try:
+            with open(f"{base}/memory.reclaim", "w") as f:
+                f.write(amount)
+        except OSError as e:  # EAGAIN when less than `amount` could be reclaimed: fine
+            logging.info(f"memory.reclaim partial: {e}")
+        logging.info(f"cgroup memory before save: {before}; after reclaim: {stat()}")
+    except Exception as e:  # noqa: BLE001 - never block a save on this
+        logging.info(f"cgroup reclaim skipped: {e!r}")
+
+
 def check_extra_root(root, max_z=20.0):
     """Refuse extra demos whose state / delta-action leave the released norm stats by > max_z std (2026-11-28: scripted
     demos that moved torso_joint4, std ~1e-3, reached |z| ~ 600 and blew the loss up from 0.03 to 16)."""
@@ -285,6 +312,7 @@ def cmd_train(args):
     def save_state(manager, state, data_loader, step):
         manager.wait_until_finished()
         prune_old_train_states(str(cfg.checkpoint_dir))
+        reclaim_cgroup_cache()
         if args.params_only_save:
             # Drop the optimizer state from the saved train_state: the full save pushed host RAM over the edge and
             # systemd-oomd killed the run (2026-11-27). Checkpoints stay servable; --resume is not possible.

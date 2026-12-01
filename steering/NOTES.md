@@ -1017,3 +1017,7 @@ steps / lower-LR continued training. Control needed: ft-cont 5999 + 3000 steps o
   pooled ft-cont2 vs control: +15/-5 p=0.041
   => control ~= ft-cont: more training alone does not help; the ft-cont2 robustness/val gain comes from the 12
   scripted perturbed demos (pooled +15/-5 vs control, p=0.04), incl. occluder with zero occluder demos.
+- ft-lang attempt 1 oom-killed at its final save (09:36, 3 h lost). oomd log: unit at 24.1 GB, memory pressure
+  avg10 70% -> most of it is page cache from mmapping the 18 GB image arrays over hours (short smoke runs saved fine).
+  Fix: mentor_ft reclaim_cgroup_cache() writes 12G to the unit's cgroup memory.reclaim before every save (tested:
+  file 0.5 -> 0.0 GiB) and logs anon/file; saves every 1000 steps (fallback checkpoints). ft-lang relaunched 10:0x.
