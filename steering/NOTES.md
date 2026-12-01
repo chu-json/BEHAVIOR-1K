@@ -998,3 +998,9 @@ steps / lower-LR continued training. Control needed: ft-cont 5999 + 3000 steps o
 - **Steering under occlusion (ft-cont 5999, vs S2_occluder 2/10, paired):** S2_outline 2/10 (F->S 2, S->F 2, p=1.00); S2_hint 3/10 (F->S 3, S->F 2, p=1.00); S2_press 4/10 (F->S 3, S->F 1, p=0.62).
   Intrinsic signals (outline, language hint) do nothing; the external PressAssist helps a little. First clutter
   disturbance rows (S1_outline): 242:0 success with 1 object moved + 1 tipped; 295:1 2 moved (32 cm), 1 tipped.
+- **Steering under clutter (ft-cont 5999, vs S1_clutter6 3/10, paired), with the new disturbance metric:**
+  outline 2/10 (1/2 flips), hint "ignore the other objects" 1/10 (0/2), PressAssist 2/10 (1/2). The policy knocks
+  clutter over in 8-10 of 10 episodes (1.2-1.5 objects tipped, 1.8-2.9 moved per episode); **0 clean successes** in
+  any cell. => Under clutter and occlusion no test-time signal (intrinsic or external) restores success; clutter
+  avoidance is a fully open problem ("clean success" baseline = 0/30). Good target for the best-of-N / guided sampling
+  work and for the language-labelled FT idea (e.g. "without touching the other objects").
