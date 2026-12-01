@@ -1004,3 +1004,8 @@ steps / lower-LR continued training. Control needed: ft-cont 5999 + 3000 steps o
   any cell. => Under clutter and occlusion no test-time signal (intrinsic or external) restores success; clutter
   avoidance is a fully open problem ("clean success" baseline = 0/30). Good target for the best-of-N / guided sampling
   work and for the language-labelled FT idea (e.g. "without touching the other objects").
+- **Frame A/B (ft-cont 5999, val20): robot frame 6/20 vs world frame 9/20, F->S 3 S->F 6, p=0.51.**
+  Feeding the training-frame (robot-frame) base_qvel does NOT help; if anything slightly worse (within noise).
+  Plausible: the released norm stats' base_qvel mean ([-0.033, 0.031, -0.166]) fits neither frame, and the state
+  base_qvel is near zero most of the time. Decision: keep the world frame (all existing results stay comparable);
+  no re-evaluations. control2 (training) started ~23:15, then ft-lang.
