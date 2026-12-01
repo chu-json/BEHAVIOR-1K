@@ -995,3 +995,6 @@ steps / lower-LR continued training. Control needed: ft-cont 5999 + 3000 steps o
   the base frame) + mentor_server --best-of-n N (FK hand paths along the integrated base motion; penalty = squared
   intrusion within 10 cm of any clutter object; logs candidate hand-path spread). Suite cell S1_best8. CPU-tested;
   not queued yet (after ft-lang).
+- **Steering under occlusion (ft-cont 5999, vs S2_occluder 2/10, paired):** S2_outline 2/10 (F->S 2, S->F 2, p=1.00); S2_hint 3/10 (F->S 3, S->F 2, p=1.00); S2_press 4/10 (F->S 3, S->F 1, p=0.62).
+  Intrinsic signals (outline, language hint) do nothing; the external PressAssist helps a little. First clutter
+  disturbance rows (S1_outline): 242:0 success with 1 object moved + 1 tipped; 295:1 2 moved (32 cm), 1 tipped.
