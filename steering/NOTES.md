@@ -1009,3 +1009,11 @@ steps / lower-LR continued training. Control needed: ft-cont 5999 + 3000 steps o
   Plausible: the released norm stats' base_qvel mean ([-0.033, 0.031, -0.166]) fits neither frame, and the state
   base_qvel is near zero most of the time. Decision: keep the world frame (all existing results stay comparable);
   no re-evaluations. control2 (training) started ~23:15, then ft-lang.
+- **Control result (2026-12-01; ft_cont3_ctrl 2999 = ft-cont 5999 + 3000 steps, human demos only):**
+  val20        n=20 ft-cont  9 control  9 ft-cont2 12 | ft-cont2 vs control: +5/-2 p=0.45
+  S1_clutter6  n=10 ft-cont  3 control  4 ft-cont2  5 | ft-cont2 vs control: +2/-1 p=1.00
+  S2_occluder  n=10 ft-cont  2 control  3 ft-cont2  6 | ft-cont2 vs control: +4/-1 p=0.38
+  S4_yaw90     n=10 ft-cont  6 control  5 ft-cont2  8 | ft-cont2 vs control: +4/-1 p=0.38
+  pooled ft-cont2 vs control: +15/-5 p=0.041
+  => control ~= ft-cont: more training alone does not help; the ft-cont2 robustness/val gain comes from the 12
+  scripted perturbed demos (pooled +15/-5 vs control, p=0.04), incl. occluder with zero occluder demos.
