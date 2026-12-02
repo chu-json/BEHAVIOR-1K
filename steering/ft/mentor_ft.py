@@ -342,6 +342,10 @@ def cmd_train(args):
 
             with at.disable_typechecking():
                 state = dataclasses.replace(state, opt_state={})
+                if args.trainable_only_save:
+                    # Save only the trained weights (action expert + LoRA, ~2 GB): the full 3B tree in host RAM at save time
+                    # is what tipped oomd (2026-12-02). Rebuild a servable checkpoint with `mentor_ft.py merge`.
+                    state = dataclasses.replace(state, params=state.params.filter(cfg.trainable_filter))
             with at.disable_typechecking():
                 return orig_save(manager, state, data_loader, step)
         return orig_save(manager, state, data_loader, step)
@@ -444,6 +448,27 @@ def cmd_prompt_sens(args):
     print(json.dumps(res))
     out = args.out or os.path.join(CKPT_BASE, f"prompt_sens_{os.path.basename(os.path.dirname(args.ckpt.rstrip('/')))}.json")
     json.dump(res, open(out, "w"), indent=2)
+
+
+def cmd_merge(args):
+    """Overlay a --trainable-only-save checkpoint onto the init params -> a full, servable checkpoint directory
+    (<out>/params in openpi's {"params": tree} layout + the partial checkpoint's assets)."""
+    import orbax.checkpoint as ocp
+    from flax import traverse_util
+    from openpi.models import model as _model
+
+    init = traverse_util.flatten_dict(_model.restore_params(args.init, restore_type=np.ndarray), sep="/")
+    part = traverse_util.flatten_dict(
+        _model.restore_params(os.path.join(args.partial, "params"), restore_type=np.ndarray), sep="/"
+    )
+    new = [k for k in part if k not in init]
+    assert all("lora" in k for k in new), f"unexpected new params: {new[:5]}"
+    init.update(part)
+    os.makedirs(args.out, exist_ok=True)
+    with ocp.PyTreeCheckpointer() as ck:
+        ck.save(os.path.abspath(os.path.join(args.out, "params")), {"params": traverse_util.unflatten_dict(init, sep="/")})
+    shutil.copytree(os.path.join(args.partial, "assets"), os.path.join(args.out, "assets"), dirs_exist_ok=True)
+    print(f"merged {len(part)} trained leaves ({len(new)} new LoRA) into {len(init)} -> {args.out}")
 
 
 def cmd_check_repr(args):
@@ -572,6 +597,8 @@ def main():
     t.add_argument("--llm-lora", action="store_true", help="LoRA adapters on the language model (prompt-aware FT)")
     t.add_argument("--prompt-labels", default=None, help="lang_labels.py JSON: per-episode prompt alternatives")
     t.add_argument("--init-from", default=None, help="params dir to initialise from (default: released params)")
+    t.add_argument("--trainable-only-save", action="store_true",
+                   help="with --params-only-save: save only trainable params; rebuild with `merge`")  # fmt: skip
     t.add_argument("--params-only-save", action="store_true", help="save params (+step) only, no optimizer state")
     t.add_argument("--resume", action="store_true")
     t.add_argument("--overwrite", action="store_true")
@@ -586,10 +613,14 @@ def main():
     q.add_argument("--root", default=None, help="demo dir to take frames from (default: human held-out episodes)")
     q.add_argument("--max-t", type=int, default=10**9, help="only frames t < max_t of each episode")
     q.add_argument("--out", default=None)
+    mg = sub.add_parser("merge")
+    mg.add_argument("--partial", required=True)
+    mg.add_argument("--init", required=True, help="params dir the run was initialised from")
+    mg.add_argument("--out", required=True)
     p = sub.add_parser("parity")
     p.add_argument("--batch-size", type=int, default=4)
     args = ap.parse_args()
-    {"train": cmd_train, "check-repr": cmd_check_repr, "parity": cmd_parity, "prompt-sens": cmd_prompt_sens}[args.cmd](args)
+    {"train": cmd_train, "check-repr": cmd_check_repr, "parity": cmd_parity, "prompt-sens": cmd_prompt_sens, "merge": cmd_merge}[args.cmd](args)
 
 
 if __name__ == "__main__":

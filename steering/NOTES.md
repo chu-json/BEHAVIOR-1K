@@ -1086,3 +1086,8 @@ change at all between prompts on the same observation?).
   exceeded the file cache (8.6 GiB) and swapped out the trainer's anon memory (2.9 -> 0 GiB); the save swapped it back
   in -> pressure 73%. Fix: reclaim <= 80% of the cgroup's file pages with "swappiness=0" (tested: anon kept, file
   1.4 -> 0.3 GiB). Freed disk: removed the partial checkpoint and the failed frozen-VLM ft-lang/2999. Relaunched.
+- pair-sanity attempt 2 oom-killed at the final save even with correct cache-only reclaim (anon kept 2.8, file 13 -> 4.1
+  GiB; unit 13.7 GB, pressure 84%): the save's host copy of the full 3B tree is the spike. Fix: --trainable-only-save
+  (saves only the trainable params: action expert + LoRA, 1.6 GB) + `mentor_ft.py merge --partial --init --out`
+  (fresh process; overlays onto the init params; 29 leaves incl. 10 new LoRA -> 5.9 GB servable ckpt). Tested end to
+  end (train 3 steps -> merge -> prompt-sens on the merged ckpt). pair-sanity relaunched with it.
