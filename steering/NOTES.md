@@ -1081,3 +1081,4 @@ change at all between prompts on the same observation?).
   hand from language at all? ft-cont 5999 + --llm-lora, 1000 steps, human demos (plain prompt) + the 14 forced-hand
   demos x30 with left/right labels; then prompt-sens on human held-out frames and on the first 150 steps of the paired
   demos (before the reach, where the images do not reveal the hand). prompt-sens got --root / --max-t.
+- pairR episode 938036 had a torso delta-action |z| = 103 -> moved to scripted_demos/_quarantine_ood; pair-sanity relaunched (6 L + 5 R + 2 L2).
