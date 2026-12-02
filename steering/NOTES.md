@@ -1101,3 +1101,13 @@ change at all between prompts on the same observation?).
   CyberWAM's task-name style), client --policy-profile cyberwam. Prompt embeddings for the suite prompts computed on
   CPU (unit wam-embed). Evaluation chain queued: unit wam-plan (checksum -> preflight -> smoke + GPU memory log
   logs/wam_gpu_mem.csv -> base n=20 -> 10 cells x 10).
+- **Paired-demo sanity test (pair_lora_sanity: ft-cont 5999 + LoRA LLM, 1000 steps, 13 forced-hand demos x30 incl. 2
+  same-scene pairs): still prompt-deaf.** prompt-sens human frames: noise 1.74 cm vs left/right 0.17; pairL start
+  frames (t < 150): noise 0.26 vs 0.03; pairR: 0.29 vs 0.04. => Even with counterfactual same-scene pairs the fine-
+  tuned pi0.5 does not learn to use the instruction (at this data scale / 1000 steps). Concluding the pi0.5 language
+  line; summary: radio fine-tuning of pi0.5 yields an instruction-blind policy and labelled / LoRA / paired
+  fine-tunes at our scale do not restore it. Pivot to CyberWAM.
+- **CyberWAM smoke: 2/2** (242:0 at step 2346, 295:1 at 1293); peak GPU 21.9 GB with the sim -> fits on the 3090.
+  The next cell's sim segfaulted at startup (exit 139, "app ready") right after the previous server stopped; the chain
+  moved on (base 2/20 done). steer_campaign.start() now waits until GPU memory < 4 GB; unit wam-fill reruns
+  incomplete cells (resumable) after wam-plan.

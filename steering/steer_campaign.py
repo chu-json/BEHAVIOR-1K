@@ -65,7 +65,22 @@ COMET_SERVER = {
 }
 
 
+def wait_gpu_free(max_used_mib=4000, timeout_s=120):
+    """Wait until the previous server/sim released GPU memory (2026-12-02: a CyberWAM cell's sim segfaulted at startup
+    right after the previous cell's 13 GB server was stopped)."""
+    t0 = time.time()
+    while time.time() - t0 < timeout_s:
+        try:
+            out = subprocess.check_output(["nvidia-smi", "--query-gpu=memory.used", "--format=csv,noheader,nounits"])
+            if int(out.decode().split()[0]) < max_used_mib:
+                return
+        except Exception:  # noqa: BLE001
+            return
+        time.sleep(5)
+
+
 def start(flags, name, server=None):
+    wait_gpu_free()
     server = server or COMET_SERVER
     env = dict(os.environ, XLA_PYTHON_CLIENT_PREALLOCATE="false", XLA_PYTHON_CLIENT_MEM_FRACTION="0.32")
     proc = subprocess.Popen(
