@@ -379,6 +379,48 @@ def train_side_policy(model, ckpt):
     ), dc  # fmt: skip
 
 
+def cmd_prompt_sens(args):
+    """Does the instruction change the predicted actions at all? Same observation, same flow-matching noise, different
+    prompts; compared with the change caused by different noise under the same prompt (the sampling floor). Effect is
+    measured on the predicted end-effector positions (URDF FK of the chunk's absolute torso/arm targets)."""
+    sys.path.insert(0, os.path.dirname(HERE))
+    from urdf_fk import R1ProFK
+
+    fk = R1ProFK()
+    stem = radio_data.RADIO_PROMPT.rstrip(".")
+    prompts = {"task": radio_data.RADIO_PROMPT, "left": stem + " using your left hand.",
+               "right": stem + " using your right hand.", "nolift": stem + " without picking the radio up.",
+               "garbage": "Fold the towel and put it in the laundry basket."}  # fmt: skip
+    policy, wrapper = serving_policy(args.ckpt)
+    ds = mentor_data.MentorRadioDataset(radio_prompt(), episodes=list(mentor_data.HOLDOUT), exclude=())
+    rng = np.random.default_rng(0)
+
+    def hands(a):  # (T, 2, 3) left/right eef in base frame (base motion ignored: same for all prompts' comparison)
+        return np.asarray([[fk.hands(x[3:7], x[7:14], x[15:22])[k] for k in ("left", "right")] for x in a])
+
+    eff = {k: [] for k in prompts if k != "task"}
+    floor = []
+    for i, (e, L) in enumerate(zip(ds.ds.episodes, ds.ds.lengths)):
+        for t in range(0, L - 1, args.every):
+            obs, _, _ = ds.as_sim_obs(int(ds.ds.starts[i] + t))
+            inp = wrapper.process_input(obs)[0]
+            n1 = rng.standard_normal((32, 32)).astype(np.float32)
+            n2 = rng.standard_normal((32, 32)).astype(np.float32)
+            out = {}
+            for k, ptxt in prompts.items():
+                out[k] = hands(np.asarray(policy.infer(dict(inp, prompt=ptxt), noise=n1)["actions"]))
+            alt = hands(np.asarray(policy.infer(dict(inp, prompt=prompts["task"]), noise=n2)["actions"]))
+            floor.append(np.linalg.norm(alt - out["task"], axis=-1).max())
+            for k in eff:
+                eff[k].append(np.linalg.norm(out[k] - out["task"], axis=-1).max())
+    res = {"ckpt": args.ckpt, "n": len(floor), "noise_floor_cm": round(100 * float(np.median(floor)), 2)}
+    for k, v in eff.items():
+        res[f"{k}_cm"] = round(100 * float(np.median(v)), 2)
+    print(json.dumps(res))
+    out = args.out or os.path.join(CKPT_BASE, f"prompt_sens_{os.path.basename(os.path.dirname(args.ckpt.rstrip('/')))}.json")
+    json.dump(res, open(out, "w"), indent=2)
+
+
 def cmd_check_repr(args):
     import jax
 
@@ -512,10 +554,14 @@ def main():
     c.add_argument("--every", type=int, default=60)
     c.add_argument("--episodes", default=None)
     c.add_argument("--out", default=None)
+    q = sub.add_parser("prompt-sens")
+    q.add_argument("--ckpt", required=True)
+    q.add_argument("--every", type=int, default=120)
+    q.add_argument("--out", default=None)
     p = sub.add_parser("parity")
     p.add_argument("--batch-size", type=int, default=4)
     args = ap.parse_args()
-    {"train": cmd_train, "check-repr": cmd_check_repr, "parity": cmd_parity}[args.cmd](args)
+    {"train": cmd_train, "check-repr": cmd_check_repr, "parity": cmd_parity, "prompt-sens": cmd_prompt_sens}[args.cmd](args)
 
 
 if __name__ == "__main__":

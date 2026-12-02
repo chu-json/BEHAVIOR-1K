@@ -78,10 +78,11 @@ class BestOfN:
         paths = [self.hand_paths(np.asarray(o["actions"])) for o in outs]
         pens = [self.penalty(p) for p in paths]
         k = int(np.argmin(pens))
+        dmin = min(float(np.linalg.norm(p[:, :, None, :] - self.obstacles[None, None], axis=-1).min()) for p in paths)
         spread = float(np.median([np.linalg.norm(p - paths[0], axis=-1).max() for p in paths[1:]]))
         self.stats.append((spread, min(pens), max(pens)))
         logging.info(f"best-of-{self.n}: penalty min {min(pens):.4f} max {max(pens):.4f} chose {k}; "
-                     f"hand-path spread vs sample 0 (median of max) {100 * spread:.1f} cm")  # fmt: skip
+                     f"hand-path spread vs sample 0 (median of max) {100 * spread:.1f} cm; closest hand-obstacle {100 * dmin:.1f} cm")  # fmt: skip
         return outs[k]
 
 
