@@ -369,6 +369,11 @@ class PressAssist:
             return self._waypoint_cmd(robot, radio), False
         eyaw = math.atan2(tb[1], tb[0])
         dist = math.hypot(tb[0], tb[1])
+        if os.environ.get("STEER_PRESS_ARM") in ("left", "right"):
+            # forced hand: turn so the button sits arm_y to that arm's side (in front of it), not dead ahead -
+            # with the waist locked a cross-body reach often fails (2026-12-02: ik_press > 2 cm in 48%)
+            ys = self.p["arm_y"] if self.plan["side"] == "left" else -self.p["arm_y"]
+            eyaw = eyaw - math.asin(max(-0.9, min(0.9, ys / max(dist, 1e-3))))
         far = dist - (self.p["approach_max"] - 0.1)
         v = clip(1.5 * far, 0.2) if dist > self.p["approach_max"] and abs(eyaw) < math.radians(20) else 0.0
         done = abs(eyaw) < math.radians(5) and dist <= self.p["approach_max"]

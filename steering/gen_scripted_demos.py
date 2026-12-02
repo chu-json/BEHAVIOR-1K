@@ -35,6 +35,8 @@ CONFIGS = {
     "clutter6v5o": ["--clutter", "6"],
     "pairL": [],  # paired hand demos (normal scene, STEER_PRESS_ARM=left / right, same instances+seeds)
     "pairR": [],
+    "pairL2": [],  # v2: base turns so the button is in front of the forced arm
+    "pairR2": [],
     "clutter6": ["--clutter", "6"],
     "occluder": ["--occluder"],
 }
@@ -65,7 +67,7 @@ def main():
         if cfg.endswith("v5o") or cfg.startswith("pair"):
             env["STEER_PRESS_ORIENT"] = "1"
         if cfg.startswith("pair"):
-            env.update(STEER_PRESS_V5="1", STEER_PRESS_NOAROUND="1", STEER_PRESS_ARM="left" if cfg == "pairL" else "right")
+            env.update(STEER_PRESS_V5="1", STEER_PRESS_NOAROUND="1", STEER_PRESS_ARM="left" if cfg.startswith("pairL") else "right")
         run(cfg, [], rflags, pairs, args.steps, f"{EXT}/runs/scripted_demos", env, server)
 
 

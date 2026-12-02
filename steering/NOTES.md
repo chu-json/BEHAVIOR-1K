@@ -1072,3 +1072,7 @@ change at all between prompts on the same observation?).
   (STEER_PRESS_ARM; configs pairL / pairR, 40 instances each, unit gen-pairs). Identical observations with different
   actions make the instruction the only explanation, so the model must read it. Then fine-tune with hand labels on the
   pairs (+ human demos on the plain prompt) and re-run prompt-sens + L2_left/right.
+- Paired demos v1: pairL 6/40, pairR 1/11 so far, both hands on 1 scene - too few. pairL failures: 20 radio-moved
+  aborts, 9 base timeouts, 4 pressed-no-toggle; ik_press > 2 cm in 48% (cross-body reach with the waist locked). v2
+  (pairL2/pairR2, queued after gen-pairs as unit gen-pairs2): with a forced hand the base turns so the button sits
+  arm_y (20 cm) to that arm's side instead of dead ahead (rotation only).
