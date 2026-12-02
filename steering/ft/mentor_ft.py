@@ -409,7 +409,10 @@ def cmd_prompt_sens(args):
                "right": stem + " using your right hand.", "nolift": stem + " without picking the radio up.",
                "garbage": "Fold the towel and put it in the laundry basket."}  # fmt: skip
     policy, wrapper = serving_policy(args.ckpt)
-    ds = mentor_data.MentorRadioDataset(radio_prompt(), episodes=list(mentor_data.HOLDOUT), exclude=())
+    if args.root:  # e.g. scripted paired demos: evaluate on their frames (first `--max-t` steps = before the reach)
+        ds = mentor_data.MentorRadioDataset(radio_prompt(), exclude=(), root=args.root)
+    else:
+        ds = mentor_data.MentorRadioDataset(radio_prompt(), episodes=list(mentor_data.HOLDOUT), exclude=())
     rng = np.random.default_rng(0)
 
     def hands(a):  # (T, 2, 3) left/right eef in base frame (base motion ignored: same for all prompts' comparison)
@@ -418,7 +421,7 @@ def cmd_prompt_sens(args):
     eff = {k: [] for k in prompts if k != "task"}
     floor = []
     for i, (e, L) in enumerate(zip(ds.ds.episodes, ds.ds.lengths)):
-        for t in range(0, L - 1, args.every):
+        for t in range(0, min(L - 1, args.max_t), args.every):
             obs, _, _ = ds.as_sim_obs(int(ds.ds.starts[i] + t))
             inp = wrapper.process_input(obs)[0]
             n1 = rng.standard_normal((32, 32)).astype(np.float32)
@@ -575,6 +578,8 @@ def main():
     q = sub.add_parser("prompt-sens")
     q.add_argument("--ckpt", required=True)
     q.add_argument("--every", type=int, default=120)
+    q.add_argument("--root", default=None, help="demo dir to take frames from (default: human held-out episodes)")
+    q.add_argument("--max-t", type=int, default=10**9, help="only frames t < max_t of each episode")
     q.add_argument("--out", default=None)
     p = sub.add_parser("parity")
     p.add_argument("--batch-size", type=int, default=4)

@@ -1076,3 +1076,8 @@ change at all between prompts on the same observation?).
   aborts, 9 base timeouts, 4 pressed-no-toggle; ik_press > 2 cm in 48% (cross-body reach with the waist locked). v2
   (pairL2/pairR2, queued after gen-pairs as unit gen-pairs2): with a forced hand the base turns so the button sits
   arm_y (20 cm) to that arm's side instead of dead ahead (rotation only).
+- Paired demos final: pairL 6/40, pairR 6/40 (v1), pairL2 2/24 (v2 arm-aligned yaw made reach worse: ik_press > 2 cm
+  in 67%); stopped. Only 2 scenes with both hands. **Sanity test queued (unit pair-sanity):** can the policy learn the
+  hand from language at all? ft-cont 5999 + --llm-lora, 1000 steps, human demos (plain prompt) + the 14 forced-hand
+  demos x30 with left/right labels; then prompt-sens on human held-out frames and on the first 150 steps of the paired
+  demos (before the reach, where the images do not reveal the hand). prompt-sens got --root / --max-t.
