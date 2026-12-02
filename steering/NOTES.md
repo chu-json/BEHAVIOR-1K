@@ -1023,3 +1023,22 @@ steps / lower-LR continued training. Control needed: ft-cont 5999 + 3000 steps o
   file 0.5 -> 0.0 GiB) and logs anon/file; saves every 1000 steps (fallback checkpoints). ft-lang relaunched 10:0x.
 - Reclaim fix confirmed at ft-lang step 1000: cgroup before save anon 2.8 GiB / file 14.9 GiB -> after reclaim
   file 5.7 GiB; save completed in 29 s, no oomd kill (the page cache was the problem).
+
+### Language-labelled fine-tune (ft-lang 2999) - FAILED to create a steering channel (2026-12-01)
+| cell | ft-lang | ft-cont 5999 |
+|---|---|---|
+| base | 5/10, press hand L/R 7/3, grasp R 8, lifted 6 | 6/10, 9/1, grasp R 7, lifted 7 |
+| "using your left hand" | 3/10, press 5/5, grasp L 1 / R 6 | 7/10, 7/3, grasp R 8 |
+| "using your right hand" | 5/10, press 6/4, grasp R 7 | 4/10, 8/2, grasp R 6 / L 2 |
+| "without picking the radio up" | 2/10, lifted 7 | 3/10, lifted 7 |
+| "fold the towel..." (garbage) | 7/10 (still turns the radio on) | 5/10 |
+No compliance by either hand measure (pressing hand = closest to the button; grasping hand from the trace).
+Human demos: right hand lifts and left hand presses in 124/200 (lift R / press L), lift L / press L 58; the policies
+reproduce lift-R / press-L regardless of the prompt. Likely reasons: (1) the released checkpoint was trained 50k steps
+with one fixed prompt, so the action expert ignores the prompt tokens, and 3000 steps at lr 1e-5 with 50% labelled
+samples cannot undo that; (2) the VLM is frozen, so "left"/"right" differ by one token in a long prompt and the prefix
+features may barely change; (3) the label marks the lifting hand while the press is usually the left hand.
+Next options: unfreeze the LLM with LoRA (prefix features can become prompt-discriminative), 100% labelled + prompt
+dropout, label first in the prompt, more steps / higher lr; check prompt sensitivity offline first (do action chunks
+change at all between prompts on the same observation?).
+- Queued: best8 (S1_best8 on ft-cont2 2999, vs its clutter 5/10), external steering + candidate-spread logging.
