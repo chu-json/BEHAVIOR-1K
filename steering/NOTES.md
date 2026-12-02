@@ -1111,3 +1111,5 @@ change at all between prompts on the same observation?).
   The next cell's sim segfaulted at startup (exit 139, "app ready") right after the previous server stopped; the chain
   moved on (base 2/20 done). steer_campaign.start() now waits until GPU memory < 4 GB; unit wam-fill reruns
   incomplete cells (resumable) after wam-plan.
+- CyberWAM S1_clutter6: **5/10**, knocks something over in 8/10 episodes, 0 clean successes (same as the pi0.5 models).
+  Paired: vs ft-cont 3/10 (+3/-1, p=0.62), vs ft-cont2 5/10 (+2/-2). S2_occluder running (2/2 so far).
