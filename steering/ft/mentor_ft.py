@@ -153,9 +153,14 @@ def reclaim_cgroup_cache(amount="12G"):
             return f"anon {int(d['anon']) / 2**30:.1f} GiB, file {int(d['file']) / 2**30:.1f} GiB"
 
         before = stat()
+        # Reclaim page cache only: ask for <= 80% of the cgroup's file pages and forbid swapping (swappiness=0).
+        # 2026-12-02: a fixed "12G" exceeded the file cache (8.6 GiB), so the kernel swapped out the trainer's anon
+        # memory, the save swapped it back in, pressure hit 73% and oomd killed the run.
+        d = dict(line.split() for line in open(f"{base}/memory.stat"))
+        amount = str(int(0.8 * int(d["file"])))
         try:
             with open(f"{base}/memory.reclaim", "w") as f:
-                f.write(amount)
+                f.write(f"{amount} swappiness=0")
         except OSError as e:  # EAGAIN when less than `amount` could be reclaimed: fine
             logging.info(f"memory.reclaim partial: {e}")
         logging.info(f"cgroup memory before save: {before}; after reclaim: {stat()}")

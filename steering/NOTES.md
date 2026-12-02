@@ -1082,3 +1082,7 @@ change at all between prompts on the same observation?).
   demos x30 with left/right labels; then prompt-sens on human held-out frames and on the first 150 steps of the paired
   demos (before the reach, where the images do not reveal the hand). prompt-sens got --root / --max-t.
 - pairR episode 938036 had a torso delta-action |z| = 103 -> moved to scripted_demos/_quarantine_ood; pair-sanity relaunched (6 L + 5 R + 2 L2).
+- pair-sanity attempt 1 oom-killed at its final save although the unit was only 10.5 GB: the fixed 12G reclaim
+  exceeded the file cache (8.6 GiB) and swapped out the trainer's anon memory (2.9 -> 0 GiB); the save swapped it back
+  in -> pressure 73%. Fix: reclaim <= 80% of the cgroup's file pages with "swappiness=0" (tested: anon kept, file
+  1.4 -> 0.3 GiB). Freed disk: removed the partial checkpoint and the failed frozen-VLM ft-lang/2999. Relaunched.
