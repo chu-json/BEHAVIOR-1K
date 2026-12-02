@@ -267,6 +267,8 @@ class PressAssist:
                       approach_max; the reach is done by torso + arm IK (11 joints)."""
         side = min(d, key=d.get)
         side = "left" if "left" in side else "right"
+        if os.environ.get("STEER_PRESS_ARM") in ("left", "right"):  # paired demos: same scene, forced hand
+            side = os.environ["STEER_PRESS_ARM"]
         jidx = robot.controller_joint_idx
         q = robot.get_joint_positions().cpu().double().numpy()
         n = self._normal(radio)

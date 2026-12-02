@@ -1062,3 +1062,13 @@ change at all between prompts on the same observation?).
   **ft-lang-lora launched** (unit ft-lang-lora, ~6 h at ~7 s/step): init ft-cont 5999, --llm-lora, bs16, 3000 steps,
   lr 2.5e-5, 100% labels + scripted no-lift demos x5; then prompt-sens + L2_left/right/nolift/L_garbage/base.
 - Disk at 8.3 GB free during ft-lang-lora: deleted the discarded torso4-moving scripted demos (data + runs, ~0.9 GB).
+- **ft-lang-lora (LoRA on the LLM, 100% labels) is still prompt-deaf:** prompt-sens noise floor 1.87 cm vs left 0.18,
+  right 0.16, nolift 0.15, garbage 0.23. Verified the labels DO reach the model: decoded tokenized input = "Task: Turn
+  on the radio receiver ... using your right hand., State: ...". **Diagnosis: the label is predictable from what the
+  model already sees** (the hand a human chose follows from the scene layout; after the grasp the closed gripper /
+  held radio reveal it), so the loss never needs the words - standard language-conditioning shortcut. Stopped the
+  ft-lang-lora live suite (prompt-sens is decisive: actions do not change with the prompt).
+- **Next: paired (counterfactual) demos** - same scene and seed, scripted press forced to the left hand and to the right
+  (STEER_PRESS_ARM; configs pairL / pairR, 40 instances each, unit gen-pairs). Identical observations with different
+  actions make the instruction the only explanation, so the model must read it. Then fine-tune with hand labels on the
+  pairs (+ human demos on the plain prompt) and re-run prompt-sens + L2_left/right.

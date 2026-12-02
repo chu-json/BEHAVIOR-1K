@@ -33,6 +33,8 @@ CONFIGS = {
     "yaw-45v5o": ["--radio-yaw-deg", "-45"],
     "yaw-90v5o": ["--radio-yaw-deg", "-90"],
     "clutter6v5o": ["--clutter", "6"],
+    "pairL": [],  # paired hand demos (normal scene, STEER_PRESS_ARM=left / right, same instances+seeds)
+    "pairR": [],
     "clutter6": ["--clutter", "6"],
     "occluder": ["--occluder"],
 }
@@ -51,7 +53,8 @@ def main():
         "cwd": f"{EXT}/mentor/openpi",
     }
     for k, cfg in enumerate(args.configs.split(",")):
-        pairs = [(TRAIN_INSTANCES[(j + 7 * k) % len(TRAIN_INSTANCES)], 1000 + j) for j in range(args.per_config)]
+        kk = 0 if cfg.startswith("pair") else k  # paired hand demos: identical (instance, seed) pairs for both hands
+        pairs = [(TRAIN_INSTANCES[(j + 7 * kk) % len(TRAIN_INSTANCES)], 1000 + j) for j in range(args.per_config)]
         out = f"{EXT}/data/scripted_demos/{cfg}"
         rflags = ["--press-assist", "--record-demos", out, "--record-only-success", *CONFIGS[cfg]]
         if cfg != "yaw0":
@@ -59,8 +62,10 @@ def main():
         env = {"STEER_PRESS_SCRIPTED": "1"}
         if cfg.endswith("v5") or cfg.endswith("v5o"):
             env.update(STEER_PRESS_V5="1", STEER_PRESS_NOAROUND="1")  # lift waypoint + retreat; no go-around
-        if cfg.endswith("v5o"):
+        if cfg.endswith("v5o") or cfg.startswith("pair"):
             env["STEER_PRESS_ORIENT"] = "1"
+        if cfg.startswith("pair"):
+            env.update(STEER_PRESS_V5="1", STEER_PRESS_NOAROUND="1", STEER_PRESS_ARM="left" if cfg == "pairL" else "right")
         run(cfg, [], rflags, pairs, args.steps, f"{EXT}/runs/scripted_demos", env, server)
 
 
