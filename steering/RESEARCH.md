@@ -145,6 +145,20 @@ avoid objects) - (b) is cleaner (compliance x success).
    Wang et al. 2024). Concern: low sample diversity (Comet: 0.8 cm spread) -> noise scale.
 6. **CyberWAM** pre-empts the queue when weights arrive: preflight -> val20 -> same robustness + steerability suite.
 
+
+## CyberWAM phase (from 2026-12-02; weights from the mentor)
+Release `cyber_final.zip` (135 GB, Google Drive): six model dirs (model_a covers task 0 = turning_on_radio and all
+tasks except 5/15/23/53/57/90), a 26 GB Docker image and 36 GB of their rollout videos. Fetched only model_a (12 GB)
+with steering/remote_zip.py (HTTP range reads), served with steering/wam_server.py from the CyberWAM venv (no Docker).
+Their contract: RGB-D full-res input, 32-action chunks replayed fully, batch 1, ~5 s/chunk on a 3090.
+No fine-tuning first: CyberWAM is already trained on BEHAVIOR (authors report radio 7/10) and a 6B model does not
+fine-tune on one 3090. Same protocol as the pi0.5 models (unit wam-plan):
+1. checksum + preflight -> 2-episode smoke (GPU memory with the sim: the main risk) -> 2. baseline on the 20 val
+   pairs (vs Comet 10, ft-cont 9, ft-cont2 12) -> 3. robustness S1/S2/S4 with the knock-over metric (H2: WAM degrades
+   less) -> 4. language L2_left/right/nolift, L_garbage, L3_para in CyberWAM's prompt style (is a WAM less
+   instruction-blind?) -> 5. hints S1_hint/S2_hint. Outline and best-of-N are not wired for CyberWAM yet.
+Later: if CyberWAM follows language, test whether its predicted future (video) flags perturbations (failure signal).
+
 ## What the literature says (details: LITERATURE.md, 2026-11-20 survey)
 - Closest prior work: "Flatness Preserves Instruction Following in VLAs" (arXiv 2606.23641) names "instruction
   blindness" after fine-tuning and fixes it with sharpness-aware minimisation; Knowledge Insulation (2505.23705),

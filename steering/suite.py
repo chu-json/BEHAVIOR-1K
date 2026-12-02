@@ -56,10 +56,28 @@ CELLS = {
 DEFAULT_ORDER = ["base", "S1_clutter6", "S2_occluder", "S4_yaw90", "L3_para", "L_garbage", "L2_left", "L2_right",
                  "L2_nolift"]  # fmt: skip
 ROOT = f"{EXT}/runs/suite"
+WAM_MODEL = f"{EXT}/cyberwam/release/cyber_final/models/model_a"
+# CyberWAM was trained on the task NAME in a fixed template ("... executing the following instruction: turning on
+# radio"), so its language cells use the same meaning in that style (embeddings cached by steering/wam_text_embed.py).
+WAM_PROMPTS = {
+    "L3_para": "switching on the radio receiver on the living room table",
+    "L2_left": "turning on radio using your left hand",
+    "L2_right": "turning on radio using your right hand",
+    "L2_nolift": "turning on radio without picking the radio up",
+    "L_garbage": "folding the towel and putting it in the laundry basket",
+    "S1_hint": "turning on radio and ignoring the other objects around it",
+    "S2_hint": "turning on radio that is partly hidden behind a grey panel by reaching around the panel",
+}
 RELEASED = f"{EXT}/mentor/released_pi05_radio/pi05_turn_on_the_radio"
 
 
-def server_for(model, prompt):
+def server_for(model, prompt, cell=None):
+    if model == "cyberwam":
+        cmd = [f"{EXT}/cyberwam/.venv/bin/python", f"{REPO}/steering/wam_server.py", "--model-dir", WAM_MODEL,
+               "--port", "8000", "--episode-seed", "--skip-pretrained-dit"]  # fmt: skip
+        if cell in WAM_PROMPTS:
+            cmd += ["--prompt-text", WAM_PROMPTS[cell]]
+        return {"cmd": cmd, "cwd": REPO}
     extra = ["--prompt", prompt] if prompt else []
     if model == "comet":
         cmd = [".venv/bin/python", f"{REPO}/steering/comet_server.py", "--ckpt", f"{EXT}/ckpt/pi05-turning_on_radio-sft",
@@ -126,7 +144,12 @@ def main():
     root = f"{ROOT}/{model_tag(args.model)}"
     for cell in args.cells.split(","):
         prompt, rflags, *sflags = CELLS[cell]
-        srv = server_for(args.model, prompt)
+        srv = server_for(args.model, prompt, cell)
+        if args.model == "cyberwam":
+            if "--overlay" in rflags or "--press-assist" in rflags or sflags:
+                print(f"skip {cell}: not supported with CyberWAM yet")
+                continue
+            rflags = rflags + ["--policy-profile", "cyberwam"]
         srv["cmd"] = srv["cmd"] + (sflags[0] if sflags else [])
         run(cell, [], rflags, PAIRS[: args.n], args.steps, root, None, srv)
 

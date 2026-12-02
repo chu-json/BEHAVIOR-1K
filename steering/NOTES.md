@@ -1091,3 +1091,13 @@ change at all between prompts on the same observation?).
   (saves only the trainable params: action expert + LoRA, 1.6 GB) + `mentor_ft.py merge --partial --init --out`
   (fresh process; overlays onto the init params; 29 leaves incl. 10 new LoRA -> 5.9 GB servable ckpt). Tested end to
   end (train 3 steps -> merge -> prompt-sens on the merged ckpt). pair-sanity relaunched with it.
+
+## CyberWAM (2026-12-02)
+- Release zip 135 GB on Google Drive (supports byte ranges): steering/remote_zip.py lists/extracts members remotely.
+  model_a (radio + most tasks) downloaded to /home/behavior/ext/cyberwam/release/cyber_final/models/model_a (12.1 GB).
+  Docker image (26 GB) and rollout videos (36 GB) skipped. Disk freed first (user OK): ft_cont/2000+4000,
+  ft_cont3_ctrl, ft_lang_lora, ckpt/ft/radio_lora_v1.
+- suite.py --model cyberwam: wam_server.py (--episode-seed --skip-pretrained-dit, --prompt-text per language cell in
+  CyberWAM's task-name style), client --policy-profile cyberwam. Prompt embeddings for the suite prompts computed on
+  CPU (unit wam-embed). Evaluation chain queued: unit wam-plan (checksum -> preflight -> smoke + GPU memory log
+  logs/wam_gpu_mem.csv -> base n=20 -> 10 cells x 10).
