@@ -1058,3 +1058,6 @@ change at all between prompts on the same observation?).
   one; ft-lang is indistinguishable from ft-cont => with the frozen VLM, labelled training cannot make the prompt
   matter. Next: LoRA on the language model (mentor_ft --llm-lora; SigLIP frozen, expert full), 100% labels
   (lang_labels_only.json); mentor_server/suite/prompt-sens handle LoRA checkpoints. Probe running (unit lora-probe).
+- LoRA probe OK (bs16 fits; ckpt serves; prompt-sens on the untrained adapters: noise 3.34 cm, prompts 0.29-0.57).
+  **ft-lang-lora launched** (unit ft-lang-lora, ~6 h at ~7 s/step): init ft-cont 5999, --llm-lora, bs16, 3000 steps,
+  lr 2.5e-5, 100% labels + scripted no-lift demos x5; then prompt-sens + L2_left/right/nolift/L_garbage/base.
