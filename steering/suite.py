@@ -67,6 +67,8 @@ def server_for(model, prompt):
         return {"cmd": cmd + extra, "cwd": f"{EXT}/openpi-comet"}
     ckpt = RELEASED if model == "released" else model.split(":", 1)[1]
     cmd = [".venv/bin/python", f"{REPO}/steering/mentor_server.py", "--ckpt", ckpt, "--port", "8000"]
+    if "lora" in ckpt:  # mentor_ft --llm-lora checkpoints (exp name contains "lora")
+        cmd.append("--llm-lora")
     return {"cmd": cmd + extra, "cwd": f"{EXT}/mentor/openpi"}
 
 

@@ -143,6 +143,7 @@ def main():
     ap.add_argument("--port", type=int, default=8000)
     ap.add_argument("--best-of-n", type=int, default=1, help="clutter-avoiding chunk selection (needs --inject-obstacles)")
     ap.add_argument("--obstacle-radius", type=float, default=0.10)
+    ap.add_argument("--llm-lora", action="store_true", help="checkpoint trained with mentor_ft --llm-lora")
     args = ap.parse_args()
 
     from openpi.configs.tasks import TASK_REGISTRY
@@ -156,6 +157,8 @@ def main():
     config = dataclasses.replace(
         config, data=dataclasses.replace(config.data, repo_id=args.repo_id, robot_config_name=args.robot)
     )
+    if args.llm_lora:
+        config = dataclasses.replace(config, model=dataclasses.replace(config.model, paligemma_variant="gemma_2b_lora"))
     policy = _policy_config.create_trained_policy(config, args.ckpt, default_prompt=prompt)
     best = BestOfN(policy, args.best_of_n, args.obstacle_radius) if args.best_of_n > 1 else None
     wrapper = B1KPolicyWrapper(

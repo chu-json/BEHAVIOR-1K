@@ -1042,3 +1042,19 @@ Next options: unfreeze the LLM with LoRA (prefix features can become prompt-disc
 dropout, label first in the prompt, more steps / higher lr; check prompt sensitivity offline first (do action chunks
 change at all between prompts on the same observation?).
 - Queued: best8 (S1_best8 on ft-cont2 2999, vs its clutter 5/10), external steering + candidate-spread logging.
+- **Best-of-8 clutter avoidance (ft-cont2, external steering): 4/10 vs 5/10 unsteered (1/2 flips); 9/10 episodes
+  still knock something over, 0 clean.** Candidate hand-path spread median 2.9 cm (p90 8.9; Comet was 0.8), but the
+  eef-only critic never fired (penalty 0 in all 1014 decisions: no candidate eef path within 10 cm of a clutter object)
+  -> knocks come from the forearm / base / the carried radio, not the fingertip path. Closest-distance logging added.
+- **Offline prompt sensitivity (mentor_ft prompt-sens; 74 held-out frames, same obs + same noise, different
+  prompts; max eef displacement over the chunk, median):**
+  | ckpt | noise floor | left | right | nolift | garbage |
+  |---|---|---|---|---|---|
+  | released | 0.67 cm | 0.18 | 0.19 | 0.16 | 0.25 |
+  | ft-cont 5999 | 1.69 | 0.19 | 0.17 | 0.16 | 0.38 |
+  | ft-cont2 2999 | 1.73 | 0.17 | 0.16 | 0.16 | 0.36 |
+  | ft-lang 2999 | 1.75 | 0.18 | 0.16 | 0.16 | 0.37 |
+  The prompt moves the predicted hands 5-10x less than resampling the noise, for every checkpoint incl. the released
+  one; ft-lang is indistinguishable from ft-cont => with the frozen VLM, labelled training cannot make the prompt
+  matter. Next: LoRA on the language model (mentor_ft --llm-lora; SigLIP frozen, expert full), 100% labels
+  (lang_labels_only.json); mentor_server/suite/prompt-sens handle LoRA checkpoints. Probe running (unit lora-probe).

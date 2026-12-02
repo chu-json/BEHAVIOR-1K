@@ -67,7 +67,7 @@ def freeze_vlm_filter():
 
 def make_config(exp="debug", batch_size=32, steps=6000, peak_lr=2.5e-5, warmup=1000, decay_lr=2.5e-6,
                 save_interval=1000, keep_period=2000, log_interval=10, workers=1, seed=42, resume=False,
-                overwrite=False, init_params=RELEASED + "/params"):  # fmt: skip
+                overwrite=False, init_params=RELEASED + "/params", llm_lora=False):  # fmt: skip
     from openpi.training import config as _config
     from openpi.training import optimizer as _optimizer
     from openpi.training import weight_loaders
@@ -79,13 +79,26 @@ def make_config(exp="debug", batch_size=32, steps=6000, peak_lr=2.5e-5, warmup=1
         robot_config_name="b1k/R1Pro",
         assets=_config.AssetsConfig(assets_dir=RELEASED + "/assets", asset_id=ASSET_ID),
     )
+    model, freeze = base.model, freeze_vlm_filter()
+    if llm_lora:
+        # 2026-12-01: the frozen-VLM fine-tunes are prompt-deaf (prompt changes the predicted hands 5-10x less than the
+        # sampling noise). Give the language model trainable LoRA adapters so prefix features can become prompt-
+        # discriminative; the action expert stays fully trainable, SigLIP stays frozen. LoRA weights are created by
+        # CheckpointWeightLoader's missing ".*lora.*" merge.
+        from flax import nnx
+        from openpi.shared import nnx_utils
+
+        model = dataclasses.replace(base.model, paligemma_variant="gemma_2b_lora")
+        llm_base = nnx.All(nnx_utils.PathRegex(".*llm.*"), nnx.Not(nnx_utils.PathRegex(".*llm.*_1.*")))
+        freeze = nnx.All(nnx.Any(nnx_utils.PathRegex(".*img.*"), llm_base), nnx.Not(nnx_utils.PathRegex(".*lora.*")))
     return dataclasses.replace(
         base,
         name=CONFIG_NAME,
         exp_name=exp,
         data=data,
+        model=model,
         weight_loader=weight_loaders.CheckpointWeightLoader(init_params),
-        freeze_filter=freeze_vlm_filter(),
+        freeze_filter=freeze,
         ema_decay=None,
         lr_schedule=_optimizer.CosineDecaySchedule(
             warmup_steps=min(warmup, steps - 1), peak_lr=peak_lr, decay_steps=steps, decay_lr=decay_lr
@@ -297,12 +310,14 @@ def cmd_train(args):
                       warmup=args.warmup, save_interval=args.save_interval, keep_period=args.keep_period,
                       log_interval=args.log_interval, workers=args.workers, seed=args.seed, resume=args.resume,
                       overwrite=args.overwrite,
+                      llm_lora=args.llm_lora,
                       **({"init_params": args.init_from} if args.init_from else {}))  # fmt: skip
     os.makedirs(CKPT_BASE, exist_ok=True)
     with open(os.path.join(CKPT_BASE, f"{args.exp}.args.json"), "w") as f:
         json.dump({**vars(args), "config": repr(cfg)}, f, indent=2, default=str)
     install_dataset(extra_roots=args.extra_roots, prompt_labels=args.prompt_labels)
     if args.prefix_stopgrad:
+        assert not args.llm_lora, "--prefix-stopgrad requires a frozen prefix; incompatible with --llm-lora"
         install_prefix_stopgrad(cfg)
     train = load_train_module()
     from openpi.training import checkpoints as _ck
@@ -352,6 +367,8 @@ def serving_policy(ckpt):
     config = dataclasses.replace(
         config, data=dataclasses.replace(config.data, repo_id=ASSET_ID, robot_config_name="b1k/R1Pro")
     )
+    if "lora" in ckpt:  # --llm-lora checkpoints (same rule as suite.py / mentor_server --llm-lora)
+        config = dataclasses.replace(config, model=dataclasses.replace(config.model, paligemma_variant="gemma_2b_lora"))
     policy = _policy_config.create_trained_policy(config, ckpt, default_prompt=prompt)
     wrapper = B1KPolicyWrapper(policy=policy, robot="b1k/R1Pro", text_prompt=prompt, control_mode="receding_horizon",
                                action_horizon=16, max_len=config.model.action_horizon)  # fmt: skip
@@ -544,6 +561,7 @@ def main():
     t.add_argument("--seed", type=int, default=42)
     t.add_argument("--prefix-stopgrad", action="store_true")
     t.add_argument("--extra-roots", default="", help='extra demo dirs "dir:repeat,..." mixed into training')
+    t.add_argument("--llm-lora", action="store_true", help="LoRA adapters on the language model (prompt-aware FT)")
     t.add_argument("--prompt-labels", default=None, help="lang_labels.py JSON: per-episode prompt alternatives")
     t.add_argument("--init-from", default=None, help="params dir to initialise from (default: released params)")
     t.add_argument("--params-only-save", action="store_true", help="save params (+step) only, no optimizer state")
