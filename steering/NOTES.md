@@ -1120,3 +1120,7 @@ change at all between prompts on the same observation?).
   same pairs (paired vs ft-cont: 0 F->S / 5 S->F, p=0.06). First model that responds to the instruction. Caveat: needs
   CyberWAM's own base success on these 10 pairs (base cell 2/2 so far; wam-fill completes it) to attribute the drop
   to the prompt.
+- **CyberWAM hand instructions: no compliance.** "using your left hand": 5/10, grasp R 8 / L 2, closest-to-button L 3
+  / R 7; "using your right hand": 5/10, grasp R 9 / L 1, closest L 5 / R 5; radio lifted 10/10 in both. => CyberWAM
+  responds to task-level language (unrelated task -> leaves the radio alone, 0/10) but not to how-to details (hand);
+  pi0.5 fine-tunes respond to neither. L2_nolift running.
