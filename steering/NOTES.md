@@ -1114,3 +1114,4 @@ change at all between prompts on the same observation?).
 - CyberWAM S1_clutter6: **5/10**, knocks something over in 8/10 episodes, 0 clean successes (same as the pi0.5 models).
   Paired: vs ft-cont 3/10 (+3/-1, p=0.62), vs ft-cont2 5/10 (+2/-2). S2_occluder running (2/2 so far).
 - CyberWAM S2_occluder: **8/10** (radio lifted 10/10). occluder WAM 8/10 vs ft_cont_5999 2/10: +7/-1 p=0.070;occluder WAM 8/10 vs ft_cont2_2999 6/10: +3/-1 p=0.625;occluder WAM 8/10 vs ft_cont3_ctrl_2999 3/10: +5/-0 p=0.062;
+- CyberWAM S4_yaw90: **6/10**. yaw90 WAM 6/10 vs ft_cont_5999 6/10: +3/-3 p=1.00;yaw90 WAM 6/10 vs ft_cont2_2999 8/10: +2/-4 p=0.69; Robustness summary so far: WAM clearly better only on occlusion (8/10 vs 2-3/10 for pi0.5 without scripted demos); clutter and rotation on par.
