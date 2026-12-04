@@ -1124,3 +1124,29 @@ change at all between prompts on the same observation?).
   / R 7; "using your right hand": 5/10, grasp R 9 / L 1, closest L 5 / R 5; radio lifted 10/10 in both. => CyberWAM
   responds to task-level language (unrelated task -> leaves the radio alone, 0/10) but not to how-to details (hand);
   pi0.5 fine-tunes respond to neither. L2_nolift running.
+
+### CyberWAM final results (chain done 2026-12-03 07:32; 13 cells)
+- val20: CyberWAM 17/20 vs Comet B0 10: +8/-1 p=0.039
+- val20: CyberWAM 17/20 vs ft-cont 9: +10/-2 p=0.039
+- val20: CyberWAM 17/20 vs ft-cont2 12: +5/-0 p=0.062
+- val20: CyberWAM 17/20 vs released 2: +15/-0 p=0.000
+- CyberWAM base on the 10 suite pairs: 9 /10
+- L_garbage vs own base (same pairs): 0/10 vs 9/10: +0/-9 p=0.004
+- L3_para vs own base (same pairs): 1/10 vs 9/10: +0/-8 p=0.008
+- L2_left vs own base (same pairs): 5/10 vs 9/10: +0/-4 p=0.125
+- L2_right vs own base (same pairs): 5/10 vs 9/10: +0/-4 p=0.125
+- L2_nolift vs own base (same pairs): 5/10 vs 9/10: +0/-4 p=0.125
+- S1_hint vs own base (same pairs): 0/10 vs 9/10: +0/-9 p=0.004
+- S2_hint vs own base (same pairs): 0/10 vs 9/10: +0/-9 p=0.004
+- S1_hint vs S1_clutter6: 0 vs 5: +0/-5 p=0.062
+- S2_hint vs S2_occluder: 0 vs 8: +0/-8 p=0.008
+- Other cells: L2_nolift 5/10 (lifted 7/10), L3_para 1/10, S1_hint 0/10, S2_hint 0/10.
+- **Readings.** (1) Task skill: CyberWAM 17/20 on the val pairs, best of all models (Comet 10, ft-cont 9, ft-cont2 12,
+  released 2). (2) Robustness: clearly better under occlusion (8/10 vs 2-3/10 for pi0.5 without scripted demos),
+  on par under clutter (5/10, still knocks things over in 8/10, 0 clean) and rotation (6/10). (3) Language:
+  **prompt-brittle, not instruction-following** - any wording other than the training template ("turning on radio")
+  collapses success (paraphrase 1/10, helpful hints 0/10, unrelated task 0/10); how-to details (hand, no-lift) do not
+  change behaviour. So the garbage 0/10 is not evidence of understanding. pi0.5 fine-tunes are the opposite failure:
+  they ignore the words entirely. Neither model is language-steerable.
+- 2026-12-04: GPU unusable ("Failed to initialize NVML: Driver/library version mismatch" - driver updated in the
+  background, uptime 61 days) -> needs a reboot before any further GPU work.
