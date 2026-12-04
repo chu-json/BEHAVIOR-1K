@@ -52,6 +52,7 @@ CELLS = {
     "S2_press": (None, ["--occluder", "--press-assist"]),
     # External steering (selection, not intrinsic steerability): best-of-8 chunks avoiding the clutter (mentor server)
     "S1_best8": (None, ["--clutter", "6", "--inject-obstacles"], ["--best-of-n", "8"]),
+    **{k: (None, []) for k in ("W_the", "W_turn", "W_now", "W_carefully", "W_table")},  # CyberWAM prompt tolerance
 }
 DEFAULT_ORDER = ["base", "S1_clutter6", "S2_occluder", "S4_yaw90", "L3_para", "L_garbage", "L2_left", "L2_right",
                  "L2_nolift"]  # fmt: skip
@@ -67,6 +68,12 @@ WAM_PROMPTS = {
     "L_garbage": "folding the towel and putting it in the laundry basket",
     "S1_hint": "turning on radio and ignoring the other objects around it",
     "S2_hint": "turning on radio that is partly hidden behind a grey panel by reaching around the panel",
+    # prompt-tolerance cells (2026-12-04): how far can the wording drift from "turning on radio"?
+    "W_the": "turning on the radio",
+    "W_turn": "turn on radio",
+    "W_now": "turning on radio now",
+    "W_carefully": "turning on radio carefully",
+    "W_table": "turning on radio on the table",
 }
 RELEASED = f"{EXT}/mentor/released_pi05_radio/pi05_turn_on_the_radio"
 

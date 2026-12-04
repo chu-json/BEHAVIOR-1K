@@ -1150,3 +1150,8 @@ change at all between prompts on the same observation?).
   they ignore the words entirely. Neither model is language-steerable.
 - 2026-12-04: GPU unusable ("Failed to initialize NVML: Driver/library version mismatch" - driver updated in the
   background, uptime 61 days) -> needs a reboot before any further GPU work.
+- Reports (2026-12-04): new "CyberWAM Radio Log" https://claude.ai/artifact/4aAfPJnPxRdH5Ma26kGKLQ ; "Radio Fine-Tune
+  Log" v3 adds Chapter 10 (three language fine-tunes, prompt sensitivity, best-of-8).
+- Prepared for after the reboot: CyberWAM prompt-tolerance cells W_the / W_turn / W_now / W_carefully / W_table
+  (embeddings computed on CPU, unit wam-embed2). Start with: systemd-run --user --unit wam-tol --collect bash
+  /home/behavior/ext/logs/wam_tolerance.sh
