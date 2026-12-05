@@ -1155,3 +1155,9 @@ change at all between prompts on the same observation?).
 - Prepared for after the reboot: CyberWAM prompt-tolerance cells W_the / W_turn / W_now / W_carefully / W_table
   (embeddings computed on CPU, unit wam-embed2). Start with: systemd-run --user --unit wam-tol --collect bash
   /home/behavior/ext/logs/wam_tolerance.sh
+
+## Protocol change (2026-12-04, mentors + user): >= 20 rollouts per condition
+10-trial cells are too small for confident conclusions. From now on every condition uses >= 20 paired rollouts
+(the 20 val pairs: steer_campaign.PAIRS), more when time allows. Earlier n=10 cells are being extended to 20 where
+they carry a conclusion (suite.py is resumable: --n 20 runs only the missing pairs 10-19). Also recorded in
+AGENTS.local.md section 3.
