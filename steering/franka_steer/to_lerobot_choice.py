@@ -4,7 +4,7 @@
       --annot box|point|tint|none   (none = control: the policy cannot know which object is the target)
       --text-frac F                 fraction of episodes stored WITHOUT the drawn annotation (Point-VLA-style
                                     text-only co-training; keeps the default behaviour; default 0)
-Output: my_franka/data/lerobot/<name>/   (same layout and features style as my_franka/step10_to_lerobot.py)
+Output: my_franka/data/lerobot/<name>/   (frames stored as video to save disk; train with --dataset.video_backend=pyav)
 """
 
 import argparse
@@ -22,8 +22,8 @@ from annot import annotate, resize  # noqa: E402
 FRANKA_DATA = os.path.join(os.path.dirname(os.path.dirname(HERE)), "my_franka", "data", "lerobot")
 SIZE = 128
 FEATURES = {
-    "observation.images.ext": {"dtype": "image", "shape": [SIZE, SIZE, 3], "names": ["height", "width", "channels"]},
-    "observation.images.wrist": {"dtype": "image", "shape": [SIZE, SIZE, 3], "names": ["height", "width", "channels"]},
+    "observation.images.ext": {"dtype": "video", "shape": [SIZE, SIZE, 3], "names": ["height", "width", "channels"]},
+    "observation.images.wrist": {"dtype": "video", "shape": [SIZE, SIZE, 3], "names": ["height", "width", "channels"]},
     "observation.state": {
         "dtype": "float32", "shape": [7],
         "names": ["eef_x", "eef_y", "eef_z", "finger_l", "finger_r", "prev_gripper_cmd", "is_grasping"],
@@ -52,7 +52,7 @@ def main():
     if os.path.exists(root):
         shutil.rmtree(root)
     ds = LeRobotDataset.create(repo_id=f"local/{args.name}", fps=30, features=FEATURES, root=root,
-                               robot_type="franka", use_videos=False, image_writer_threads=8)  # fmt: skip
+                               robot_type="franka", use_videos=True, image_writer_threads=8)  # fmt: skip
     rng = np.random.default_rng(0)
     files = sorted(glob.glob(os.path.join(args.src, "ep_*.npz")))[: args.max]
     for n, f in enumerate(files):

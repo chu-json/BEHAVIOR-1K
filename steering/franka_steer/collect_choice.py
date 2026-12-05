@@ -7,10 +7,10 @@ training time from the stored boxes) does. Nothing is drawn here, so the annotat
 can be chosen later without re-collecting.
 
 Saved per successful episode (<out>/ep_<id>.npz):
-  wrist (T, S, S, 3) uint8, ext (T, S, S, 3) uint8    wrist and exterior camera RGB
+  wrist (T, 128, 128, 3) uint8, ext (T, 128, 128, 3) wrist and exterior camera RGB (rendered at 224, stored at 128)
   eef (T, 3), fingers (T, 2), prev_grip (T,), grasping (T,)    proprio (base frame)
   action (T, 4)                                       expert action: dpos(3) + gripper(+1 open / -1 close)
-  boxes (T, K, 4)                                     each object's projected 3D AABB in the exterior image (x1 y1 x2 y2)
+  boxes (T, K, 4)                                     each object's projected 3D AABB in the stored ext image (x1 y1 x2 y2)
   obj_pos (T, K, 3)                                   object centres in the base frame
   names (K,), target (int)                            object names and the target index
 Held-out categories (never placed in training data): HELDOUT.
@@ -39,7 +39,8 @@ import pick_common as pc  # noqa: E402
 from pi0_zero_shot_eval import TASKS, aim_exterior_cam, parking_spot  # noqa: E402
 from vlm_harness_eval import build_harness_cfg, project  # noqa: E402
 
-S = 224  # camera resolution (both cameras, square)
+S = 224  # render resolution (both cameras, square)
+STORE = 128  # stored / training resolution (disk: ~3 MB per episode); boxes are scaled to it
 HELDOUT = ("lemon", "toy_figure")  # categories kept out of training data (target and distractor generalisation)
 MIN_SEP = 0.11  # minimum distance between object centres (m)
 
@@ -76,6 +77,17 @@ def sample_scene(rng, names_pool, k_range=(3, 5)):
         if len(spots) == k:
             names = list(rng.choice(names_pool, size=k, replace=False))
             return lay, names, spots, int(rng.integers(k))
+
+
+def _small(img):
+    import cv2
+
+    return cv2.resize(img, (STORE, STORE), interpolation=cv2.INTER_AREA)
+
+
+def scale_box(box):
+    """Render-resolution box -> STORE-resolution box (invisible boxes stay at -1)."""
+    return box if box[0] < 0 else [v * STORE / S for v in box]
 
 
 def aabb_box(cam, obj):
@@ -125,14 +137,14 @@ def run_episode(env, objs, wrist, ext, rng, names_pool):
     for _ in range(pc.MAX_EPISODE_STEPS):
         s = pc.get_state(env, prev)
         a = expert.act(s)
-        rec["wrist"].append(wrist.get_obs()[0]["rgb"][..., :3].cpu().numpy().astype(np.uint8))
-        rec["ext"].append(ext.get_obs()[0]["rgb"][..., :3].cpu().numpy().astype(np.uint8))
+        rec["wrist"].append(_small(wrist.get_obs()[0]["rgb"][..., :3].cpu().numpy().astype(np.uint8)))
+        rec["ext"].append(_small(ext.get_obs()[0]["rgb"][..., :3].cpu().numpy().astype(np.uint8)))
         rec["eef"].append(s["eef"].numpy())
         rec["fingers"].append(s["fingers"].numpy())
         rec["prev_grip"].append(s["prev_grip"])
         rec["grasping"].append(s["grasping"])
         rec["action"].append(a.numpy())
-        rec["boxes"].append([aabb_box(ext, objs[n]) for n in names])
+        rec["boxes"].append([scale_box(aabb_box(ext, objs[n])) for n in names])
         rec["obj_pos"].append([pc.to_base(robot, objs[n].get_position_orientation()[0]).numpy() for n in names])
         env.step(pc.to_env_action(env, s, a))
         prev = float(a[3])

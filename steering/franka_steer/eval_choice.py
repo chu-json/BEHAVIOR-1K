@@ -26,7 +26,7 @@ import omnigibson as og  # noqa: E402
 
 import pick_common as pc  # noqa: E402
 from annot import annotate, resize  # noqa: E402
-from collect_choice import HELDOUT, TASKS, aabb_box, build_cfg_224, sample_scene, setup_scene  # noqa: E402
+from collect_choice import HELDOUT, TASKS, aabb_box, build_cfg_224, sample_scene, scale_box, setup_scene  # noqa: E402
 from to_lerobot_choice import SIZE  # noqa: E402
 
 EVAL_BASE_SEED = 900_000
@@ -79,7 +79,8 @@ def main():
             for t in range(pc.MAX_EPISODE_STEPS):
                 s = pc.get_state(env, prev)
                 e = ext.get_obs()[0]["rgb"][..., :3].cpu().numpy().astype(np.uint8)
-                e = resize(annotate(e, aabb_box(ext, objs[names[k]]), args.annot), SIZE)
+                # identical to training: shrink to the stored resolution first, then draw on the scaled box
+                e = annotate(resize(e, SIZE), scale_box(aabb_box(ext, objs[names[k]])), args.annot)
                 w = resize(wrist.get_obs()[0]["rgb"][..., :3].cpu().numpy().astype(np.uint8), SIZE)
                 state = th.tensor(np.concatenate([s["eef"].numpy(), s["fingers"].numpy(), [s["prev_grip"], s["grasping"]]]),
                                   dtype=th.float32)[None]  # fmt: skip

@@ -1161,3 +1161,16 @@ change at all between prompts on the same observation?).
 (the 20 val pairs: steer_campaign.PAIRS), more when time allows. Earlier n=10 cells are being extended to 20 where
 they carry a conclusion (suite.py is resumable: --n 20 runs only the missing pairs 10-19). Also recorded in
 AGENTS.local.md section 3.
+
+## Research phase after the 12/4 meeting (2026-12-04)
+- Literature surveys: steering/lit/A_visual_and_inference_steering.md (~60 papers), B_finetune_preserve_steerability.md
+  (~40), C_tasks_data_models.md (tasks/data/models). Plan: steering/PLAN_steerable_policy.md (v1).
+- Core principle from our data + literature: ambiguity by construction (a condition is learned only if the scene alone
+  does not determine the action). First steering axis: WHICH object, via a drawn box (Point-VLA-style), not language.
+- Built E1 on the Franka tabletop (steering/franka_steer/): collect_choice.py (K=3-5 objects, random target, boxes
+  stored; renders 224, stores 128), annot.py (box/point/tint), to_lerobot_choice.py (video LeRobot datasets),
+  eval_choice.py (steer accuracy, wrong-object, scene follow on paired scenes). Held-out categories: lemon, toy figure.
+- Phase 0b diagnostic: perturb.py --clutter-invisible (clutter physical but hidden from cameras), cell S1_invisible.
+- GPU queue: wam-n20 (CyberWAM n=20 + prompt-tolerance) -> after-wam (T1 smoke, Phase 0b on CyberWAM and ft-cont2,
+  2000-episode E1 collection in 10 chunks) -> e1-train (box vs none diffusion policies, 40k steps; steerability eval
+  in-distribution, held-out categories, control).
