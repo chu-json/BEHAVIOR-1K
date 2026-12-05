@@ -88,8 +88,10 @@ def aabb_box(cam, obj):
     return [min(us), min(vs), max(us), max(vs)]
 
 
-def run_episode(env, objs, wrist, ext, rng, names_pool):
-    lay, names, spots, tgt = sample_scene(rng, names_pool)
+def setup_scene(env, objs, ext, lay, names, spots, tgt, yaw_seed):
+    """Reset and place robot + objects; @tgt is the expert's target (placed via pick_common). Distractor yaws come from
+    @yaw_seed so the same scene can be rebuilt with a different target (evaluation)."""
+    yrng = np.random.default_rng(yaw_seed)
     env.reset()
     for kk, (n, *_) in enumerate(TASKS):
         objs[n].set_position_orientation(position=th.tensor(parking_spot(kk)), orientation=th.tensor([0, 0, 0, 1.0]))
@@ -98,8 +100,8 @@ def run_episode(env, objs, wrist, ext, rng, names_pool):
     lay = dict(lay, apple_pos=[spots[tgt][0], spots[tgt][1], pc.TABLE_TOP_Z + 0.08])
     pc.place_layout(env, lay)  # robot + target
     for n, (x, y) in zip(names, spots):
+        yaw = float(yrng.uniform(0, 2 * math.pi))
         if n != names[tgt]:
-            yaw = float(rng.uniform(0, 2 * math.pi))
             q = T.euler2quat(th.tensor([0.0, 0.0, yaw]))
             objs[n].set_position_orientation(position=th.tensor([x, y, pc.TABLE_TOP_Z + 0.08]), orientation=q,
                                              frame="scene")  # fmt: skip
@@ -110,6 +112,12 @@ def run_episode(env, objs, wrist, ext, rng, names_pool):
     for _ in range(40):  # settle
         env.step(pc.to_env_action(env, {"eef": robot.get_relative_eef_pose()[0]},
                                   th.cat([hold - robot.get_relative_eef_pose()[0], th.tensor([pc.OPEN])])))  # fmt: skip
+    return robot
+
+
+def run_episode(env, objs, wrist, ext, rng, names_pool):
+    lay, names, spots, tgt = sample_scene(rng, names_pool)
+    robot = setup_scene(env, objs, ext, lay, names, spots, tgt, int(rng.integers(1 << 30)))
     target = objs[names[tgt]]
     rest_z = target.get_position_orientation()[0][2].item()
     expert, prev = pc.Expert(), pc.OPEN
