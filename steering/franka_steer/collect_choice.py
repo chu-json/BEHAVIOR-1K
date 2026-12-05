@@ -149,7 +149,7 @@ def main():
     env = og.Environment(configs=build_cfg_224())
     robot = env.scene.robots[0]
     wrist = list(robot.sensors.values())[0]
-    ext = env.external_sensors["ext_cam"] if isinstance(env.external_sensors, dict) else env.external_sensors[0]["ext_cam"]
+    ext = env.external_sensors[0]["ext_cam"]  # same access as my_franka/pi0_zero_shot_eval.py
     objs = {n: env.scene.object_registry("name", f"obj_{n}") for n, *_ in TASKS}
     pool = [n for n, *_ in TASKS if args.heldout or n not in HELDOUT]
     rng = np.random.default_rng(args.seed)
