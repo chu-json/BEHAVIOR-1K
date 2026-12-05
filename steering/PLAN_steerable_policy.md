@@ -91,3 +91,38 @@ before moving to BEHAVIOR.
 - Who should produce annotations at test time: ground truth, a person clicking, or a VLM?
 - MoMaGen code access for scripted BEHAVIOR data with base motion.
 - Cluster: storage quotas and GPU types (decides full vs LoRA pi0.5, GR00T, WAM training).
+
+## 8. Design notes and risks (2026-12-04, after building E1)
+**What E1 can and cannot show.** A diffusion policy trained from scratch on box-annotated data will most likely learn
+"go to the box" (MOO, Point-VLA). That validates the data, the metric and ambiguity-by-construction, but it is not the
+research result. The mentors' question is whether the interface **survives task fine-tuning**, so the central
+experiment is two-stage:
+- **Stage A (wide interface):** train a policy that follows boxes across many object sets (E1 data, later BEHAVIOR
+  multi-appliance data). Measure steer accuracy S_A.
+- **Stage B (specialist):** fine-tune it on one hard task (Franka: pick a specific object from clutter, or place in a
+  bin with precision; BEHAVIOR: the radio). Measure task success and S_A again.
+- **Recipes:** plain fine-tune; replay of Stage A data at 10 / 30%; LoRA-only specialist (base frozen); per-task LoRA
+  experts (CORAL); weight interpolation between Stage A and B weights (WiSE-FT); SAM. Plot task success vs retained
+  steerability: the trade-off curve is the result (survey B).
+For pi0.5 the same two stages apply, with Stage A initialised from the BEHAVIOR checkpoint (R1Pro) or pi05_base.
+
+**Inference-time strength knob.** Train with ~10% of episodes un-annotated (to_lerobot_choice.py --text-frac 0.1).
+Then classifier-free guidance on the denoiser, a_guided = a_none + w (a_box - a_none), gives a continuous "follow the
+annotation" knob (TAG did this on pi0.5 with erased-target images). Measure steer accuracy and success vs w. Needs a
+small change to LeRobot's diffusion sampling (two forward passes per step).
+
+**Risks.**
+- Annotation degraded by video compression at 128 px: check a few decoded frames before training; switch to PNG if the
+  2-px box is unreadable.
+- The scripted pick expert may fail more on elongated objects (banana, carrot, mug): per-category yield is logged;
+  balance or drop categories if needed.
+- Shortcut: if the target is often the nearest/most central object, the policy can ignore the box. Check the target
+  position distribution; the no-annotation control (should be near chance) detects it.
+- Exterior camera is fixed relative to the robot in T1 but moves with the head on the R1Pro: Phase 2 draws on every
+  head frame (survey A).
+
+**Phase 2 data idea, cheapest first.** Paste a second radio (cut from another frame via its segmentation mask) onto
+the table region of each head-camera frame of the 200 human radio demos; draw the box on the real radio. The scene
+then underdetermines the target from the first frame, while the actions stay real human actions. Limitation: the
+pasted radio is 2D and absent from the wrist cameras, so it mainly forces attention during approach. Real 2-radio
+scenes (scripted presses) are the validation set.
