@@ -68,8 +68,10 @@ def _yaw_quat(yaw):
 
 
 class ScenePerturber:
-    def __init__(self, clutter=0, occluder=False, radio_yaw_deg=0.0, perturb_seed=0):
+    def __init__(self, clutter=0, occluder=False, radio_yaw_deg=0.0, perturb_seed=0, clutter_invisible=False):
         self.n_clutter, self.occluder, self.radio_yaw = clutter, occluder, math.radians(radio_yaw_deg)
+        # Phase 0b diagnostic: clutter stays physical (collides, can be knocked over) but is hidden from the cameras
+        self.clutter_invisible = clutter_invisible
         self.perturb_seed = perturb_seed
         self.log = {}
 
@@ -118,8 +120,12 @@ class ScenePerturber:
             yaw = float(th.rand(1, generator=g)) * 2 * math.pi
             pos = th.tensor([float(xy[0]), float(xy[1]), top + half_h + 0.005])
             obj.set_position_orientation(position=pos, orientation=_yaw_quat(yaw))
+            if obj.visible == self.clutter_invisible:
+                obj.visible = not self.clutter_invisible
         if self.n_clutter:
             log["clutter"] = self.n_clutter
+            if self.clutter_invisible:
+                log["clutter_invisible"] = 1
 
         if self.occluder:
             occ = scene.object_registry("name", "steer_occluder")

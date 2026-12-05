@@ -135,6 +135,8 @@ def parse_args():
         "--press-assist", action="store_true", help="Last-mile scripted IK press when the hand stalls near the button."
     )
     ap.add_argument("--clutter", type=int, default=0, help="Distractor objects around the radio (steering/perturb.py).")
+    ap.add_argument("--clutter-invisible", action="store_true",
+                    help="Clutter stays physical but is hidden from the cameras (visual vs physical diagnostic).")
     ap.add_argument("--occluder", action="store_true", help="Panel partially hiding the radio from the start view.")
     ap.add_argument("--radio-yaw-deg", type=float, default=0.0, help="Rotate the radio at episode start.")
     ap.add_argument("--perturb-seed", type=int, default=0, help="Layout seed (combined with the rollout seed).")
@@ -225,7 +227,8 @@ def main():
     if args.clutter or args.occluder or args.radio_yaw_deg:
         from steering.perturb import ScenePerturber, extra_object_configs
 
-        perturber = ScenePerturber(args.clutter, args.occluder, args.radio_yaw_deg, args.perturb_seed)
+        perturber = ScenePerturber(args.clutter, args.occluder, args.radio_yaw_deg, args.perturb_seed,
+                                   clutter_invisible=args.clutter_invisible)
         extra = extra_object_configs(args.clutter, args.occluder)
         orig_env_init = og.Environment.__init__
 

@@ -41,6 +41,7 @@ CELLS = {
     "S1_clutter6": (None, ["--clutter", "6"]),
     "S2_occluder": (None, ["--occluder"]),
     "S4_yaw90": (None, ["--radio-yaw-deg", "90"]),
+    "S1_invisible": (None, ["--clutter", "6", "--clutter-invisible"]),  # Phase 0b: physical clutter, hidden from cameras
     # Steering under perturbation (test-time signals, no retraining): does a signal restore success?
     "S1_outline": (None, ["--clutter", "6", "--overlay", "outline"]),
     "S1_hint": ("Turn on the red radio receiver on the living room table; ignore the other objects around it.",
