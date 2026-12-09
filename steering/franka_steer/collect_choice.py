@@ -111,13 +111,14 @@ def setup_scene(env, objs, ext, lay, names, spots, tgt, yaw_seed):
     pc.TARGET_NAME = f"obj_{names[tgt]}"
     lay = dict(lay, apple_pos=[spots[tgt][0], spots[tgt][1], pc.TABLE_TOP_Z + 0.08])
     pc.place_layout(env, lay)  # robot + target
+    # every object, target included, gets its seeded random yaw: v1 left the target at identity orientation, which
+    # leaked the target identity (no-annotation control 0.42 vs chance 0.26; NOTES 2026-12-08)
     for n, (x, y) in zip(names, spots):
         yaw = float(yrng.uniform(0, 2 * math.pi))
-        if n != names[tgt]:
-            q = T.euler2quat(th.tensor([0.0, 0.0, yaw]))
-            objs[n].set_position_orientation(position=th.tensor([x, y, pc.TABLE_TOP_Z + 0.08]), orientation=q,
-                                             frame="scene")  # fmt: skip
-            objs[n].keep_still()
+        q = T.euler2quat(th.tensor([0.0, 0.0, yaw]))
+        objs[n].set_position_orientation(position=th.tensor([x, y, pc.TABLE_TOP_Z + 0.08]), orientation=q,
+                                         frame="scene")  # fmt: skip
+        objs[n].keep_still()
     aim_exterior_cam(ext, lay)
     robot = env.scene.robots[0]
     hold = robot.get_relative_eef_pose()[0].clone()
