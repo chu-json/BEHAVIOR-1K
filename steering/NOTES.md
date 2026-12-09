@@ -1195,3 +1195,7 @@ All n=20, paired on (instance, seed); sign test on discordant pairs.
   distractors get a random yaw. The target is identifiable by its pose -> explains the control's 0.42 > chance.
   Fix: give the target the same seeded random yaw (needs re-collection). The box result is still above the control
   (p=0.024) but its size is inflated by the leak.
+- 2026-12-08: v2 queue `e1v2` (systemd user unit; script steering/franka_steer/queue_e1v2.sh, log ext/logs/e1v2.log):
+  20-episode smoke (stops if < 8 succeed with the random target yaw) -> 10x200 collection -> box / none / box+text-frac
+  0.1 policies -> evals incl. point/tint style shift and box-model-without-annotation. v1 data/models kept as
+  *_v1_leak / choice_*_v1. Report: "Steerable Policy Log" https://claude.ai/artifact/B8MusSTsRhkQ6xn7U6vKSr
