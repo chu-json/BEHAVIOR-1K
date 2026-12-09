@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Two-stage forgetting experiment on the Franka (PLAN section 8). Runs after e1v2 (Stage A models) and stageb-collect.
+# Two-stage forgetting experiment on the Franka (PLAN section 8). Runs after e1v2 (Stage A models); collects Stage B.
 #   A        = choice_box (v2): follows a box to any object, 3-5 objects
 #   Stage B  = apple specialist, 5-7 objects, box always on the apple (collect_stageb.py)
 #   recipes  = fine-tune from A on B with Stage A replay 0 / 10 / 30 % of episodes; WiSE-FT blends of A and B0
@@ -13,9 +13,15 @@ PY="$HOME/miniconda3/condabin/conda run --no-capture-output -n behavior"
 SIM="env OMNIGIBSON_HEADLESS=1 OMNI_KIT_ACCEPT_EULA=YES"
 L=/home/behavior/ext/logs/stageb.log
 D=/home/behavior/ext/data/franka_choice; R=/home/behavior/ext/runs/franka_choice/stageb; mkdir -p $R
-while systemctl --user is-active -q e1v2 || systemctl --user is-active -q stageb-collect; do sleep 300; done
+while systemctl --user is-active -q e1v2; do sleep 300; done
 A=data/train/choice_box/checkpoints/last/pretrained_model
 [ -f $A/model.safetensors ] || { echo "no Stage A model, stop" >> $L; exit 1; }
+touch /home/behavior/ext/GPU_LOCK
+# Stage B collection, sequential: two Isaac sims at once on this 12-core machine starve each other (2026-12-08)
+for c in 100 101 102 103 104; do
+  $SIM $PY python ../steering/franka_steer/collect_stageb.py --episodes 200 --out $D/stageb_apple --seed $c >> $L 2>&1
+  echo "$(date '+%F %T') stageb chunk $c done: $(ls $D/stageb_apple | wc -l) demos" >> $L
+done
 nB=$(ls $D/stageb_apple | wc -l); echo "$(date '+%F %T') Stage B demos: $nB" >> $L
 [ "$nB" -ge 200 ] || { echo "too few Stage B demos, stop" >> $L; exit 1; }
 touch /home/behavior/ext/GPU_LOCK

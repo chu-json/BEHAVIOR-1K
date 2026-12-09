@@ -126,3 +126,23 @@ the table region of each head-camera frame of the 200 human radio demos; draw th
 then underdetermines the target from the first frame, while the actions stay real human actions. Limitation: the
 pasted radio is 2D and absent from the wrist cameras, so it mainly forces attention during approach. Real 2-radio
 scenes (scripted presses) are the validation set.
+
+## 9. Two-stage experiment, concrete (2026-12-08, queued as unit `stageb`)
+- **Stage A** = E1 v2 `choice_box` (box on a random one of 3-5 objects, 40k steps).
+- **Stage B** = the mentors' apple example: every episode picks the apple, among 5-7 objects placed closer together
+  (MIN_SEP 0.09 vs 0.11); box drawn on the apple. ~1000 episodes (collect_stageb.py, seeds 100-104).
+- **Recipes**: fine-tune A on B for 10k steps with Stage A replay of 0 / 10 / 30 % of episodes; WiSE-FT blends of A
+  and the no-replay specialist at alpha 0.25 / 0.5 / 0.75 (no retraining). All Stage B datasets reuse Stage A's
+  normalisation stats (LeRobot otherwise re-normalises to the new dataset on fine-tune, which by itself shifts inputs).
+- **Metrics per model**: taskB = apple success in dense scenes (30 scenes); steerA = Stage A steer accuracy
+  (20 scenes x every object); confl = dense apple scenes with the box on each object - for non-apple targets this is
+  the box against the specialist prior ("does it still go where we point, or to the apple?").
+- **Expected**: plain fine-tune raises taskB and drops confl (goes to the apple), replay and WiSE-FT trade between
+  them; the result is a curve of taskB vs confl/steerA. Interesting outcomes: (a) steerA survives but confl collapses
+  (the interface survives only where the specialist has no prior), (b) WiSE-FT dominates replay (free, post hoc).
+- **Strength knob** (unit `cfg-sweep`): guidance w in {0, 0.5, 1, 1.5, 2, 3} on `choice_boxtf`. A natural follow-up
+  is guidance on the Stage B specialist to push it off the apple prior at test time (needs a B model trained with
+  some unboxed episodes).
+- **Not yet built**: VP-VLA-style auxiliary loss (predict the box centre from the image features). For the diffusion
+  policy this needs a subclass with an extra head on the ResNet features; build only if v2 shows a high no-pick rate
+  with the box ignored.

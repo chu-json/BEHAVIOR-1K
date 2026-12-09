@@ -1199,3 +1199,9 @@ All n=20, paired on (instance, seed); sign test on discordant pairs.
   20-episode smoke (stops if < 8 succeed with the random target yaw) -> 10x200 collection -> box / none / box+text-frac
   0.1 policies -> evals incl. point/tint style shift and box-model-without-annotation. v1 data/models kept as
   *_v1_leak / choice_*_v1. Report: "Steerable Policy Log" https://claude.ai/artifact/B8MusSTsRhkQ6xn7U6vKSr
+- 2026-12-08: built cfg_sampler.py (annotation guidance; matches the plain policy at w=1 and w=0 to 1e-5), Stage B
+  collector/eval modes, wise_ft.py (tested), queue units `stageb` (after e1v2: collect Stage B, fine-tune with replay
+  0/10/30%, WiSE-FT 0.25/0.5/0.75, evals) and `cfg-sweep` (after stageb). Details: PLAN section 9.
+- **Broke**: ran Stage B collection as a second sim in parallel with the e1v2 collection: both stalled (~12 min, no
+  episodes, both at 500-700% CPU). Two Isaac sims on 12 cores starve each other. Stopped it; Stage B collection is now
+  sequential inside `stageb`. Lesson: one sim at a time on this machine.
