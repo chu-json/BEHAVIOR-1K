@@ -1174,3 +1174,24 @@ AGENTS.local.md section 3.
 - GPU queue: wam-n20 (CyberWAM n=20 + prompt-tolerance) -> after-wam (T1 smoke, Phase 0b on CyberWAM and ft-cont2,
   2000-episode E1 collection in 10 chunks) -> e1-train (box vs none diffusion policies, 40k steps; steerability eval
   in-distribution, held-out categories, control).
+
+## 2026-12-08 - queue finished (ran unattended 12/4-12/8; no agent check-ins after 12/4, nothing crashed)
+All n=20, paired on (instance, seed); sign test on discordant pairs.
+- **CyberWAM vs pi0.5 (ft_cont2 / ft_cont)**: base 17 vs 12 / 11 (p=0.23 / 0.11); occluder 14 vs 11 (p=0.55);
+  yaw90 12 vs 17 (pi0.5 better, p=0.23); clutter6 11 vs 8 (p=0.55). CyberWAM leads on base but nothing is significant
+  at n=20. ft_cont vs ft_cont2 base 11 vs 12 (p=1).
+- **Clutter hurts CyberWAM**: base 17 -> clutter6 11 (7:1, p=0.07).
+- **Phase 0b (invisible clutter)**: CyberWAM clutter6 11 -> invisible 12 (p=1); ft_cont2 8 -> 5 (3:0, p=0.25).
+  Hiding the clutter does not restore success -> the clutter failure is **physical** (reach/contact/base path), not
+  visual distraction. Annotation/image editing will not fix clutter on the radio task.
+- **CyberWAM prompt tolerance**: "turning on radio now" 18, "the radio" 17, "turn on radio" 15 (all ~base 17);
+  "... carefully" 8 (9:0, p=0.004), "... on the table" 7 (10:0, p=0.002), paraphrase 1/20, garbage 0/20.
+  Small edits OK; appended clauses break it -> the text is a near-exact key.
+- **E1 (Franka, diffusion policy, 1263 demos, 40k steps, 20 scenes x every candidate = 76 trials, chance 0.26)**:
+  box steer acc 0.61 (wrong 0.01, no-pick 0.38, all-candidates-followed 4/20 scenes); no-annotation control 0.42
+  (wrong 0.26); box vs none paired 24:10, p=0.024. Held-out split 0.51 (lemon 9/14, toy_figure 1/9).
+  Reading: the box steers (almost never the wrong object when it does act) but the main failure is no-pick.
+- **Confound found (E1)**: setup_scene places the *target* through pc.place_layout with identity orientation, while
+  distractors get a random yaw. The target is identifiable by its pose -> explains the control's 0.42 > chance.
+  Fix: give the target the same seeded random yaw (needs re-collection). The box result is still above the control
+  (p=0.024) but its size is inflated by the leak.
