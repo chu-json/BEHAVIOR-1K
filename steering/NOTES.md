@@ -1205,3 +1205,7 @@ All n=20, paired on (instance, seed); sign test on discordant pairs.
 - **Broke**: ran Stage B collection as a second sim in parallel with the e1v2 collection: both stalled (~12 min, no
   episodes, both at 500-700% CPU). Two Isaac sims on 12 cores starve each other. Stopped it; Stage B collection is now
   sequential inside `stageb`. Lesson: one sim at a time on this machine.
+- 2026-12-08: analyze_choice.py (Wilson CI, paired sign tests, per-target, shortcut check from scene layouts rebuilt
+  offline from the eval seeds; verified to reproduce the stored object sets). v1: box 0.61 [0.49-0.71], none 0.42
+  [0.32-0.53]; nearest-object rate 0.26 (box) / 0.31 (none), leftmost 0.32 / 0.37 vs ~0.26 position-blind ->
+  no strong position shortcut, consistent with the orientation leak being what lifted the control.
