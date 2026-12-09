@@ -1209,3 +1209,6 @@ All n=20, paired on (instance, seed); sign test on discordant pairs.
   offline from the eval seeds; verified to reproduce the stored object sets). v1: box 0.61 [0.49-0.71], none 0.42
   [0.32-0.53]; nearest-object rate 0.26 (box) / 0.31 (none), leftmost 0.32 / 0.37 vs ~0.26 position-blind ->
   no strong position shortcut, consistent with the orientation leak being what lifted the control.
+- 2026-12-09: E1 v2 collection done: 1145 demos (57% of 2000; v1 63% - random target yaw is slightly harder for the
+  expert). Checked decoded frames of the converted video dataset (AV1, CRF 30, 128 px): the 2-px magenta box stays
+  crisp and tracks the object while it is lifted -> PLAN risk "box blurred by compression" ruled out.
