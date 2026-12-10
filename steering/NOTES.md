@@ -1218,3 +1218,15 @@ All n=20, paired on (instance, seed); sign test on discordant pairs.
   Shortcut check: nearest 0.26, leftmost 0.39 (of single lifts; expected ~0.26) - the leftmost rate is a bit high
   but these lifts are correct, so it reflects which targets get grasped, not a bias. v1 box was 0.61 (16:17
   discordant, p=1.0): fixing the leak did not hurt the box policy. The key number is still eval_none (v1 0.42).
+- 2026-12-10: **E1 v2 held-out box eval**: 37/76 = 0.49 [0.38-0.60] (v1 0.51, 17:19 discordant, p=0.87); wrong
+  3/76 (two on the toy figure). Unseen lemon 9/14 again; unseen toy figure 0/9 again (also 0/9 in v1).
+- 2026-12-10: **why per-target accuracy varies: the expert, not the policy.** Demo counts per target in v2 (1145
+  demos, ~200 attempts per category): potato 189, apple 189, banana 168, carrot 162, pear 155, coffee cup 108, can 99,
+  sponge 54, mug 21, **orange 0** (also 0 in v1: the scripted top-down expert never lifts the orange - probably as
+  wide as the open gripper - so the orange is only ever a distractor in training). Sponge fell 119 -> 54 from v1 to v2:
+  the expert has no wrist-yaw action (4-D dpos+grip, fixed gripper yaw), so a randomly rotated flat sponge is often
+  grasped along its long axis. Expert-ceiling steer accuracy (each trial weighted by the expert's success rate on its
+  target) = **0.57**; the box policy gets 0.59. **The box policy is at the imitation ceiling**; to raise steer accuracy,
+  improve the expert (yaw-aligned grasp for flat objects, wider/side grasp for the orange) rather than the policy.
+  The VP-VLA aux box loss is not needed (it was the fallback for the box being ignored, and it isn't: 45/46 lifts are
+  the boxed object). Orange 1/9 at eval in v2 (v1 5/9) is zero-shot from other round fruit.
