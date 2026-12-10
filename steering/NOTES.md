@@ -1230,3 +1230,14 @@ All n=20, paired on (instance, seed); sign test on discordant pairs.
   improve the expert (yaw-aligned grasp for flat objects, wider/side grasp for the orange) rather than the policy.
   The VP-VLA aux box loss is not needed (it was the fallback for the box being ignored, and it isn't: 45/46 lifts are
   the boxed object). Orange 1/9 at eval in v2 (v1 5/9) is zero-shot from other round fruit.
+- 2026-12-10: **queued a BEHAVIOR forgetting test** (user request; unit `forget`, steering/queue_forget.sh, log
+  ext/logs/forget.log, results ext/runs/forget/). Pair: Comet pt50 (50-task pi0.5) vs Comet radio SFT, which is pt50
+  + 20k steps on radio only (openpi-comet config loads sunshk/openpi_comet/pi05-b1kpt50-cs32). Our ft_cont2 is not
+  tested: its lineage (pi05_base -> organisers' radio ckpt -> ft) never saw another R1Pro task. Plan: screen pt50 on
+  picking_up_trash / putting_shoes_on_rack / hiding_Easter_eggs / setting_mousetraps (2 rollouts each), keep the 2
+  with the highest mean Q, then 20 paired rollouts per model (instances 0-9 x 2 seeds) on those + the radio (2025 val
+  instances, 3000 steps). Whole house, own base mass, full-res, timeout 1.5x mean human demo (trash 7901, shoes
+  11589, eggs 11429, mousetraps 15294 steps). User chose to pause the Franka queue: `forget` waits for e1v2's style
+  tests, stops e1v2 before boxtf training, and at the end starts `franka-rest` (boxtf train+evals, stageb.sh,
+  cfg_sweep.sh). stageb/cfg-sweep units stopped by hand (they were only waiting on e1v2). Smoke (pt50, trash, 300
+  steps) ran end to end, Q 0.0, 2.6 steps/s while sharing the CPU with Franka training.
