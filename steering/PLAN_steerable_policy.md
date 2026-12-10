@@ -146,3 +146,19 @@ scenes (scripted presses) are the validation set.
 - **Not yet built**: VP-VLA-style auxiliary loss (predict the box centre from the image features). For the diffusion
   policy this needs a subclass with an extra head on the ResNet features; build only if v2 shows a high no-pick rate
   with the box ignored.
+
+## 10. E1 v3 idea: raise the expert ceiling (2026-12-10, design only)
+
+v2 finding: the box policy (0.59) sits at the expert ceiling (~0.57). Failures are no-picks on objects the scripted
+expert itself rarely lifts (orange 0 demos, mug 21, sponge 54 of ~200 attempts each). The steerability question is
+answered for this testbed (45/46 lifts are the boxed object); the next gains are in the expert, which also matters for
+Stage B (a harder "specialist" task needs an expert that can do it).
+- Add wrist yaw to the action (5-D: dpos, dyaw, grip). Expert aligns the gripper with the object's short horizontal
+  axis (from its oriented bbox) before descending. Expected to fix the sponge/can/mug drop caused by random yaw.
+- Orange: check its bbox width against the Franka's 8 cm opening; if too wide, scale it to ~0.9x (an asset scale
+  in collect_choice, not a core change) or use an offset two-finger grasp.
+- Expect expert success at ~85%+ for all categories -> steer ceiling ~0.85, which makes box vs none vs Stage B gaps
+  much easier to resolve at n=76 trials.
+- Cost: re-collect (~14 h) and retrain all E1 models; only worth it after the v2 none/boxtf and Stage B results are in.
+Throughput note: lerobot-train on the 128 px AV1 dataset is data-loader bound (pyav decode, ~40 steps/min, GPU mostly
+idle) -> a 40k-step run takes ~14 h. For v3, store frames as uint8 image arrays (or decode once to a memmap) instead.
