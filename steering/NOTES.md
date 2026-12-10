@@ -1212,3 +1212,9 @@ All n=20, paired on (instance, seed); sign test on discordant pairs.
 - 2026-12-09: E1 v2 collection done: 1145 demos (57% of 2000; v1 63% - random target yaw is slightly harder for the
   expert). Checked decoded frames of the converted video dataset (AV1, CRF 30, 128 px): the 2-px magenta box stays
   crisp and tracks the object while it is lifted -> PLAN risk "box blurred by compression" ruled out.
+- 2026-12-10: **E1 v2 box eval** (choice_box, 20 scenes, 76 trials): steer acc 45/76 = 0.59 [0.48-0.70], chance
+  0.26; wrong pick 1/76, no pick 30/76. **Given a lift, it is the boxed object 45/46** -> the box steers almost
+  perfectly; the remaining gap is grasp success (orange 1/9, sponge 3/10, can 1/4 are the round/flat/low items).
+  Shortcut check: nearest 0.26, leftmost 0.39 (of single lifts; expected ~0.26) - the leftmost rate is a bit high
+  but these lifts are correct, so it reflects which targets get grasped, not a bias. v1 box was 0.61 (16:17
+  discordant, p=1.0): fixing the leak did not hurt the box policy. The key number is still eval_none (v1 0.42).
