@@ -1274,3 +1274,12 @@ All n=20, paired on (instance, seed); sign test on discordant pairs.
   [0.167-0.517] (full 4/20, any progress 9/20); Comet radio SFT (pt50 + 20k radio steps) mean Q 0.000 (0/20 any
   progress). Pairs: pt50 higher 9, SFT higher 0, sign test p = 0.004. **Fine-tuning on the radio erased the trash
   task** (in the frames it still picks up the bin, then stalls). steering/analyze_forget.py. Shoes running next.
+
+### 2026-12-11 14:10 — PC went down mid shoes run; forgetting test made crash-safe
+- The PC went down at 14:10 during pt50 shoes (12/20 done). The journal shows "Power key pressed short" twice
+  (14:10:30, 14:10:39), then nothing: a manual power-off, not a kernel crash. The run was healthy up to then.
+- steering/queue_forget_resume.sh runs only the (instance, seed) pairs missing from each rollouts.csv. Files are
+  named <task>_<instance>_<seed> and each rollout reseeds itself, so a resumed run gives the same pairs.
+- Installed as an enabled user unit, forget-resume.service. With `loginctl enable-linger` it starts at boot without a
+  login, and it is a no-op once everything is done. It starts franka-rest once at the end.
+- Resumed 14:20: pt50 shoes has 8 to go, then sft shoes, then the radio for both.
