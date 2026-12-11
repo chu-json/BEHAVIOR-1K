@@ -1241,3 +1241,10 @@ All n=20, paired on (instance, seed); sign test on discordant pairs.
   tests, stops e1v2 before boxtf training, and at the end starts `franka-rest` (boxtf train+evals, stageb.sh,
   cfg_sweep.sh). stageb/cfg-sweep units stopped by hand (they were only waiting on e1v2). Smoke (pt50, trash, 300
   steps) ran end to end, Q 0.0, 2.6 steps/s while sharing the CPU with Franka training.
+- 2026-12-10: **E1 v2 no-box control: 16/76 = 0.21 [0.13-0.31], chance 0.26 -> the leak is gone.** Box vs none,
+  same 76 trials: box wins 34, none wins 5, sign test p = 2e-6 (v1: 24:10, p = 0.024). The no-box policy lifts
+  something in 54/76 trials (more than the box policy's 46/76) but in 18 of 20 scenes it lifts the same object
+  whatever the target, as it must (its input does not depend on the target). Nearest 0.30 / leftmost 0.15 of its
+  lifts: a mild nearest-object preference, no leftmost one. **Clean E1 result: the box steers (0.59 vs 0.21), when
+  the box policy acts it takes the boxed object 45/46, and it sits at the expert ceiling (~0.57).** Small cost: the
+  box policy lifts less often (61% vs 71%) - committing to one specific object is harder than taking any.
