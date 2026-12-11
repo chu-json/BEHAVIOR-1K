@@ -1259,3 +1259,5 @@ All n=20, paired on (instance, seed); sign test on discordant pairs.
   Q 0.40 (first rollout). pt50 does a good part of these tasks -> room to see forgetting. Sim speed alone 8.4 steps/s
   (not 12): trash rollout ~15.5 min, shoes ~23 min to timeout. Revised ETA: screen done ~23:00, main runs (2 tasks x
   2 models x 20) ~25 h, radio ~3.5 h -> BEHAVIOR test done ~Dec 12 04:00, then franka-rest starts.
+- 2026-12-10 23:25: forgetting screen done (pt50 mean Q over 2): trash 0.67, shoes 0.40, Easter eggs 0.22,
+  mousetraps 0.25 -> main tasks picking_up_trash + putting_shoes_on_rack. Main paired runs started.
