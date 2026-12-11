@@ -1265,3 +1265,8 @@ All n=20, paired on (instance, seed); sign test on discordant pairs.
   strips of a 0.67 and a 0 rollout both show pt50 picking up the trash bin and carrying it toward the cans; the zero
   rollouts travel less (base 3-5 m vs 9-11 m) and never get a can in. Stale grasps (bin / cans) are released before
   each rollout as designed. Instance-to-instance variance is large, so the paired design matters here.
+- 2026-12-11 06:15: pt50 trash done: mean Q 0.333 over 20 (1.0 x4, 0.67 x3, 0.33 x1, 0 x12). (The forget.log
+  "success 0" is a summary bug: run_rollouts writes success as 0/1, the summary compared to 'True'; analysis will use
+  the CSVs.) Radio SFT on trash: 0/7 so far, Q 0 on all, including instances 0/1 where pt50 got 0.67. Frames of SFT
+  instance 0: it still drives to the bin and picks it up (first sub-skill kept), then stalls by the stairs with the
+  bin and never brings a can. Looks like partial forgetting: the opening of the task survives, the rest does not.
