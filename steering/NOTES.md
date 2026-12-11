@@ -1261,3 +1261,7 @@ All n=20, paired on (instance, seed); sign test on discordant pairs.
   2 models x 20) ~25 h, radio ~3.5 h -> BEHAVIOR test done ~Dec 12 04:00, then franka-rest starts.
 - 2026-12-10 23:25: forgetting screen done (pt50 mean Q over 2): trash 0.67, shoes 0.40, Easter eggs 0.22,
   mousetraps 0.25 -> main tasks picking_up_trash + putting_shoes_on_rack. Main paired runs started.
+- 2026-12-11 01:20: pt50 trash main run 7/20: Q 0.67, 0.67, then 0 x5 (instances 2-6). Checked: not a bug. Video
+  strips of a 0.67 and a 0 rollout both show pt50 picking up the trash bin and carrying it toward the cans; the zero
+  rollouts travel less (base 3-5 m vs 9-11 m) and never get a can in. Stale grasps (bin / cans) are released before
+  each rollout as designed. Instance-to-instance variance is large, so the paired design matters here.
