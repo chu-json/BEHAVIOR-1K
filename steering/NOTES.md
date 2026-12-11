@@ -1255,3 +1255,7 @@ All n=20, paired on (instance, seed); sign test on discordant pairs.
   to the trained style. Training on mixed styles would be the fix if style robustness matters.
 - 2026-12-10 20:10: `forget` stopped e1v2 after the style tests as planned and started the BEHAVIOR screen
   (pt50 on picking_up_trash).
+- 2026-12-10: forgetting screen (pt50): picking_up_trash Q 0.67 / 0.67 (0/2 full success), putting_shoes_on_rack
+  Q 0.40 (first rollout). pt50 does a good part of these tasks -> room to see forgetting. Sim speed alone 8.4 steps/s
+  (not 12): trash rollout ~15.5 min, shoes ~23 min to timeout. Revised ETA: screen done ~23:00, main runs (2 tasks x
+  2 models x 20) ~25 h, radio ~3.5 h -> BEHAVIOR test done ~Dec 12 04:00, then franka-rest starts.
