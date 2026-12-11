@@ -1270,3 +1270,7 @@ All n=20, paired on (instance, seed); sign test on discordant pairs.
   the CSVs.) Radio SFT on trash: 0/7 so far, Q 0 on all, including instances 0/1 where pt50 got 0.67. Frames of SFT
   instance 0: it still drives to the bin and picks it up (first sub-skill kept), then stalls by the stairs with the
   bin and never brings a can. Looks like partial forgetting: the opening of the task survives, the rest does not.
+- 2026-12-11 09:22: **forgetting, picking_up_trash (20 paired rollouts, instances 0-9 x 2 seeds):** pt50 mean Q 0.333
+  [0.167-0.517] (full 4/20, any progress 9/20); Comet radio SFT (pt50 + 20k radio steps) mean Q 0.000 (0/20 any
+  progress). Pairs: pt50 higher 9, SFT higher 0, sign test p = 0.004. **Fine-tuning on the radio erased the trash
+  task** (in the frames it still picks up the bin, then stalls). steering/analyze_forget.py. Shoes running next.
