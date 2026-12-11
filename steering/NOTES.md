@@ -1,8 +1,12 @@
 # steering/ — notes
 
+All progress reports (claude.ai links) and the report style: see steering/REPORTS.md.
+
 Goal: run Comet (2nd place, 2025 BEHAVIOR Challenge, pi0.5) on `turning_on_radio` and measure success.
 
 ## Layout
+
+All progress reports (claude.ai links) and the report style: see steering/REPORTS.md.
 - This repo: fork of StanfordVL/BEHAVIOR-1K at v3.9.3 (2026 challenge stack, Isaac Sim 5.1, assets 3.9.0).
 - Comet code is cloned **outside** the repo: `/home/behavior/ext/openpi-comet` (commit 4bb2aa7).
 - All my code lives in `steering/`. No edits to OmniGibson/ or openpi-comet.
