@@ -1248,3 +1248,10 @@ All n=20, paired on (instance, seed); sign test on discordant pairs.
   lifts: a mild nearest-object preference, no leftmost one. **Clean E1 result: the box steers (0.59 vs 0.21), when
   the box policy acts it takes the boxed object 45/46, and it sits at the expert ceiling (~0.57).** Small cost: the
   box policy lifts less often (61% vs 71%) - committing to one specific object is harder than taking any.
+- 2026-12-10: **E1 v2 style shift** (box-trained policy, annotation drawn differently at test): dot 29/76 = 0.38
+  [0.28-0.49], tint 30/76 = 0.39 [0.29-0.51]. Both below the box (23:7 p=0.005; 24:9 p=0.014) and above no box (22:9
+  p=0.03; 23:9 p=0.02); dot vs tint 12:13. Wrong picks rise from 1% to 9% (dot) / 16% (tint). -> The policy learned
+  something about "a marked object" that partly transfers to unseen marker styles, but most of the steering is tied
+  to the trained style. Training on mixed styles would be the fix if style robustness matters.
+- 2026-12-10 20:10: `forget` stopped e1v2 after the style tests as planned and started the BEHAVIOR screen
+  (pt50 on picking_up_trash).
