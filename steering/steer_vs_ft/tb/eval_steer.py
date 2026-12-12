@@ -150,6 +150,83 @@ def install_hook():
     M.ManiflowObsTransform.transform = transform
 
 
+def _patch_monitor(mod):
+    """STEER_EXEC_LOG=path: every STEER_EXEC_EVERY (5) monitor updates, evaluate the collision cost on the EXECUTED
+    state (actual joints, actual finger, actual block poses, carried block during a place) and log it next to the
+    actual displacement of non-target blocks. Validates the checker against real contacts (false negatives,
+    finger geometry, indirect pushes) and lets us compare commanded vs executed geometry."""
+    path = os.environ.get("STEER_EXEC_LOG")
+    if not path:
+        return
+    C = mod._CollisionMonitor
+    orig = C.update
+    st = {"n": 0, "f": open(path, "a"), "err": 0}
+    every = int(os.environ.get("STEER_EXEC_EVERY", "5"))
+
+    def update(self, targets, commands=None):
+        res = orig(self, targets, commands)
+        st["n"] += 1
+        if st["n"] % every == 0 or res:
+            try:
+                _exec_log(self, st, res)
+            except Exception as e:  # never break the eval for a diagnostic
+                st["err"] += 1
+                if st["err"] <= 3:
+                    print(f"[exec_log] error: {e!r}", flush=True)
+        return res
+
+    C.update = update
+
+
+def _exec_log(mon, st, newly):
+    import json
+
+    import torch
+
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    from cost import ChunkCost
+
+    _STATE["mon"] = mon
+    env = mon._env
+    E = env.scene.num_envs
+    geo = steer_geometry(list(range(E)))
+    if geo is None:
+        return
+    boxes, prot, att = geo
+    art = env.robot.articulation
+    if "cost" not in st:
+        st["cost"] = ChunkCost(device=str(art.data.joint_pos.device), stride=1, margin=0.0)
+        st["jidx"] = art.find_joints([f"panda_joint{i}" for i in range(1, 8)], preserve_order=True)[0]
+        st["fidx"] = art.find_joints(["finger_joint"])[0][0]
+        st["S"] = int(st["cost"].fk.sphere_radii.shape[0])
+    dev = art.data.joint_pos.device
+    q = art.data.joint_pos[:, st["jidx"]].float()[:, None]  # (E, 1, 7)
+    fin = art.data.joint_pos[:, st["fidx"]].float()[:, None]  # (E, 1)
+    tb = lambda a: torch.as_tensor(a, device=dev, dtype=torch.float32)  # noqa: E731
+    with torch.no_grad():
+        out = st["cost"].penetration(q, fin > 0.3, tb(boxes), tb(prot) > 0.5, attached=tb(att), finger=fin)
+    pos, _ = mon._poses()
+    disp = torch.linalg.norm(pos - mon._ref_pos, dim=-1) if mon._ref_pos is not None else torch.zeros_like(pos[..., 0])
+    eps = _episode_ids(list(range(E)))
+    newly_d = dict(newly or [])
+    fk = st["cost"].fk
+    for i in range(E):
+        if eps[i] < 0:
+            continue
+        nt = [k for k, n in enumerate(mon._names) if n not in mon._targets[i]]
+        kd = max(nt, key=lambda k: float(disp[i, k])) if nt else 0
+        mp = int(out["min_point"][i])
+        who = "carried" if mp >= st["S"] else fk.sphere_links[int(fk.sphere_link_idx[mp])]
+        cmd = mon._cmd[i]
+        st["f"].write(json.dumps({
+            "ep": eps[i], "env": i, "n": st["n"], "verb": None if cmd is None else cmd[0],
+            "exec_clear": round(float(out["min_clear"][i]), 4), "who": who,
+            "box": mon._names[int(out["min_box"][i])], "finger": round(float(fin[i, 0]), 3),
+            "max_disp": round(float(disp[i, kd]), 4), "disp_block": mon._names[kd],
+            "knock": newly_d.get(i)}) + "\n")
+    st["f"].flush()
+
+
 def _log_abstain(setup, env_idx, why):
     path = os.environ.get("STEER_ABSTAIN_LOG")
     if not path:
@@ -234,6 +311,10 @@ if __name__ == "__main__":
     os.chdir(REPO)
     sys.path.insert(0, str(REPO / "scripts"))
     install_hook()
-    sys.meta_path.insert(0, _AfterImport("toyblocks.eval.oracle.controller", _patch_oracle))
+    for _name, _fn in (("toyblocks.eval.oracle.controller", _patch_oracle), ("toyblocks.eval.run_eval", _patch_monitor)):
+        if _name in sys.modules:  # already imported (e.g. pulled in by install_hook): patch now
+            _fn(sys.modules[_name])
+        else:
+            sys.meta_path.insert(0, _AfterImport(_name, _fn))
     sys.argv[0] = str(REPO / "scripts" / "evaluate.py")
     runpy.run_path(sys.argv[0], run_name="__main__")

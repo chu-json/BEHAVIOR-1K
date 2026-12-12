@@ -342,3 +342,290 @@ Then:
 - DROID sim evals: https://github.com/arhanjain/sim-evals · PolaRiS https://github.com/arhanjain/polaris · https://arxiv.org/abs/2512.16881 · https://droid-dataset.github.io/
 - LIBERO-Plus: https://github.com/sylvestf/LIBERO-plus · https://arxiv.org/abs/2510.13626 · LIBERO-PRO: https://arxiv.org/abs/2510.03827
 - Cosmos Policy: https://arxiv.org/abs/2601.16163 · https://research.nvidia.com/labs/dir/cosmos-policy/
+
+---
+
+## Update 2026-12-12: second platform
+
+Goal: choose a **second policy family and simulator**, so that conclusions about steering vs fine-tuning hold
+beyond one block-stacking policy (ManiFlow-TB). Constraints are unchanged: one RTX 3090 (24 GB, often only
+about 14 GB free), 31 GB RAM, about 270 GB free disk. Method: web reading only (READMEs, model cards, docs,
+papers). Nothing was installed, downloaded or run. "Est." means my own estimate. "UNVERIFIED" means a
+secondary source or search snippet that I did not confirm on the primary page.
+
+### 0. Corrections to the 2026-12-11 sections above
+- **pi0.5 LoRA does fit on our 3090.** openpi's README lists ">22.5 GB" for LoRA, but we measured it
+  ourselves (steering/NOTES.md, ft-radio, 2026-11-20): openpi JAX LoRA on pi0.5 with bf16 and remat,
+  `XLA_PYTHON_CLIENT_MEM_FRACTION=0.95`. At **batch 16 the peak was 17.8 GiB, 6.8 s/step, about 2.4
+  samples/s**; batch 32 fits at the limit. That run had 3 cameras, and LIBERO has 2, so LIBERO should
+  need slightly less. Throughput is the real limit: about 85k samples in 10 h. Ranking item 2 above
+  ("does not fit") is therefore wrong. The cost is **time**, and it only fits when the GPU is otherwise free.
+- **Cosmos Policy is lighter than I said.** The official README gives **6.8 GB of VRAM for LIBERO
+  inference** and 8.9 GB for RoboCasa (direct policy, no planning, bf16). Latency is about 390 ms per
+  16-step chunk (Table 5 of arXiv:2603.22078). Inference is feasible. **Training is not** (the README
+  recommends 8x80 GB).
+- openpi's **PyTorch backend** (Sep 2025) supports pi0 and pi0.5 inference and full fine-tuning, but **not
+  LoRA, not mixed precision, and not pi0-FAST** (openpi README, 2026-12). LeRobot's PyTorch `pi05` port
+  **does support PEFT/LoRA** (`--peft.method_type=LORA`, with default target modules for pi0/pi0.5),
+  bf16 and gradient checkpointing. I found no published 24 GB memory figure for it, so we would need to
+  measure.
+
+### 1. What "CyberWAM" is
+[xiaomi-research/cyberwam](https://github.com/xiaomi-research/cyberwam) (Apache-2.0, updated about
+2026-11-13) is Xiaomi's **world-action model for the BEHAVIOR-1K 2026 challenge**: 100 full-length tasks on
+the R1 Pro.
+- **Architecture:** built on FastWAM. A Wan2.2-TI2V-5B video expert plus a 1B action expert in a
+  Mixture-of-Transformers, with DINOv3 features. It jointly denoises future RGB, point maps, DINO features
+  and a 2.1 s chunk of 23-d actions, with 20 sampling steps by default.
+- **Result:** Q = 0.606 (412/1000 successes) on the public test rollouts, against 0.246 for the FastWAM
+  RGB-only baseline.
+- **Release status:** the checkpoint (`model_a`, step 115,884) is marked **"coming soon"**, and the
+  tech report is hosted on xiaomi-research.github.io.
+- **Relevance to us:** high, because it is the strongest known BEHAVIOR policy, the platform where we
+  found fine-tuned pi0.5 instruction-blind on the radio task, and it is diffusion-based, so it can be
+  guided.
+- **Feasibility:** about 6B+ parameters with 20 steps, alongside OmniGibson (about 11 GB at full
+  resolution). That will not fit together on our 3090 (est.), and fine-tuning is out of reach. **Watch
+  item, not a platform**: if the weights appear, a zero-shot "does steering help a WAM on radio"
+  check is worth one afternoon.
+
+### 2. Candidate facts (checked 2026-12-12)
+
+**pi0 / pi0.5 / pi0-FAST (openpi, Apache-2.0; PaliGemma licence for the VLM weights)**
+- **Checkpoints:** `pi05_libero`, `pi05_droid`, `pi0_droid`, `pi0_fast_droid`, `pi0_base`/`pi05_base`/
+  `pi0_fast_base`, plus the PolaRiS-co-trained `pi05_droid_jointpos_polaris` (and pi0, pi0-FAST,
+  PaliGemma variants) listed in the [PolaRiS repo](https://github.com/arhanjain/polaris).
+- **LeRobot mirrors:** `lerobot/pi05_libero_finetuned` and `lerobot/pi05_libero_base`.
+- **Action heads:** pi0 and pi0.5 use a **flow-matching action expert** (about 300M parameters, 10 Euler
+  steps, chunk 50), so they can be guided. pi0-FAST is **autoregressive** (FAST tokens), so it cannot be
+  guided. Having both heads in the same family is useful as a control: does steering need a
+  continuous head?
+- **LIBERO clean results:** pi0.5 scores 98.8 / 98.2 / 98.0 / 92.4, an average of 96.85 (openpi). The
+  LeRobot reproduction scores 97.5.
+- **LIBERO-Plus results** (arXiv:2603.22078, Table): pi0.5 drops to 85.7 total (layout 85.7, camera 75.4,
+  robot-init 77.5). pi0 drops to 53.6 (69.4 on rerun), and pi0-FAST to 61.6.
+- **LIBERO-PRO position shift:** pi0.5 keeps 0.08-0.38, while pi0 and OpenVLA fall to 0.
+- **VRAM:** inference needs more than 8 GB (openpi). Latency is 63 ms per 50-step chunk (2603.22078, GPU
+  unnamed). LoRA training was measured by us (see §0).
+- **DROID in simulation:**
+  - [sim-evals](https://github.com/arhanjain/sim-evals) has 3 scenes (Isaac Lab 2.2).
+  - [PolaRiS](https://github.com/arhanjain/polaris) is MIT-licensed and has 6 environments
+    (BlockStackKitchen, FoodBussing, PanClean, MoveLatteCup, OrganizeTools, TapeIntoContainer). The
+    server and the sim together are "tested on RTX 3090". It runs `num_envs=1`, gives a 0-1 progress
+    score plus success, and correlates with real-world results at about r = 0.9. **The paper's text
+    gives no absolute success rates** (they appear only in figures), and the checkpoints are co-trained
+    for 1k steps with 10% sim data.
+  - [RoboArena](https://robo-arena.github.io/) is a distributed **real-world** evaluation, so it is not a
+    simulator for us.
+
+**World-action models with open weights** (all diffusion/flow, so in principle guidable)
+
+| model | weights | size | sims | clean | VRAM / latency | notes |
+|---|---|---|---|---|---|---|
+| Cosmos Policy (NVIDIA, Jan 2026) | `nvidia/Cosmos-Policy-LIBERO-Predict2-2B`, `-RoboCasa-` | 2B video diffusion | LIBERO, RoboCasa | LIBERO 98.5, RoboCasa 67.1 (71.1 with Predict2.5); LIBERO-Plus 82.2 total, layout 82.2 | **6.8 GB** inference, 390 ms per chunk | training needs 8x80 GB |
+| Fast-WAM ([repo](https://github.com/yuantianyuan01/FastWAM), Mar 2026) | `yuanty/fastwam` (LIBERO 2-cam, LIBERO IDM, RoboTwin 3-cam) | about 6B (Wan2.2 DiT) | LIBERO, RoboTwin | LIBERO 97.8-98.6; RoboTwin-Plus clean 91.2, layout 83.2 | 110 ms per chunk on an **RTX 4090** (after speed-up); VRAM not given (est. 14-18 GB bf16) | the clean-only LIBERO checkpoint collapses on LIBERO-Plus (51.5) |
+| LingBot-VA ([repo](https://github.com/robbyant/lingbot-va), RSS 2026, Apache-2.0) | base, RoboTwin, LIBERO-Long | 5.3B, AR video diffusion | LIBERO, RoboTwin | RoboTwin Easy 92.9 / Hard 91.6; LIBERO 98.5 | about 24 GB with CPU offload; 5.2 s per chunk in the RoboTwin setting | too slow for sweeps; LeRobot has a PEFT guide |
+| Motus (Dec 2025) | released | Wan2.2-5B based | RoboTwin | RoboTwin-Plus 87.0 clean / 82.8 layout | 1.2 s per chunk | |
+| GE-Act | released | 2.2B | LIBERO | LIBERO-Plus 80.3 | 300 ms | |
+| OpenWAM (Stanford, Oct 2026) | video weights released; policy weights unclear | 5B video + 2B action, latent flow matching | LIBERO | LIBERO 96.8-98.6 | not given | pretraining used 32 B200 |
+| DreamZero (NVIDIA GEAR, Feb 2026) | `GEAR-Dreams/DreamZero-DROID` | 14B | DROID (real), no sim checkpoint | n/a | far beyond a 3090 | excluded |
+| Verne V0.5 | gated | 8.2B (17 GB bf16) | LIBERO, RoboTwin | RoboTwin 81.0 / 73.4 (vendor-reported, UNVERIFIED) | at least 17 GB weights | |
+
+Verdict on WAMs: **Cosmos Policy is the only WAM whose inference fits comfortably next to a sim on our
+GPU, and no WAM can be fine-tuned on one 3090.** WAMs are useful as **steering-only** arms (sampler
+guidance, plus their built-in planning via a learned value / world model), not as fine-tune arms. UniPi-
+style video-planner policies without released manipulation-sim checkpoints were not considered.
+
+**Other open generalists with continuous heads**
+- **GR00T N1.7** ([Isaac-GR00T](https://github.com/NVIDIA/Isaac-GR00T); code Apache-2.0, weights under the
+  NVIDIA Open Model License).
+  - About 3B parameters, a Cosmos-Reason2-2B backbone and a **flow-matching DiT** action head (16
+    layers, horizon 40).
+  - Checkpoints: `GR00T-N1.7-3B`, `-LIBERO` (97.65 / 98.45 / 97.5 / 94.35), `-DROID`,
+    `-SimplerEnv-Bridge`, `-SimplerEnv-Fractal`. It ships eval for LIBERO, SimplerEnv, RoboCasa (+ GR1
+    tabletop) and RoboLab.
+  - Inference needs **16 GB or more**. Fine-tuning recommends 40 GB or more. N1.5 on 24 GB needed
+    `--no-tune_diffusion_model`, which freezes exactly the head we would fine-tune. Steering-only on
+    our machine.
+- **SmolVLA** (LeRobot, about 450M, flow-matching expert).
+  - `HuggingFaceVLA/smolvla_libero`. The paper reports LIBERO 87 / 52 / 70 / 64 (avg 68), and the
+    numbers are inconsistent across sources.
+  - Full fine-tuning fits in **under 6 GB** (community run on a 6 GB laptop GPU).
+  - Cheap, but the base competence is too low and too noisy to serve as the main policy. It is a useful
+    "small policy" point on a scaling axis.
+- **X-VLA-0.9B** (ICLR 2026, Apache-2.0, flow matching with 10 steps, chunk 32, pure Transformer with soft
+  prompts).
+  - `lerobot/xvla-libero` (93-98% on LIBERO), `lerobot/xvla-widowx` (Simpler-WidowX 96%),
+    `2toINF/X-VLA-RoboTwin2`, `lerobot/xvla-google-robot`, and `xvla-base`.
+  - LIBERO-Plus 71.4 total (layout 71.8). RoboTwin-Plus clean 65.6 / layout 34.8.
+  - Latency 195 ms per chunk. Fine-tuning 0.9B in bf16 should fit on 24 GB (est. 10-16 GB at a small
+    batch).
+- **RDT-1B** (diffusion, 1.2B, bimanual): ManiSkill fine-tuned weights (PickCube 77%, StackCube 74%).
+  RoboTwin 2.0 baseline (clean to hard drop 20.8-28.2 points depending on paper version).
+- **Octo** (93M, diffusion head): fits trivially, but SimplerEnv competence is low.
+- **OpenVLA-OFT:** the released head is an **L1 regression head with parallel decoding**, so there is no
+  sampler to guide (only goal/prompt steering and best-of-N with noise injection). LIBERO-Plus ships
+  OFT "mix-SFT" weights trained on perturbed data, which is a ready-made "fine-tuned for robustness"
+  comparison point.
+
+**Benchmarks with controllable perturbation axes**
+- **LIBERO-Plus** ([repo](https://github.com/sylvestf/LIBERO-plus), CVPR 2026, a drop-in replacement for
+  `libero`).
+  - 7 axes (layout/distractors, camera, robot init, language, light, background, noise), 21 sub-dimensions,
+    10,030 task instances.
+  - Difficulty levels 1-5 per task in `task_classification.json`. Levels are model-derived, so they are
+    not a physical dial.
+  - Releases **training data** (RLDS + LeRobot) for perturbed scenes, which gives a ready fine-tuning set.
+    Licence not stated.
+- **LIBERO-PRO** ([repo](https://github.com/Zxy-MLlab/LIBERO-PRO)): object, **position (graded
+  displacement)**, instruction and environment perturbations, one active at a time. Position is the axis
+  on which pi0.5 degrades gracefully (good dynamic range for steering).
+- **Our own BDDL edits** in LIBERO (add a fixture or obstacle, move a region) remain the cleanest way to
+  build **held-out constraint shifts** with a physical dial (obstacle height or offset), the analogue of
+  our ToyBlocks generator v2.
+- **RoboTwin 2.0** ([repo](https://github.com/RoboTwin-Platform/RoboTwin), MIT; SAPIEN, bimanual AgileX
+  Aloha; 50 tasks).
+  - "Easy" (clean) vs "Hard" (cluttered table with distractors drawn from its object library, plus
+    textures, lighting and table height), toggled per item in the task config (`demo_randomized`).
+  - Built-in **scripted expert data generator** (code-generated, like ToyBlocks vecgen) for fine-tuning
+    data.
+  - Released co-train checkpoints sit in `TianxingChen/RoboTwin2.0/cotrain_ckpt`. The "RoboTwin
+    2.0-Plus" 7-axis variant comes from arXiv:2603.22078 (Huawei); I did not check whether its code is
+    released.
+- **ManiSkill3:** fast GPU-parallel procedural scenes, but no strong released generalist checkpoints. RGB
+  diffusion policy is weak on StackCube (issue #1325). Only worth it if we train our own base.
+- **SimplerEnv:** good checkpoints (GR00T N1.7 Bridge/Fractal, X-VLA WidowX), but visual-matching scenes
+  make adding obstacles awkward.
+- **RoboCasa:** GR00T and pi0.5 checkpoints exist and OmniGuide reported there (pi0.5 / GR00T N1.6). Base
+  success is moderate and kitchens are heavy. A good comparability point, not a main loop.
+
+### 3. Ranking for the second platform
+
+**1. LIBERO (+ LIBERO-Plus layout, LIBERO-PRO position, our own BDDL obstacle edits) with pi0.5 as the main
+policy and a same-harness architecture panel (X-VLA-0.9B, Cosmos-Policy-2B WAM, GR00T N1.7, SmolVLA).**
+- **Why first:** it is the only option where **one simulator and one eval harness (LeRobot `lerobot-eval`
+  or openpi clients) carry several architectures with released weights**: a VLM+flow expert (pi0.5), a
+  pure-Transformer flow policy (X-VLA), a video-diffusion WAM (Cosmos Policy) and a flow DiT (GR00T).
+  That turns "architecture" into a measured axis rather than a hand-wave. It is also where most
+  competitor work runs (VLS on LIBERO-PRO, ReSteer, DeLock, RETAIN and the LIBERO-Plus forgetting study
+  in LITERATURE.md), so our numbers are directly comparable. MuJoCo on CPU, so rollouts are cheap and
+  can run in parallel while the GPU serves the policy.
+- **Sampler guidance:** pi0.5 is 10-step Euler flow over a 50x7 EE-delta chunk. Guide on the clean
+  estimate with a Cartesian cost (actions are EE deltas, so there is no FK needed for end-effector costs;
+  integrate the deltas). Gradients flow through the about 300M action expert only, with a cached prefix
+  KV. In PyTorch (LeRobot `pi05` or openpi-pytorch) this is a patch of `sample_actions`. X-VLA and GR00T
+  have the same structure, and Cosmos Policy is guided through its action-latent denoising.
+- **Held-out constraint shifts:** LIBERO-PRO position offsets at 3-4 levels, LIBERO-Plus layout
+  (distractors) at levels 1-5, and our BDDL obstacles (a box in the reach path at k heights). The
+  constraint families used for tuning must be disjoint from the ones used for testing.
+- **Fine-tuning and retention on one 3090:**
+  - pi0.5 LoRA (openpi JAX, measured 17.8 GiB at batch 16) or LeRobot PEFT (to measure). X-VLA full or
+    LoRA, and SmolVLA full (6 GB).
+  - Retention is measured on the 40 standard LIBERO tasks, which is cheap and standard.
+  - Steerability after fine-tuning: re-run the same guided sampler on the fine-tuned weights.
+  - Fine-tuning data: scripted or replayed demos in edited BDDL scenes, or the LIBERO-Plus training set.
+- **Risks:**
+  - Ceiling and memorization: clean is about 97%. That is fine for a shift study, but LIBERO-PRO shows
+    task-level memorization, so effects may be "unlock a memorized trajectory" rather than steering.
+  - Instruction-blindness of fine-tuned pi0.5 (our BEHAVIOR finding) may recur and must be checked.
+  - VRAM: pi0.5 is 8 GB or more, plus guidance activations (est. 10-12 GB). GR00T needs 16 GB or more,
+    so it runs only when the GPU is free.
+  - LoRA throughput: about 2.4 samples/s, so short fine-tunes only (5-10k steps at batch 16).
+  - Library pins: LeRobot latest vs our lerobot 0.5.2 / 0.4.3 envs. Use a separate venv under
+    /home/behavior/ext.
+- **First experiment (<1 day):** install LeRobot `[libero,pi]` in a new venv and run
+  `lerobot/pi05_libero_finetuned` with `--policy.n_action_steps=10`, `MUJOCO_GL=egl` and `--seed` fixed.
+  - Clean: LIBERO-Spatial plus LIBERO-Goal, 10 tasks x 20 initial states each, 400 episodes.
+  - Shifted: one shift for 2 Goal tasks, either LIBERO-PRO position at 2 offsets or one BDDL box
+    obstacle, with 20 paired initial states per condition.
+  - Log VRAM, chunk latency, success with Wilson CIs, and per-episode traces.
+  - Same day, if time allows: `lerobot/xvla-libero` on the same 400 clean episodes, as an architecture
+    sanity point.
+
+**2. RoboTwin 2.0 (SAPIEN, bimanual) with X-VLA-RoboTwin2 as the fine-tunable policy and Fast-WAM / Motus as
+steering-only WAM arms.**
+- **Why:**
+  - A different simulator, a different embodiment (bimanual), and a **native clutter dial** (Easy vs Hard,
+    distractors from an object library, configurable per item).
+  - A built-in scripted demo generator for the fine-tuning arm, like ToyBlocks vecgen.
+  - The largest set of open WAM checkpoints on one benchmark (Fast-WAM, LingBot-VA, Motus), with
+    published per-axis numbers (2603.22078).
+  - It tests whether "steer vs fine-tune" conclusions change for a policy with weaker clutter robustness
+    (X-VLA layout 34.8 vs clean 65.6). That leaves a large gap to close, which is good for measuring
+    steering.
+- **Sampler guidance:** X-VLA uses 10-step flow, so guidance is easy in PyTorch. Fast-WAM (Wan DiT,
+  about 110 ms per chunk on a 4090) can be guided on its action stream. LingBot-VA is too slow (5.2 s per
+  chunk) to sweep.
+- **Held-out constraint shifts:** clutter density and distractor class (train on some object categories,
+  test on others); table height; obstacle cuboids inserted via the task config.
+- **Fine-tuning and retention:** X-VLA 0.9B fits (est.). Retention is measured on the clean Easy split
+  of the trained tasks. WAMs cannot be fine-tuned here.
+- **Risks:**
+  - Bimanual EE action space is a new codebase to learn.
+  - RoboTwin's eval wrapper for some WAMs expects 4-8 GPUs (Fast-WAM fork note).
+  - Fast-WAM VRAM is unknown (6B; est. 14-18 GB, so it needs the GPU to itself).
+  - X-VLA clean success is only 66% on the robustness-study protocol.
+  - The leaderboard renders in JS, so its rows are unverified.
+- **First experiment (<1 day):** install RoboTwin 2.0 plus the X-VLA client. Pick 4 tasks where X-VLA's
+  clean success is 50-90%, then run Easy vs Hard with 20 paired seeds each (160 episodes). Measure
+  per-episode wall-clock and VRAM. If time is left, run Fast-WAM `robotwin_uncond_3cam_384` on one task
+  to check memory and speed only.
+
+**3. PolaRiS (Isaac Lab, DROID real-to-sim) with the `pi05_droid_jointpos_polaris` / pi0 / pi0-FAST
+checkpoints.**
+- **Why:**
+  - A real-world-trained generalist rather than a benchmark-fine-tuned specialist, which matters for a
+    "last-mile deployment" claim.
+  - The **same family ships flow (pi0, pi0.5) and autoregressive (pi0-FAST) heads**, a clean control for
+    "guidance needs a continuous head; prompt and goal steering does not".
+  - Tested by the authors on an RTX 3090 (server plus sim). MIT licence.
+  - New environments take about 1 h (phone video to splat plus mesh), and we can add obstacle meshes.
+- **Sampler guidance:** pi0.5 10-step flow (as in option 1). Joint-position actions need FK for Cartesian
+  costs (DROID Franka, so cuRobo FK from the ToyBlocks work transfers).
+- **Held-out constraint shifts:** obstacle meshes added in the composition GUI. New objects need no new
+  demos for evaluation.
+- **Fine-tuning and retention:**
+  - pi0.5-DROID LoRA fits (our measurement).
+  - Fine-tuning data needs teleop or scripted sim demos; PolaRiS co-training used a small sim demo set.
+  - Retention is measured on the other PolaRiS environments, which proxy for the real world (r about 0.9).
+- **Risks:**
+  - `num_envs=1` and splat rendering, so it is slow.
+  - No published absolute success rates (figures only), so the baseline is unknown until we run it.
+  - Static splat backgrounds mean added meshes look inconsistent with the scene.
+  - A different Isaac Lab version from ToyBlocks, so it needs a separate venv.
+  - JAX/openpi memory contention with Isaac.
+- **First experiment (<1 day):** serve `pi05_droid_jointpos_polaris` with
+  `XLA_PYTHON_CLIENT_MEM_FRACTION=0.45`, then run BlockStackKitchen and FoodBussing at 20 episodes each.
+  Record progress, success, wall-clock per episode and VRAM. Repeat with the pi0-FAST checkpoint on the
+  same seeds, for the AR-vs-flow baseline.
+
+**Not ranked:**
+- GR00T N1.7: steering-only on 24 GB. Use it inside option 1 as a panel member.
+- Cosmos Policy: steering-only. Panel member in option 1.
+- ManiSkill3: no strong base policy.
+- SimplerEnv: obstacles are awkward.
+- DreamZero, LingBot-VA, Verne: too large or slow.
+- CyberWAM: weights not yet out, and too large next to OmniGibson.
+
+### 4. Recommendation
+Use **LIBERO + pi0.5 as the second platform**, with X-VLA (and Cosmos Policy for a WAM data point) on the
+same harness as the architecture axis. Bring in **RoboTwin 2.0** if we want a second simulator, embodiment
+and clutter dial for the generality claim. Keep **PolaRiS** for a final "real-world generalist" check and
+the AR-vs-flow control. The cross-platform claim then has the form: steering's success-recovery vs
+fine-tuning's success-recovery-minus-retention-loss, as a function of shift magnitude, measured on
+ManiFlow-TB (consistency flow, joint space), pi0.5 (VLM + flow expert, EE deltas) and X-VLA (flow
+Transformer).
+
+### Sources (accessed 2026-12-12)
+- openpi: https://github.com/Physical-Intelligence/openpi · LeRobot pi0.5: https://huggingface.co/docs/lerobot/en/pi05 ·
+  LeRobot LIBERO: https://huggingface.co/docs/lerobot/en/libero · LeRobot PEFT: https://huggingface.co/docs/lerobot/peft_training
+- PolaRiS: https://github.com/arhanjain/polaris · https://arxiv.org/abs/2512.16881 · sim-evals: https://github.com/arhanjain/sim-evals
+- WAM robustness study (LIBERO-Plus / RoboTwin-Plus tables, latencies): https://arxiv.org/abs/2603.22078
+- CyberWAM: https://github.com/xiaomi-research/cyberwam · Fast-WAM: https://github.com/yuantianyuan01/FastWAM ·
+  LingBot-VA: https://github.com/robbyant/lingbot-va · Cosmos Policy: https://github.com/NVlabs/cosmos-policy ·
+  OpenWAM: https://openwam.stanford.edu/ · DreamZero: https://github.com/dreamzero0/dreamzero · Awesome-WAM: https://github.com/OpenMOSS/Awesome-WAM
+- GR00T: https://github.com/NVIDIA/Isaac-GR00T (LIBERO README under examples/LIBERO)
+- X-VLA: https://huggingface.co/docs/lerobot/en/xvla · https://arxiv.org/abs/2510.10274 · https://huggingface.co/2toINF/X-VLA-RoboTwin2
+- SmolVLA: https://arxiv.org/abs/2506.01844 · RDT: https://github.com/thu-ml/RoboticsDiffusionTransformer
+- LIBERO-Plus: https://github.com/sylvestf/LIBERO-plus · LIBERO-PRO: https://github.com/Zxy-MLlab/LIBERO-PRO
+- RoboTwin 2.0: https://github.com/RoboTwin-Platform/RoboTwin · https://arxiv.org/abs/2506.18088 · leaderboard https://robotwin-platform.github.io/leaderboard

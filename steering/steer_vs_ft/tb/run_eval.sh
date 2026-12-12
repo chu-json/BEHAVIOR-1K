@@ -28,9 +28,10 @@ CMD=${CMD/$REPO\/scripts\/eval\/run_eval_pipeline.sh/$HERE\/run_eval_pipeline_st
 ENVV="RUNS_ROOT=$OUT"
 if [ "$PERTURB" != none ]; then
   # perturbed setups always need the patched client (oracle reads the rewritten HL state; recording gate off)
-  ENVV="$ENVV STEER_QUEUE_PY=$HERE/steer_queue.py STEER_QUEUE_ARGS='--perturb $PERTURB --permission ${PERMISSION:-movable}' STEER_EVAL_PY=$HERE/eval_steer.py STEER_ABSTAIN_LOG=$OUT/abstain.jsonl"
+  ENVV="$ENVV STEER_QUEUE_PY=$HERE/steer_queue.py STEER_QUEUE_ARGS='--perturb $PERTURB --permission ${PERMISSION:-movable}' STEER_EVAL_PY=$HERE/eval_steer.py STEER_ABSTAIN_LOG=$OUT/abstain.jsonl STEER_EXEC_LOG=$OUT/exec.jsonl"
 fi
 if [ "$MODE" != official ]; then
+  ENVV="$ENVV STEER_EXEC_LOG=$OUT/exec.jsonl"  # executed-state checker log (diagnostic only)
   ENVV="$ENVV STEER_SERVER_PY=$HERE/steer_server.py STEER_SERVER_ARGS='--steer.mode $MODE --steer.log $OUT/steer.jsonl ${STEER_EXTRA:-}' STEER_EVAL_PY=$HERE/eval_steer.py"
 fi
 echo "$(date '+%F %T') $NAME eps=$EPS perturb=$PERTURB mode=$MODE" | tee -a "$OUT/launch.log"

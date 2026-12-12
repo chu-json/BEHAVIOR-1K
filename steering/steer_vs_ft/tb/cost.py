@@ -40,7 +40,8 @@ class ChunkCost:
         self.stride, self.margin, self.gripper_only = stride, margin, gripper_only
 
     def penetration(self, q: torch.Tensor, grip_closed: torch.Tensor, boxes: torch.Tensor,
-                    protected: torch.Tensor, attached: torch.Tensor | None = None) -> dict:
+                    protected: torch.Tensor, attached: torch.Tensor | None = None,
+                    finger: torch.Tensor | None = None) -> dict:
         """q (B, T, 7) abs joint targets; grip_closed (B, T) bool/float; returns per-chunk costs.
 
         attached (B, 10): carried block box in the EE (robotiq_arg2f_base_link) frame, all-zero rows = none.
@@ -50,7 +51,10 @@ class ChunkCost:
         """
         q = q[:, :: self.stride]
         g = grip_closed[:, :: self.stride].float()
-        finger = FINGER_OPEN + g * (FINGER_CLOSED - FINGER_OPEN)
+        if finger is None:
+            finger = FINGER_OPEN + g * (FINGER_CLOSED - FINGER_OPEN)
+        else:  # actual finger joint values (executed-state checks)
+            finger = finger[:, :: self.stride].to(q.dtype)
         centers, radii = self.fk.spheres(q, finger)  # (B, T, S, 3), (S,)
         if self.gripper_only:
             centers, radii = centers[..., self.fk.gripper_sphere, :], radii[self.fk.gripper_sphere]
@@ -80,4 +84,6 @@ class ChunkCost:
             "pen_max": depth.amax(dim=(1, 2, 3)),
             "min_clear": clear.amin(dim=(1, 2, 3)),
             "clear_t": clear.amin(dim=(2, 3)),  # (B, T') per-time clearance
+            "min_point": clear.amin(dim=(1, 3)).argmin(dim=-1),  # (B,) index of the closest sphere/point (>=S: carried)
+            "min_box": clear.amin(dim=(1, 2)).argmin(dim=-1),  # (B,) index of the closest protected box
         }
