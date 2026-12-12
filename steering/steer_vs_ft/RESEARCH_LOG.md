@@ -56,3 +56,4 @@
   released stats.json over training meta/stats.json (perturbed data ranges are narrower); --grad_accum is a no-op on
   AdamW path; full Easy_Train is 1.7 TB (won't fit) -> retention mixture = same pipeline with --perturb none on
   held-out Val 200-999. Train/eval split: train on Val 200-999 (perturb seed != 0), eval on Val 0-119.
+- 04:15 Gate A PASS: official ManiFlow-TB on clean Val 0-29 = 24/30 (collision 5/30). Model card ~0.55 on 128 eps; first 30 easier or noise. 16 min / 30 eps -> day-2 queue ~3 h.
