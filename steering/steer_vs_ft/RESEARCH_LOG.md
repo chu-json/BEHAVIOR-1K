@@ -123,3 +123,10 @@
   Takeaways: (1) WHEN to steer matters as much as HOW (minimal intervention preserves the policy's competence);
   (2) "steering only reweights the support" is false here: gradient guidance reaches clearances the policy rarely
   samples; (3) residual failures (35% in never-flagged episodes) are not addressed by local geometric steering.
+- 15:10 Tower:2 arms (29 paired) replicate the adjacent pattern: always-on guidance gives the largest knock cut
+  (-33 pts) and no success gain; risk-gated guidance gives the largest skill1 gain (+17 pts, CI excludes 0,
+  perm p=0.06); best-of-8 is the best on whole-task (+22, p=0.04). Support is wider in tower scenes (58% of risky
+  draws have a clear sample vs 40% adjacent) -> selection works better here, consistent with the
+  selection-vs-elicitation picture: selection's value scales with in-support coverage, guidance's does not.
+  Checker: 8/11 knocks seen at <= 1 cm, 3 near-misses at 1.1-1.7 cm (one indirect chain) -> use a 1.5-2 cm margin
+  for gating diagnostics; fingers dominate again.
