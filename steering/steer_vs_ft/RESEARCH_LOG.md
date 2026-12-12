@@ -115,3 +115,11 @@
   Prediction for the gap sweep (day 5): transition from in-support (>= ~2 cm) to different-grasp-needed (< finger
   clearance); BoN fails first, then guidance; fine-tuning / grasp-level intervention needed beyond. This is a
   concrete instance of the brief's feasibility taxonomy (direct / different grasp / rearrangement / infeasible).
+- 13:40 Adjacent 5 mm steering arms (generator v2, 40 paired, vs mean of 2 frozen repeats): risk-gated (adaptive)
+  guidance is the first clearly positive steering result (skill1 +17.5 pts p=0.014, task +18.8 p=0.009, knocks
+  -22.5 p=0.009) at frozen-level median latency. Always-on guidance cuts knocks but not failures (stall trade-off
+  again). Best-of-8 selection helps (+15, p=0.07) at 4x compute, though a clear sample exists for only 1/3 of risky
+  draws: guidance clears 92% of risky chunks -> it elicits behaviour beyond the sampled support.
+  Takeaways: (1) WHEN to steer matters as much as HOW (minimal intervention preserves the policy's competence);
+  (2) "steering only reweights the support" is false here: gradient guidance reaches clearances the policy rarely
+  samples; (3) residual failures (35% in never-flagged episodes) are not addressed by local geometric steering.
