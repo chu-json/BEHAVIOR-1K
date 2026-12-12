@@ -213,7 +213,9 @@ def _exec_log(mon, st, newly):
     for i in range(E):
         if eps[i] < 0:
             continue
-        nt = [k for k, n in enumerate(mon._names) if n not in mon._targets[i]]
+        oz = float(env.scene.env_origins[i, 2])
+        nt = [k for k, n in enumerate(mon._names) if n not in mon._targets[i] and float(pos[i, k, 2]) - oz > -0.5
+              and (mon._ref_pos is None or float(mon._ref_pos[i, k, 2]) - oz > -0.5)]  # skip parked blocks
         kd = max(nt, key=lambda k: float(disp[i, k])) if nt else 0
         mp = int(out["min_point"][i])
         who = "carried" if mp >= st["S"] else fk.sphere_links[int(fk.sphere_link_idx[mp])]
