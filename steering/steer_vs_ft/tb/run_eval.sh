@@ -1,0 +1,30 @@
+#!/usr/bin/env bash
+# One ToyBlocks eval condition through the (copied) official pipeline, optionally with steering + perturbation.
+# Usage: run_eval.sh NAME EPISODES [PERTURB] [STEER_MODE] [-- extra launch_eval args]
+#   PERTURB: none | tower:H | adjacent:G | ontop        (tb/steer_queue.py)
+#   STEER_MODE: official (unmodified server+client) | none | guide | trajopt | guide+trajopt
+#   Extra steering flags: STEER_EXTRA="--steer.guide-scale 2 ..." env var.
+# Results: /home/behavior/ext/toyblocks/runs/NAME/ (pipeline run dir + steer.jsonl + launch.log)
+set -euo pipefail
+NAME=$1; EPS=$2; PERTURB=${3:-none}; MODE=${4:-official}; shift $(( $# < 4 ? $# : 4 ))
+[ "${1:-}" = "--" ] && shift
+TB=/home/behavior/ext/toyblocks; REPO=$TB/repo; HERE=/home/behavior/BEHAVIOR-1K/steering/steer_vs_ft/tb
+OUT=$TB/runs/$NAME; mkdir -p "$OUT"
+export OMNI_KIT_ACCEPT_EULA=YES PATH=$REPO/.venv/bin:$PATH
+cd "$REPO"
+CMD=$(python scripts/launch_eval.py --policy maniflow \
+  --model-path $TB/models/maniflow-tb/checkpoints/steps_200000_model.safetensors \
+  --dataset-path $TB/data/toyblocks-data/Easy/Val/Easy_Val_1k --episode-indices "$EPS" \
+  --num-envs ${NUM_ENVS:-10} --expert-timeout-scale ${TIMEOUT_SCALE:-3.0} --no-save-lerobot "$@" --dry-run 2>/dev/null | tail -1)
+CMD=${CMD/$REPO\/scripts\/eval\/run_eval_pipeline.sh/$HERE\/run_eval_pipeline_steer.sh}
+ENVV="RUNS_ROOT=$OUT"
+if [ "$PERTURB" != none ]; then
+  ENVV="$ENVV STEER_QUEUE_PY=$HERE/steer_queue.py STEER_QUEUE_ARGS='--perturb $PERTURB'"
+fi
+if [ "$MODE" != official ]; then
+  ENVV="$ENVV STEER_SERVER_PY=$HERE/steer_server.py STEER_SERVER_ARGS='--steer.mode $MODE --steer.log $OUT/steer.jsonl ${STEER_EXTRA:-}' STEER_EVAL_PY=$HERE/eval_steer.py"
+fi
+echo "$(date '+%F %T') $NAME eps=$EPS perturb=$PERTURB mode=$MODE" | tee -a "$OUT/launch.log"
+echo "env $ENVV ${CMD#env }" > "$OUT/cmd.sh"; [ -n "${DRYCHECK:-}" ] && { cat "$OUT/cmd.sh"; exit 0; }
+set +e; ( eval "env $ENVV ${CMD#env }" ) >> "$OUT/launch.log" 2>&1
+echo "$(date '+%F %T') exit $?" >> "$OUT/launch.log"

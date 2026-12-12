@@ -1,0 +1,199 @@
+"""ManiFlow-TB policy server with inference-time constraint steering (no weight updates).
+
+Drop-in replacement for `python -m toyblocks.serving.serve_maniflow_policy` (same CLI + steering flags). The eval
+client (tb/eval_steer.py) adds per-env keys to each request:
+    steer_boxes      (B, K, 10) float32  block boxes in the robot base frame [center, half extents, quat wxyz]
+    steer_protected  (B, K)     float32  1 = must not be touched now
+    steer_attached   (B, 10)    float32  carried block box in the EE (robotiq base) frame, or zeros  [optional]
+Steering modes (--steer.mode):
+    none     frozen policy (still logs predicted clearance of what it executes: the checker's view)
+    guide    cost-gradient guidance inside the Euler flow loop (VLS-style, on the clean-action estimate)
+    trajopt  post-hoc chunk optimization: min penetration + w_dev * ||q - q_pi||^2 + w_smooth * ||dq||^2
+    guide+trajopt
+Per-inference logs (jsonl): predicted min clearance before/after steering, cost, guidance displacement.
+"""
+
+from __future__ import annotations
+
+import dataclasses
+import json
+import logging
+import sys
+import time
+from pathlib import Path
+
+import numpy as np
+import torch
+import tyro
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from cost import ChunkCost  # noqa: E402
+from toyblocks.serving import serve_maniflow_policy as smp  # noqa: E402
+from toyblocks.serving.policy_server import PolicyServer  # noqa: E402
+
+STEER_KEYS = ("steer_boxes", "steer_protected", "steer_attached", "steer_env_ids")
+
+
+@dataclasses.dataclass
+class SteerCfg:
+    mode: str = "none"  # none | guide | trajopt | guide+trajopt
+    guide_scale: float = 1.0  # step size on the normalized action per unit (clipped) gradient
+    guide_from_step: int = 0  # first Euler step (0..N-1) where guidance is applied
+    guide_clip: float = 0.05  # max |delta| per element per Euler step (normalized units)
+    margin: float = 0.01  # m, clearance demanded from protected boxes
+    horizon: int = 50  # chunk steps the cost covers (25 executed, 50 predicted)
+    stride: int = 2
+    trajopt_iters: int = 30
+    trajopt_lr: float = 0.01  # rad
+    w_dev: float = 1.0
+    w_smooth: float = 10.0
+    log: str = ""  # jsonl path for per-inference steering stats
+
+
+@dataclasses.dataclass
+class Args(smp.Args):
+    steer: SteerCfg = dataclasses.field(default_factory=SteerCfg)
+
+
+class SteeredAdapter(smp.ManiFlowInferAdapter):
+    def __init__(self, base: smp.ManiFlowInferAdapter, cfg: SteerCfg):
+        self.__dict__.update(base.__dict__)
+        self.cfg = cfg
+        self.cost = ChunkCost(device="cuda", stride=cfg.stride, margin=cfg.margin)
+        dev = "cuda"
+        self._amin = torch.tensor(self.actions_min, device=dev)
+        self._aden = torch.tensor(self.actions_denominator, device=dev)
+        self._ctx: dict | None = None
+        self._log = open(cfg.log, "a") if cfg.log else None
+        self._ncall = 0
+        pol = self._policy
+        self._orig_predict = pol.predict_action
+        pol.predict_action = self._predict_action  # instance patch; class untouched
+        pol.sample_ode = self._sample_ode_guided
+
+    # ---------- helpers ----------
+    def _denorm_arm(self, x: torch.Tensor) -> torch.Tensor:
+        """normalized (..., 9) -> absolute joint targets (..., 7) (differentiable; clip as in serving)."""
+        q = (x[..., :7].float() + 1.0) / 2 * self._aden + self._amin
+        return torch.minimum(torch.maximum(q, self._amin), self._amin + self._aden)
+
+    def _chunk_cost(self, x: torch.Tensor) -> tuple[torch.Tensor, dict]:
+        c = self._ctx
+        h = self.cfg.horizon
+        q = self._denorm_arm(x[:, :h])
+        grip = x[:, :h, 7].float() > 0.5
+        out = self.cost.penetration(q, grip, c["boxes"], c["protected"], attached=c.get("attached"))
+        return out["pen_sum"], out
+
+    # ---------- guided sampler ----------
+    def _sample_ode_guided(self, x0=None, N=None, **model_kwargs):
+        pol = self._policy
+        N = N or pol.num_inference_steps
+        dt = 1.0 / N
+        x = x0.detach().clone()
+        B = x.shape[0]
+        t = torch.arange(0, N, device=x0.device, dtype=x0.dtype) / N
+        traj = [x.clone()]
+        guide = self._ctx is not None and "guide" in self.cfg.mode
+        disp = torch.zeros(B, device=x.device)
+        for i in range(N):
+            ti = torch.ones((B,), device=pol.device) * t[i]
+            target_t = ti + dt if pol.sample_target_t_mode == "absolute" else dt
+            with torch.no_grad():
+                v = pol.model(x, ti, target_t=target_t, **model_kwargs)
+            x_next = x + v * dt
+            if guide and i >= self.cfg.guide_from_step:
+                with torch.enable_grad(), torch.autocast("cuda", enabled=False):
+                    x1 = (x + (1 - t[i]) * v).float().detach().requires_grad_(True)
+                    cost, _ = self._chunk_cost(x1)
+                    (g,) = torch.autograd.grad(cost.sum(), x1)
+                step = (-self.cfg.guide_scale * g).clamp(-self.cfg.guide_clip, self.cfg.guide_clip)
+                step[..., 7:] = 0  # never steer gripper / play mode through geometry
+                x_next = x_next + step.to(x_next.dtype)
+                disp += step.float().abs().amax(dim=(1, 2))
+            x = x_next.detach()
+            traj.append(x.clone())
+        self._guide_disp = disp
+        return traj
+
+    # ---------- post-hoc trajectory optimization ----------
+    def _trajopt(self, x: torch.Tensor) -> torch.Tensor:
+        h = self.cfg.horizon
+        q_pi = self._denorm_arm(x[:, :h]).detach()
+        grip = x[:, :h, 7].float() > 0.5
+        c = self._ctx
+        q = q_pi.clone().requires_grad_(True)
+        opt = torch.optim.Adam([q], lr=self.cfg.trajopt_lr)
+        with torch.enable_grad(), torch.autocast("cuda", enabled=False):
+            for _ in range(self.cfg.trajopt_iters):
+                pen = self.cost.penetration(q, grip, c["boxes"], c["protected"], attached=c.get("attached"))["pen_sum"]
+                dev = ((q - q_pi) ** 2).sum(dim=(1, 2))
+                smooth = ((q[:, 1:] - q[:, :-1]) - (q_pi[:, 1:] - q_pi[:, :-1])).pow(2).sum(dim=(1, 2))
+                loss = (100.0 * pen + self.cfg.w_dev * dev + self.cfg.w_smooth * smooth).sum()
+                opt.zero_grad()
+                loss.backward()
+                opt.step()
+        xn = x.clone().float()
+        xn[:, :h, :7] = 2 * (q.detach() - self._amin) / self._aden - 1.0
+        return xn.to(x.dtype)
+
+    # ---------- predict ----------
+    def _predict_action(self, obs_dict):
+        self._guide_disp = None
+        res = self._orig_predict(obs_dict)  # uses the (possibly guided) sample_ode
+        if self._ctx is None:
+            return res
+        x = res["action_pred"]
+        if "trajopt" in self.cfg.mode:
+            x = self._trajopt(x)
+        with torch.no_grad(), torch.autocast("cuda", enabled=False):
+            cost, out = self._chunk_cost(x.float())
+        self._steer_stats = {
+            "pen_sum": cost.tolist(),
+            "min_clear": out["min_clear"].tolist(),
+            "guide_disp": None if self._guide_disp is None else self._guide_disp.tolist(),
+        }
+        To = self._policy.n_obs_steps
+        return {"action": x[:, To - 1 : To - 1 + self._policy.n_action_steps], "action_pred": x}
+
+    def infer(self, obs):
+        self._ncall += 1
+        t0 = time.time()
+        if "steer_boxes" in obs:
+            dev = "cuda"
+            self._ctx = {
+                "boxes": torch.as_tensor(np.asarray(obs["steer_boxes"]), device=dev, dtype=torch.float32),
+                "protected": torch.as_tensor(np.asarray(obs["steer_protected"]), device=dev) > 0.5,
+            }
+            if "steer_attached" in obs:
+                self._ctx["attached"] = torch.as_tensor(np.asarray(obs["steer_attached"]), device=dev,
+                                                        dtype=torch.float32)
+            env_ids = np.asarray(obs.get("steer_env_ids", [])).tolist()
+        else:
+            self._ctx, env_ids = None, []
+        for k in STEER_KEYS:
+            obs.pop(k, None)
+        self._steer_stats = None
+        out = super().infer(obs)
+        if self._log is not None and self._steer_stats is not None:
+            rec = {"call": self._ncall, "t": round(time.time() - t0, 4), "mode": self.cfg.mode, "env": env_ids,
+                   **self._steer_stats}
+            self._log.write(json.dumps(rec) + "\n")
+            self._log.flush()
+        return out
+
+
+def main(args: Args) -> None:
+    if args.seed is not None:
+        torch.manual_seed(args.seed)
+        np.random.seed(args.seed)
+    base = smp.load_safetensors_policy(args)
+    policy = SteeredAdapter(base, args.steer)
+    meta = policy.metadata
+    logging.info("Steer cfg: %s", args.steer)
+    PolicyServer(policy=policy, host="0.0.0.0", port=args.port, metadata=meta).serve_forever()
+
+
+if __name__ == "__main__":
+    logging.basicConfig(level=logging.INFO, force=True)
+    main(tyro.cli(Args))

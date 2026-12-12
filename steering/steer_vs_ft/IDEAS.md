@@ -10,7 +10,7 @@ intervention can do depends on **where F sits relative to what the policy can al
 
 | Regime | Where F is | What works | Cost scales with |
 |---|---|---|---|
-| R1 selection | F has non-negligible mass p under pi at the decision states | rejection / best-of-N with a checker | 1/p samples per decision (and a reliable checker) |
+| R1 in-support | F has non-negligible mass p under pi at the decision states | light guidance / noise-space steering nudges sampling toward F | small guidance strength |
 | R2 deformation | F is just outside the support, reachable by small action edits that the policy's closed loop tolerates | gradient guidance during sampling, local trajectory optimization | guidance strength vs. the policy's tolerance to off-manifold actions |
 | R3 re-sequencing | no single-skill behaviour is in F, but a sequence of existing skills (or a different subgoal) reaches it | hierarchical: change the plan / subgoal / target point, keep the low-level policy | planner + feasibility checks |
 | R4 acquisition | nothing in the skill repertoire reaches F | demonstrations + weight update | demo collection + training (+ retention risk) |
@@ -20,17 +20,17 @@ spending the demo budget?** Three ingredients must all hold for steering (propos
 (i) an objective that is checkable (cost / constraint), (ii) a proposal distribution that puts mass on F (support),
 (iii) a search budget that finds it in time. Each has a cheap probe:
 - (ii) **support probe**: draw N chunks at saved states, count the fraction p that satisfy C and make progress.
-- (iii) **budget model**: with per-decision success p_t, best-of-N episode success ~ prod_t [1 - (1 - p_t)^N]
-  x execution success. Predicts a full success-vs-N curve from a few probes. Testable!
+- (iii) **guidance-reach model**: how far (in action space) guidance must push samples to enter F, vs how far the
+  policy's closed loop tolerates being pushed off its manifold before execution quality degrades.
 - (i) **checker fidelity**: compare predicted violation (FK swept volume) vs simulator contacts.
 
 ## 1. Ideas
 
-### 1.1 [active] Steering scaling curve and an "exchange rate" between inference compute and demonstrations
-Measure success vs N (best-of-N, 1..64) and success vs number of fine-tuning demos (0, 10, 50, 200) on the same
-paired layouts. Report the N that matches k demos: a demonstrations-equivalent of inference compute, per constraint
-family. Prediction: in R1 the curves cross at small N; in R4 no N helps. Novel framing (check literature agent's
-report): we know of best-of-N scaling for VLAs (RoboMonkey) but not a matched comparison against demo count.
+### 1.1 [revised 12-11] "Exchange rate" between guidance strength / inference compute and demonstrations
+Measure success vs guidance strength / steering compute and success vs number of fine-tuning demos (0, 10, 50, 200)
+on the same paired layouts; report which demo budget a steering level matches, per constraint family.
+NOTE (user, 2026-12-11): best-of-N / sample-and-select is NOT steering for this project and is outdated; do not use
+it as a method or baseline. Drawing a few frozen samples is allowed only as a diagnostic of the policy's support.
 
 ### 1.2 [active] Support probe as the predictor of the cheapest intervention
 At a few saved pre-contact states per layout family: p_sat (frozen samples), p_sat after guidance, planner
@@ -47,7 +47,7 @@ side?). Cheap, uses an existing input, and is the kind of interface a VLM/agent 
 
 ### 1.4 [queued] In-distribution collisions of the released model
 The model card reports ~25% of held-out episodes end in a collision (a non-target block moved > 2 cm) even with
-an oracle plan, in scenes with 4-10 blocks that are in the training distribution. If best-of-N / guidance with a
+an oracle plan, in scenes with 4-10 blocks that are in the training distribution. If cost guidance with a
 clearance cost removes most of these, that is a direct "steer instead of train more" result on the authors' own
 benchmark, before any new shift. Measures checker fidelity and support at the same time.
 
@@ -68,6 +68,7 @@ Proposal's ReSteer-inspired test: save the state mid-reach, flip "movable" <-> "
 core regimes are measured.
 
 ## 2. Rejected / deprioritised (with reasons)
+- Best-of-N / sample-and-select as a steering method (user, 2026-12-11: outdated, not what we call steering).
 - Reproducing VLS-style avoidance alone: the proposal already notes it adds little.
 - Language as the constraint channel: our radio work showed fine-tuned VLAs are prompt-blind (NOTES 2026-12-01/02)
   and CyberWAM treats text as a key. Constraints go through an explicit geometric interface instead.
