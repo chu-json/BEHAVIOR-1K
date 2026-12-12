@@ -15,3 +15,6 @@ Quantitative results only, newest first. Every row: condition, n (paired units),
 | 2026-12-12 | Checker vs outcome (AUC, per episode) | clean 0.79-0.97; ontop 0.73; adjacent 0.58; tower 0.14 (v1 scenes, partly artifacts) | steer.jsonl "ep" |
 | 2026-12-12 | All perturbed runs Dec 12 04:29-11:22 | INVALID: generator v1 spawn artifacts (validator flags 100% of early knocks) | runs/_gen1_invalid |
 | 2026-12-12 | v2 adjacent 5 mm, frozen (40 eps, 0 spawn knocks) | skill1 18/40 = 0.45 [0.31,0.60] (clean ~0.88); task 14/40; knocks 18/40; pick attempts 39/62 | runs/g2_adj_none |
+| 2026-12-12 | v2 adjacent 5 mm, frozen repeat (probe run) | skill1 16/40 (vs 18/40; discordant 22/40 -> large within-scene noise) | runs/g2_adj_probe |
+| 2026-12-12 | Support (probe K=8, adjacent 5 mm) | chunk spread median 1.0 cm; 7.6% of calls have a risky executed draw, of which only 40% have >=1 clear sample; episodes with a 0/8-clear risky call: 21/40, skill1 0.24 vs 0.65 when never risky | g2_adj_probe/steer.jsonl |
+| 2026-12-12 | Checker vs EXECUTED state (adjacent 5 mm) | 16/16 knocks had executed clearance <= 1 cm within ~30 steps before (8 <= 0, 8 in 0-1 cm: model ~1 cm optimistic); contact part: inner fingers 14, carried block 2; 0 misses; 12/44 penetration readings in knock-free episodes | g2_adj_probe/exec.jsonl |

@@ -107,3 +107,11 @@
 - Early prediction: first-chunk AUC ~chance; risk visible 2-9 s ahead. Variance decomposition: clean failures are
   ~70-76% within-scene noise; scene-predictor ceiling AUC 0.62-0.65. -> IDEAS 3.1 (H-var).
 - 12:17 g2_adj_none (generator v2): 0 early knocks (fix confirmed in sim); skill1 0.45 vs clean ~0.88: a real shift.
+- 12:40 Probe + checker validation (adjacent 5 mm). Mechanism: open inner fingers descend into the 5 mm gap and hit
+  the neighbour (14/16 knocks), not the arm, not indirect pushes. The executed-state checker sees every knock
+  within 1 cm (none missed; ~1 cm optimistic -> margin 1 cm is the right order). Support: samples differ by ~1 cm,
+  only 40% of risky calls have a clear sample -> best-of-N can fix at most a minority; the collision-free grasp on a
+  5 mm side needs a different grasp (90 deg yaw) = large deviation outside the sampled support.
+  Prediction for the gap sweep (day 5): transition from in-support (>= ~2 cm) to different-grasp-needed (< finger
+  clearance); BoN fails first, then guidance; fine-tuning / grasp-level intervention needed beyond. This is a
+  concrete instance of the brief's feasibility taxonomy (direct / different grasp / rearrangement / infeasible).
