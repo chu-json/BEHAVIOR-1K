@@ -73,3 +73,23 @@
 - Checker sensitivity: predicted penetration rises clean 1.3% -> adjacent 5.5% of calls, but collisions are 50%:
   per-episode linkage needed to measure checker recall (probe P1). Added steer_episode_ids to the client -> server
   log ("ep"); equivalence re-verified (bit-identical).
+
+## 2026-12-12 (day 2)
+- 11:20 Day-2 + noise queues done. Noise floor: official 24/20/22, stack-none 19/20/22 -> stack == official; repeat
+  runs disagree on 6-13/30 episodes. Clean steering: guide 18/30, guide+trajopt 17/30 vs 19/30 (n.s.), but guidance
+  cut clean knocks 6 -> 2/30 (failures shift to other modes).
+- Checker-vs-outcome (probe P1, per episode, AUC of min predicted clearance for "knocked"): clean 0.79-0.97 (checker
+  predicts real knocks well), ontop 0.73, adjacent 0.58, tower 0.14 (inverted!).
+- 11:40 **Perturbation generator v1 was broken.** Many perturbed "collisions" ended at step 1-4: spawn artifacts, not
+  robot contact. Causes: (1) moved blocks could be supports -> their load fell; (2) adjacent neighbour offset along
+  world y while copying the target's yaw -> footprints overlapped unless yaw within ~30 deg of an axis; (3) clearance
+  1.15*side too small for rotated blocks; (4) tables vary in height per episode, blocks at z<0 were treated as absent.
+  Added `validate()` (2D OBB overlap via SAT + support check): 0/120 false alarms on original setups; on v1 setups it
+  flags 13/30 adjacent, 9/20 tower, 3/30 ontop, and these contain ALL early knocks (22/22), none in valid setups.
+  All v1 perturbed runs moved to runs/_gen1_invalid/ (README). Their conclusions are void; after dropping invalid
+  episodes n < 20 per condition -> inconclusive.
+- Generator v2: face-normal offsets, footprint-aware clearance, loaded blocks never moved, LIVE_Z threshold, tower
+  blocks upright and aligned, queue rejects any setup failing validate(). v2 counts: adjacent 40 (0-119), tower 29
+  (0-239), ontop 30 (0-29); FF feasibility unchanged (ontop protected 0/30). tb-day3 reruns everything (+videos).
+- Lesson: validate perturbed scenes physically (spawn-settle) before reading any policy number off them. An
+  "episode ends at step <= 5" check would have caught this on day 1.

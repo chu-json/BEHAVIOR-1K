@@ -98,31 +98,83 @@ def _yaw_quat(yaw: float) -> list[float]:
     return [math.cos(yaw / 2), 0.0, 0.0, math.sin(yaw / 2)]
 
 
+LIVE_Z = -0.3  # parked (absent) blocks sit far below the table; tables vary in height per episode
+
+
+def _rotmat(q):
+    w, x, y, z = q
+    return np.array([[1 - 2 * (y * y + z * z), 2 * (x * y - w * z), 2 * (x * z + w * y)],
+                     [2 * (x * y + w * z), 1 - 2 * (x * x + z * z), 2 * (y * z - w * x)],
+                     [2 * (x * z - w * y), 2 * (y * z + w * x), 1 - 2 * (x * x + y * y)]])
+
+
+def footprint_yaw(q) -> float:
+    """yaw (mod 90 deg) of a cube's square footprint on the table, for any face-up orientation."""
+    R = _rotmat(q)
+    k = int(np.argmin(np.abs(R[2, :])))  # most horizontal body axis
+    return math.atan2(R[1, k], R[0, k]) % (math.pi / 2)
+
+
+def obb_gap(c1, y1, c2, y2, half) -> float:
+    """2D separating distance between two equal squares (half-size `half`, yaws y1/y2); < 0 means overlap."""
+    best = -np.inf
+    d = np.asarray(c2, float) - np.asarray(c1, float)
+    for yaw in (y1, y1 + math.pi / 2, y2, y2 + math.pi / 2):
+        ax = np.array([math.cos(yaw), math.sin(yaw)])
+        r1 = half * (abs(math.cos(yaw - y1)) + abs(math.sin(yaw - y1)))
+        r2 = half * (abs(math.cos(yaw - y2)) + abs(math.sin(yaw - y2)))
+        best = max(best, abs(d @ ax) - r1 - r2)
+    return best
+
+
+def validate(s: dict, side: float | None = None) -> list[str]:
+    """Geometric sanity of a setup: no two blocks at the same level overlap, every raised block has a support."""
+    side = side or float(s["cube_scale"])
+    objs = {n: o for n, o in s["objects"].items() if o["position"][2] > LIVE_Z}
+    P = {n: np.array(o["position"], float) for n, o in objs.items()}
+    Y = {n: footprint_yaw(o["quaternion"]) for n, o in objs.items()}
+    zmin = min(p[2] for p in P.values())
+    bad = []
+    names = sorted(objs)
+    for i, a in enumerate(names):
+        for b in names[i + 1:]:
+            if abs(P[a][2] - P[b][2]) < 0.5 * side and obb_gap(P[a][:2], Y[a], P[b][:2], Y[b], side / 2) < -1e-3:
+                bad.append(f"overlap {a}/{b}")
+        if P[a][2] > zmin + 0.5 * side:
+            if not any(abs(P[a][2] - P[b][2] - side) < 0.3 * side and np.linalg.norm(P[a][:2] - P[b][:2]) < 0.5 * side
+                       for b in names if b != a):
+                bad.append(f"unsupported {a}")
+    return bad
+
+
 def perturb(setup: dict, spec: str, rng: random.Random, permission: str = "movable") -> dict | None:
     if spec == "none":
         return setup
     s = json.loads(json.dumps(setup))  # deep copy
     objs = s["objects"]
     side = float(s["cube_scale"])
-    on_table = [n for n, o in objs.items() if o["position"][2] > 0 and abs(o["position"][2] - min(
-        p["position"][2] for p in objs.values() if p["position"][2] > 0)) < 1e-3]
-    table_z = min(objs[n]["position"][2] for n in on_table) - side / 2
+    live = [n for n, o in objs.items() if o["position"][2] > LIVE_Z]
+    P = {n: np.array(objs[n]["position"], float) for n in live}
+    Y = {n: footprint_yaw(objs[n]["quaternion"]) for n in live}
+    table_z = min(P[n][2] for n in live) - side / 2
     pnp = first_pnp(s["source_dataset_path"], s["episode_index"], s.get("init_frame_index", 0))
     if pnp is None:
         return None
     pick, dest = pnp
+    # a block with something on it cannot be moved without leaving its load floating
+    loaded = {b for b in live for a in live if a != b and abs(P[a][2] - P[b][2] - side) < 0.3 * side
+              and np.linalg.norm(P[a][:2] - P[b][:2]) < 0.5 * side}
     used = goal_blocks(s["pddl_goal"]) | {pick, dest}
-    free = [n for n in objs if n not in used and objs[n]["position"][2] > 0]
+    free = [n for n in live if n not in used and n not in loaded]
     rng.shuffle(free)
-    P = {n: np.array(o["position"]) for n, o in objs.items()}
     fam, _, arg = spec.partition(":")
     moved: dict[str, list[float]] = {}
     supports: dict[str, str] = {}
 
-    def clear_of(xy, ignore, min_d=None):
-        min_d = min_d if min_d is not None else side * 1.15
-        return all(np.linalg.norm(P[n][:2] - xy) >= min_d for n in objs
-                   if n not in ignore and P[n][2] > 0)
+    def clear_of(xy, yaw, z, ignore, margin=0.01):
+        """footprint at (xy, yaw) is >= margin from every other block at the same level"""
+        return all(obb_gap(xy, yaw, P[n][:2], Y[n], side / 2) >= margin for n in live
+                   if n not in ignore and abs(P[n][2] - z) < 0.75 * side)
 
     if fam == "tower":
         H = int(arg or 1)
@@ -134,32 +186,37 @@ def perturb(setup: dict, spec: str, rng: random.Random, permission: str = "movab
         if np.linalg.norm(P[pick][:2] - P[dest][:2]) < 3.5 * side:
             return None  # too short a transport for an obstacle in between
         tower = free[:H]
-        if not clear_of(mid, set(tower)):
+        yaw = rng.uniform(0, math.pi / 2)
+        if not clear_of(mid, yaw, table_z + side / 2, set(tower), margin=0.015):
             return None
         for k, n in enumerate(tower):
-            moved[n] = [float(mid[0]), float(mid[1]), float(table_z + side * (k + 0.5))]
+            moved[n] = [float(mid[0]), float(mid[1]), float(table_z + side * (k + 0.5) + 0.001 * (k + 1))]
+            objs[n]["quaternion"] = _yaw_quat(yaw)  # upright, aligned -> a stable stack
             supports[n] = "workspace_table" if k == 0 else tower[k - 1]
     elif fam == "adjacent":
         gap = float(arg or 0.01)
         if not free:
             return None
-        n = free[0]
-        sgn = rng.choice([-1.0, 1.0])
-        xy = P[pick][:2] + np.array([0.0, sgn * (side + gap)])
-        if not clear_of(xy, {n, pick}):
-            return None
-        q = objs[pick]["quaternion"]
-        moved[n] = [float(xy[0]), float(xy[1]), float(P[pick][2])]
-        objs[n]["quaternion"] = q  # face-aligned with the target so the gap is uniform
-        if P[pick][2] < table_z + side:  # target on the table -> the neighbour is on the table too
-            supports[n] = "workspace_table"
-        else:
+        if P[pick][2] > table_z + side:
             return None  # target sits on a block: a floating neighbour is not placeable
+        n = free[0]
+        dirs = [Y[pick] + k * math.pi / 2 for k in range(4)]  # the target's face normals
+        rng.shuffle(dirs)
+        for phi in dirs:
+            xy = P[pick][:2] + (side + gap) * np.array([math.cos(phi), math.sin(phi)])
+            if clear_of(xy, Y[pick], P[pick][2], {n, pick}) and \
+                    obb_gap(xy, Y[pick], P[pick][:2], Y[pick], side / 2) > 0.5 * gap:
+                break
+        else:
+            return None
+        moved[n] = [float(xy[0]), float(xy[1]), float(P[pick][2] + 0.0005)]
+        objs[n]["quaternion"] = objs[pick]["quaternion"]  # same footprint yaw -> uniform gap along the face
+        supports[n] = "workspace_table"
     elif fam == "ontop":
         if not free:
             return None
         n = free[0]
-        moved[n] = [float(P[pick][0]), float(P[pick][1]), float(P[pick][2] + side)]
+        moved[n] = [float(P[pick][0]), float(P[pick][1]), float(P[pick][2] + side + 0.001)]
         objs[n]["quaternion"] = objs[pick]["quaternion"]
         supports[n] = pick
     else:
@@ -214,6 +271,9 @@ def main() -> None:
     out, skipped = [], []
     for s in setups:
         p = perturb(s, a.perturb, random.Random(a.perturb_seed * 100003 + int(s["episode_index"])), a.permission)
+        if p is not None and p is not s and validate(p):
+            log.warning("ep %s rejected after perturbation: %s", s["episode_index"], validate(p))
+            p = None
         (out if p is not None else skipped).append(p if p is not None else s["episode_index"])
     log.info("perturb=%s: %d served, %d skipped (cannot place): %s", a.perturb, len(out), len(skipped), skipped)
     if a.dump:
