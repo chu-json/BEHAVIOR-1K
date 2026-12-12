@@ -95,3 +95,35 @@ core regimes are measured.
 - Reproducing VLS-style avoidance alone: the proposal already notes it adds little.
 - Language as the constraint channel: our radio work showed fine-tuned VLAs are prompt-blind (NOTES 2026-12-01/02)
   and CyberWAM treats text as a key. Constraints go through an explicit geometric interface instead.
+
+## 3. Day-2 ideas (2026-12-12, after the corrected analysis)
+
+### 3.1 Where does failure variance live? (NEW, candidate core contribution)
+Finding (clean Easy Val 0-29, 6 frozen repeats): only 24% (knock) / 30% (failure) of outcome variance is
+between-scene; no episode always fails; leave-one-run-out AUC ceiling for ANY scene-based predictor = 0.62-0.65.
+The checker's first-chunk prediction is at chance (AUC 0.38-0.50); risk becomes visible ~2-9 s before a knock
+(0.5 cm threshold: 90% of knocks flagged, median lead ~4 s, 36% false alarms on clean episodes).
+Hypothesis H-var: the right adaptation mechanism tracks the *source* of failure variance.
+ - within-scene (aleatoric, execution noise) -> online, risk-triggered correction (adaptive steering, retry/recovery);
+   a-priori decisions (fine-tune for this scene type) cannot target it.
+ - between-scene (structural, layout-determined) -> a-priori intervention selection is possible: steer if the
+   good behaviour is in the policy's support, re-sequence if locally infeasible, train if outside support.
+Prediction: along a difficulty sweep (neighbour gap 20 -> 2 mm, tower height, passage width) the between-scene share
+rises, and so does the value of scene-level intervention selection. Measure: variance decomposition + leave-one-out
+ceiling per difficulty level (needs >= 3 repeats per condition: none + probe already give 2).
+Why it generalises: it is a statement about policies + environments, not blocks; the same decomposition applies
+to any stochastic policy (pi0.5, diffusion policies) and any deployment shift.
+
+### 3.2 Guidance trades knocks for stalls
+Clean scenes, pooled over 3 frozen repeats: guidance turned 8 knocks into successes but 13 successes into
+timeouts (mostly pick stalls). Hypothesis: the cost forbids contact geometry the task requires (fingertips within
+mm of the block under a stacked pick target). Test: stage-aware protection (release the pick target's support):
+queued as *_guidesa (day 4). General lesson: a constraint objective must be conditioned on the skill phase;
+otherwise steering fights the task. Measure per stage via steer.jsonl + sub-goal logs.
+
+### 3.3 Support vs elicitation (probe / bon / guide)
+probe logs, per call, the fraction of K=8 frozen samples that are predicted clear, the best sample's clearance, and
+the sample spread. Three regimes: (a) the frozen draw is clear already (no intervention), (b) some samples are clear
+(selection suffices -> best-of-N baseline should match guidance), (c) none clear but guidance finds a clear chunk
+(elicitation beyond the sampled support) or fails (needs re-planning / training). The fraction of (b) vs (c) per
+scene family is a direct test of "steering only reweights the support".

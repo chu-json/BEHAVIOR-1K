@@ -93,3 +93,16 @@
   (0-239), ontop 30 (0-29); FF feasibility unchanged (ontop protected 0/30). tb-day3 reruns everything (+videos).
 - Lesson: validate perturbed scenes physically (spawn-settle) before reading any policy number off them. An
   "episode ends at step <= 5" check would have caught this on day 1.
+- 12:00 User brief v2 (refine design before fine-tuning; base-policy/task investigation; checker validation;
+  early prediction; better steering incl. best-of-N as a diagnostic/baseline; difficulty sweeps; physical
+  feasibility; permission scenes requiring different successful behaviours; careful FT controls; original
+  contributions). Agents: BASE_POLICY.md (training vs eval distribution, per-skill rates, reliable families) and
+  PLATFORMS.md update (second platform). Memory updated: best-of-N allowed as labelled baseline.
+- 11:53 tb-day3 OOM-killed in its first run (sensor videos buffered in RAM, 40 episodes). Relaunched 12:00 without
+  videos; small 10-episode video runs at the end (5 envs).
+- Server: modes probe / bon / adaptive (+trajopt); none and guide verified bit-identical to the previous server;
+  adaptive leaves non-risky envs exactly untouched. Toy check: env with 0/8 clear samples is cleared by guidance.
+- Clean steering decomposition: guidance -> knocks 5.3 -> 2, pick timeouts 1.7 -> 4, place timeouts 1 -> 4.
+  Stage-aware switch STEER_FREE_SUPPORT added; tb-day4 tests it after day 3.
+- Early prediction: first-chunk AUC ~chance; risk visible 2-9 s ahead. Variance decomposition: clean failures are
+  ~70-76% within-scene noise; scene-predictor ceiling AUC 0.62-0.65. -> IDEAS 3.1 (H-var).
