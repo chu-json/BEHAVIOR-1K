@@ -58,3 +58,10 @@
   held-out Val 200-999. Train/eval split: train on Val 200-999 (perturb seed != 0), eval on Val 0-119.
 - 04:15 Gate A PASS: official ManiFlow-TB on clean Val 0-29 = 24/30 (collision 5/30). Model card ~0.55 on 128 eps; first 30 easier or noise. 16 min / 30 eps -> day-2 queue ~3 h.
 - 04:20 Gate A failures: 5/6 are collisions, all during a PLACE (4 stacking onto a block, 1 place-on-table); ep_000003 completed all sub-goals but failed the final gate (settle/orientation?). => even 'clean' failures are in-distribution clutter contacts at placement -> clean_guide (day 2) directly tests IDEAS 1.4.
+- 04:45 gateA_none (our stack, steering off) 19/30 vs official 24/30 (+2/-7, sign p=0.18). Failure mode differs:
+  stack run has 5 no-collision timeouts (stuck at pick/place 3x expert time), official had 0. Investigated:
+  equiv_test.py shows the server output is BIT-IDENTICAL to the official adapter (same seed+obs, steer keys present);
+  predict_action/sample_ode/slicing identical; client hook only adds keys; no LL latency adaptation in the client.
+  Most likely GPU-physics nondeterminism (the model card's 128-ep rate ~0.55 is closer to 19/30 than 24/30).
+  Day-2 comparisons are all within-stack, so unaffected either way. Queued tb-noise (after day 2): 2 more official +
+  2 more stack-none repeats of the gate to measure the noise floor directly.
