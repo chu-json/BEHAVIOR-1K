@@ -156,3 +156,8 @@
   openpi/src/openpi/models_pytorch/pi0_pytorch.py sample_actions (guidance hook after the x0 estimate). Actions are
   EE deltas (guidance needs a differentiable EE-path model, not joint FK). GPU checks pending: parity, closed-loop
   success, latency (~8-9 GB VRAM). Details: LIBERO_SETUP.md.
+- 15:40 On-top v2: movable 17/30 task (below clean ~0.71, the extra pick-place costs one more ~0.9 skill). Protected:
+  the hierarchy abstains on 30/30; a low-level policy given the blind plan would "succeed" 17/30 while violating the
+  permission every time. Permission scenes therefore need behaviours that differ in WHAT is done, which no
+  low-level steering of this policy expresses; next permission design: scenes with two valid successful behaviours
+  (e.g. reach around vs move blocker, grasp yaw A vs B) where only the constraint selects one.
