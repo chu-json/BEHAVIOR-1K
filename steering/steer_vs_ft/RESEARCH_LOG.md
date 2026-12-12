@@ -151,3 +151,8 @@
   37% vs 44%. Support is similar; why best-of-8 does better on tower whole-task is open (later stages? tower
   failures in place/carry where the cost model with the carried block is less accurate?). sweep_summary.py reports
   both thresholds.
+- LIBERO + pi05_libero prepared on CPU by a helper agent (no GPU use): /home/behavior/ext/libero_pi05 (~32 GB),
+  JAX + low-memory-converted PyTorch checkpoints, LIBERO client venv, obstacle-variant prototype. Denoising loop:
+  openpi/src/openpi/models_pytorch/pi0_pytorch.py sample_actions (guidance hook after the x0 estimate). Actions are
+  EE deltas (guidance needs a differentiable EE-path model, not joint FK). GPU checks pending: parity, closed-loop
+  success, latency (~8-9 GB VRAM). Details: LIBERO_SETUP.md.
