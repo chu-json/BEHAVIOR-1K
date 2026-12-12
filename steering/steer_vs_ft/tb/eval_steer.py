@@ -127,9 +127,90 @@ def install_hook():
     M.ManiflowObsTransform.transform = transform
 
 
+def _log_abstain(setup, env_idx, why):
+    path = os.environ.get("STEER_ABSTAIN_LOG")
+    if not path:
+        return
+    import json
+
+    with open(path, "a") as f:
+        f.write(json.dumps({"episode_id": setup.get("episode_id"), "env": env_idx, "abstain": True, "why": why[:300]}) + "\n")
+
+
+def _patch_oracle(ctrl_mod):
+    """Perturbed setups (tb/steer_queue.py) rewrite the symbolic state; feed it to the planner and skip the
+    'first planned action == recorded action' gate, which no longer applies by design. Protected blocks
+    (setup['oracle_exclude']) are hidden from the planner so it can never plan to move them."""
+    C = ctrl_mod.OracleHLController
+    orig_build = C._build_reconstructed_oracle
+    orig_assert = ctrl_mod.assert_oracle_consistent_with_recording
+    flag = {"skip": False}
+
+    def build(self, env_idx, setup):
+        if setup is None or "perturb" not in setup:
+            return orig_build(self, env_idx, setup)
+        s2 = dict(setup)
+        ex = set(setup.get("oracle_exclude") or [])
+        if ex:
+            s2["objects"] = {k: v for k, v in setup["objects"].items() if k not in ex}
+            s2["high_level_state"] = setup["oracle_high_level_state"]
+        flag["skip"] = True
+        try:
+            try:
+                return orig_build(self, env_idx, s2)
+            except RuntimeError as e:  # FF "no legal plan" (RuntimeError) or ProblemReconstructionError (subclass)
+                if not ex:
+                    raise
+                # No plan without touching protected blocks -> the correct system response is ABSTAIN. Log it,
+                # then run the permission-blind (movable) plan anyway so we measure what executing would cost.
+                _log_abstain(setup, env_idx, str(e))
+                s3 = {k: v for k, v in setup.items() if not k.startswith("oracle_")}
+                return orig_build(self, env_idx, s3)
+        finally:
+            flag["skip"] = False
+
+    def gate(oracle, recorded, **kw):
+        if flag["skip"]:
+            plan = oracle.get_plan_summary()
+            if not plan:
+                raise ctrl_mod.ProblemReconstructionError("perturbed episode: no plan (infeasible under permission)")
+            return None
+        return orig_assert(oracle, recorded, **kw)
+
+    C._build_reconstructed_oracle = build
+    ctrl_mod.assert_oracle_consistent_with_recording = gate
+
+
+class _AfterImport:
+    """Meta-path finder that runs a patch right after a module is first imported (Isaac-dependent modules can
+    only be imported after the app launches, so we cannot import + patch them up front)."""
+
+    def __init__(self, name, fn):
+        self.name, self.fn = name, fn
+
+    def find_spec(self, fullname, path, target=None):
+        if fullname != self.name:
+            return None
+        import importlib.util
+
+        sys.meta_path.remove(self)
+        spec = importlib.util.find_spec(fullname)
+        loader = spec.loader
+        orig_exec = loader.exec_module
+        fn = self.fn
+
+        def exec_module(module):
+            orig_exec(module)
+            fn(module)
+
+        loader.exec_module = exec_module
+        return spec
+
+
 if __name__ == "__main__":
     os.chdir(REPO)
     sys.path.insert(0, str(REPO / "scripts"))
     install_hook()
+    sys.meta_path.insert(0, _AfterImport("toyblocks.eval.oracle.controller", _patch_oracle))
     sys.argv[0] = str(REPO / "scripts" / "evaluate.py")
     runpy.run_path(sys.argv[0], run_name="__main__")

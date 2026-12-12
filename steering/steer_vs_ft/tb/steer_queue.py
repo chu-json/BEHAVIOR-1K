@@ -60,11 +60,45 @@ def goal_blocks(pddl_goal: str) -> set[str]:
     return set(re.findall(r"block_\w+", pddl_goal))
 
 
+SPATIAL = ("next_to", "on_left", "on_right", "on_front", "on_back", "pick_obstructs", "place_obstructs",
+           "push_obstructs", "reorient_obstructs", "rotate_obstructs")
+
+
+def update_hl_state(state: str, support: dict[str, str]) -> str:
+    """Rewrite the recorded symbolic state for blocks whose support changed: support[b] = 'workspace_table' or a
+    block name. Updates on / on_table / clear and drops geometric facts that mention a moved block (FF must not
+    plan from stale ones)."""
+    facts = [f.strip() for f in state.splitlines() if f.strip()]
+    moved = set(support)
+    out = []
+    old_support = {}
+    for f in facts:
+        t = f.strip("()").split()
+        if t[0] in ("on", "on_table") and t[1] in moved:
+            old_support[t[1]] = t[2]
+            continue
+        if t[0] in SPATIAL and any(x in moved for x in t[1:]):
+            continue
+        if t[0] == "clear" and (t[1] in support.values()):
+            continue  # now covered
+        out.append(f)
+    for b, sup in support.items():
+        out.append(f"(on_table {b} workspace_table)" if sup == "workspace_table" else f"(on {b} {sup})")
+    tops = set(moved) - set(support.values())
+    for b in tops:
+        if f"(clear {b})" not in out:
+            out.append(f"(clear {b})")
+    for b, sup in old_support.items():  # whatever a moved block used to sit on is now clear
+        if sup != "workspace_table" and sup not in support.values() and f"(clear {sup})" not in out:
+            out.append(f"(clear {sup})")
+    return "\n".join(out)
+
+
 def _yaw_quat(yaw: float) -> list[float]:
     return [math.cos(yaw / 2), 0.0, 0.0, math.sin(yaw / 2)]
 
 
-def perturb(setup: dict, spec: str, rng: random.Random) -> dict | None:
+def perturb(setup: dict, spec: str, rng: random.Random, permission: str = "movable") -> dict | None:
     if spec == "none":
         return setup
     s = json.loads(json.dumps(setup))  # deep copy
@@ -83,6 +117,7 @@ def perturb(setup: dict, spec: str, rng: random.Random) -> dict | None:
     P = {n: np.array(o["position"]) for n, o in objs.items()}
     fam, _, arg = spec.partition(":")
     moved: dict[str, list[float]] = {}
+    supports: dict[str, str] = {}
 
     def clear_of(xy, ignore, min_d=None):
         min_d = min_d if min_d is not None else side * 1.15
@@ -103,6 +138,7 @@ def perturb(setup: dict, spec: str, rng: random.Random) -> dict | None:
             return None
         for k, n in enumerate(tower):
             moved[n] = [float(mid[0]), float(mid[1]), float(table_z + side * (k + 0.5))]
+            supports[n] = "workspace_table" if k == 0 else tower[k - 1]
     elif fam == "adjacent":
         gap = float(arg or 0.01)
         if not free:
@@ -115,17 +151,38 @@ def perturb(setup: dict, spec: str, rng: random.Random) -> dict | None:
         q = objs[pick]["quaternion"]
         moved[n] = [float(xy[0]), float(xy[1]), float(P[pick][2])]
         objs[n]["quaternion"] = q  # face-aligned with the target so the gap is uniform
+        if P[pick][2] < table_z + side:  # target on the table -> the neighbour is on the table too
+            supports[n] = "workspace_table"
+        else:
+            return None  # target sits on a block: a floating neighbour is not placeable
     elif fam == "ontop":
         if not free:
             return None
         n = free[0]
         moved[n] = [float(P[pick][0]), float(P[pick][1]), float(P[pick][2] + side)]
         objs[n]["quaternion"] = objs[pick]["quaternion"]
+        supports[n] = pick
     else:
         raise ValueError(spec)
     for n, p in moved.items():
         objs[n]["position"] = p
-    s["perturb"] = {"spec": spec, "pick": pick, "dest": dest, "moved": moved}
+    s["high_level_state"] = update_hl_state(s["high_level_state"], supports)
+    if permission == "protected":
+        # The planner never learns about protected blocks: they are removed from its objects and facts, and the
+        # blocks under them are NOT clear (so an on-top blocker makes the target unpickable -> FF finds no plan).
+        ex = set(supports)
+        keep = []
+        for f in s["high_level_state"].splitlines():
+            t = f.strip().strip("()").split()
+            if not t or any(x in ex for x in t[1:]):
+                continue
+            if t[0] == "clear" and t[1] in supports.values():
+                continue
+            keep.append(f.strip())
+        s["oracle_exclude"] = sorted(ex)
+        s["oracle_high_level_state"] = "\n".join(keep)
+    s["perturb"] = {"spec": spec, "pick": pick, "dest": dest, "moved": moved, "supports": supports,
+                    "permission": permission}
     # The recorded symbolic state no longer matches; the oracle reconstructs PDDL from the sim (reconstruct_pddl).
     s["episode_id"] = f"{s['episode_id']}__{spec.replace(':', '')}"
     return s
@@ -143,6 +200,8 @@ def main() -> None:
     ap.add_argument("--log-level", default="INFO")
     ap.add_argument("--perturb", default="none")
     ap.add_argument("--perturb-seed", type=int, default=0)
+    ap.add_argument("--permission", default="movable", choices=["movable", "protected"],
+                    help="protected: moved blocks are hidden from the oracle planner (it can never move them)")
     ap.add_argument("--dump", default="", help="write the served setups (json lines) here and exit if --dry")
     ap.add_argument("--dry", action="store_true")
     a = ap.parse_args()
@@ -154,13 +213,14 @@ def main() -> None:
                          init_after_hl_action=(a.init_after_hl_action or "").strip() or None)
     out, skipped = [], []
     for s in setups:
-        p = perturb(s, a.perturb, random.Random(a.perturb_seed * 100003 + int(s["episode_index"])))
+        p = perturb(s, a.perturb, random.Random(a.perturb_seed * 100003 + int(s["episode_index"])), a.permission)
         (out if p is not None else skipped).append(p if p is not None else s["episode_index"])
     log.info("perturb=%s: %d served, %d skipped (cannot place): %s", a.perturb, len(out), len(skipped), skipped)
     if a.dump:
         with open(a.dump, "w") as f:
             for s in out:
-                f.write(json.dumps({k: s.get(k) for k in ("episode_index", "episode_id", "perturb")}) + "\n")
+                f.write(json.dumps({k: s.get(k) for k in ("episode_index", "episode_id", "perturb",
+                                                          "oracle_exclude", "high_level_state")}) + "\n")
     if a.dry or not out:
         return
     fps = dataset_fps(a.dataset_path)
