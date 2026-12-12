@@ -4,6 +4,7 @@ All reports for this project, newest first. They are private claude.ai pages: op
 
 | Report | Covers | Link |
 |---|---|---|
+| Steer vs Fine-Tune Log | Dec 11– : ToyBlocks + ManiFlow-TB, when is steering enough (gate, noise floor, perturbations, permission) | https://claude.ai/artifact/FEXUzhTgjWevxYH4SSUmCa |
 | Steerable Policy Log | Dec 2–11: box steering on the Franka; forgetting test (Comet pt50 vs radio SFT) | https://claude.ai/artifact/B8MusSTsRhkQ6xn7U6vKSr |
 | Radio Fine-Tune Log | Nov 21 – Dec 4: pi0.5 radio fine-tunes, CyberWAM comparison (**the style template**) | https://claude.ai/artifact/KUvJtdsoGJw3W8r4rB6EXC |
 | CyberWAM Radio Log | CyberWAM on the radio task | https://claude.ai/artifact/4aAfPJnPxRdH5Ma26kGKLQ |

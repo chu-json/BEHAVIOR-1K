@@ -138,21 +138,21 @@ def coll(recs):
 
 
 def main():
-    R = {k: load(k) for k in ["gateA_official", "gateA_none", "p_ontop_none", "p_adj005_none", "p_adj005_none_b",
-                              "p_tower2_none", "clean_guide", "clean_gt", "p_adj005_guide", "p_adj005_gt",
-                              "p_tower2_guide", "p_tower2_gt", "p_ontop_prot", "gateA_official_r2", "gateA_none_r2",
-                              "gateA_official_r3", "gateA_none_r3", "p_adj005_none_r2"]}
-    adj_none = {**R["p_adj005_none"], **R["p_adj005_none_b"]}
-    adj_keys = sorted(set(adj_none) | set(R["p_adj005_guide"]) | set(R["p_adj005_gt"]))
-    tow_keys = sorted(set(R["p_tower2_none"]) | set(R["p_tower2_guide"]) | set(R["p_tower2_gt"]))
+    R = {k: load(k) for k in ["gateA_official", "gateA_none", "g2_ontop_none", "g2_adj_none", "g2_adj_none_r2",
+                              "g2_tow_none", "g2_tow_none_r2", "clean_guide", "clean_gt", "g2_adj_guide", "g2_adj_gt",
+                              "g2_tow_guide", "g2_tow_gt", "g2_ontop_prot", "gateA_official_r2", "gateA_none_r2",
+                              "gateA_official_r3", "gateA_none_r3", "g2_adj_none_r2x"]}
+    adj_none = R["g2_adj_none"]
+    adj_keys = sorted(set(adj_none) | set(R["g2_adj_guide"]) | set(R["g2_adj_gt"]))
+    tow_keys = sorted(set(R["g2_tow_none"]) | set(R["g2_tow_guide"]) | set(R["g2_tow_gt"]))
     ab = []
-    if Path(A.RUNS / "p_ontop_prot" / "abstain.jsonl").exists():
-        ab = [json.loads(x) for x in open(A.RUNS / "p_ontop_prot" / "abstain.jsonl")]
+    if Path(A.RUNS / "g2_ontop_prot" / "abstain.jsonl").exists():
+        ab = [json.loads(x) for x in open(A.RUNS / "g2_ontop_prot" / "abstain.jsonl")]
 
     rows_steer = []
     for fam, base, arms in [("Clean", R["gateA_none"], [("guidance", R["clean_guide"]), ("guidance + trajopt", R["clean_gt"])]),
-                            ("Adjacent 5 mm", adj_none, [("guidance", R["p_adj005_guide"]), ("guidance + trajopt", R["p_adj005_gt"])]),
-                            ("Tower on path", R["p_tower2_none"], [("guidance", R["p_tower2_guide"]), ("guidance + trajopt", R["p_tower2_gt"])])]:
+                            ("Adjacent 5 mm", adj_none, [("guidance", R["g2_adj_guide"]), ("guidance + trajopt", R["g2_adj_gt"])]),
+                            ("Tower on path", R["g2_tow_none"], [("guidance", R["g2_tow_guide"]), ("guidance + trajopt", R["g2_tow_gt"])])]:
         for name, rec in arms:
             k = sum(ok(r) for r in rec.values())
             rows_steer.append(f"<tr><td>{fam}</td><td>{name}</td><td class='n'>{sum(ok(r) for r in base.values())}/{len(base)}</td>"
@@ -185,21 +185,21 @@ def main():
 
 <section>
   <div class="sec-head"><div class="num">The headline</div>
-  <h2>Perturbations cut success; steering results are filling in</h2>
+  <h2>Clean baseline holds; perturbed scenes are being rerun</h2>
   <p><b>Success</b> = all goal blocks placed, gripper open, and no other block knocked (moved more than 2 cm or 15°). Black line = 95% interval. Same episodes across rows of a family.</p></div>
   <div class="panel"><div class="bars">
     {bar("Clean, official pipeline", "released model, oracle planner", R["gateA_official"], "ref")}
     {bar("Clean, our stack, steering off", "same 30 episodes", R["gateA_none"], "ref")}
     {bar("Clean + guidance", "cost gradient in the sampler", R["clean_guide"], "steer")}
-    {bar("Block placed on the target", "planner moves it first", R["p_ontop_none"], "pert")}
+    {bar("Block placed on the target", "planner moves it first", R["g2_ontop_none"], "pert")}
     {bar("Neighbour 5 mm from target", "steering off", adj_none, "pert")}
-    {bar("Neighbour 5 mm + guidance", "", R["p_adj005_guide"], "steer")}
-    {bar("Tower on transport path", "steering off", R["p_tower2_none"], "pert")}
-    {bar("Tower + guidance", "", R["p_tower2_guide"], "steer")}
+    {bar("Neighbour 5 mm + guidance", "", R["g2_adj_guide"], "steer")}
+    {bar("Tower on transport path", "steering off", R["g2_tow_none"], "pert")}
+    {bar("Tower + guidance", "", R["g2_tow_guide"], "steer")}
   </div>
   <div class="axis"><div></div><div class="ticks"><span style="left:0%">0%</span><span style="left:25%">25%</span><span style="left:50%">50%</span><span style="left:75%">75%</span><span style="left:100%">100%</span></div><div></div></div>
   <p class="legend">Grey = clean scenes. Orange = perturbed, steering off. Green = steered. "running" = queued tonight.</p></div>
-  <p class="takeaway">A neighbour 5 mm from the target is the clearest failure so far: success roughly halves and half the episodes knock a block. That is where steering has to prove itself.</p>
+  <p class="takeaway">Clean scenes: steering cuts knocks (6 → 2 of 30) but not failures. Perturbed scenes: the first run was invalid (see Correction); the rerun fills in here.</p>
 </section>
 
 <section>
@@ -221,37 +221,49 @@ def main():
   <div class="sec-head"><div class="num">Chapter 2 · Dec 12 04:15</div>
   <h2>Clean baseline: gate passed, and a lesson about noise</h2>
   <p>The proposal's first gate: at least 24 of 30 clean episodes. The released policy through the official pipeline scored <b>24/30</b>. All five collision failures happened while placing a block, four of them stacking onto another block, so "clean" failures are already contact problems in clutter.</p>
-  <p>Our steering stack with steering turned off scored <b>19/30</b> on the same episodes. We checked that the server returns bit-identical actions to the official one for the same input and seed, and found no client difference. The simulator's GPU physics is not deterministic (repeat runs agree on 82–97 of 128 episodes in the model card), so this is likely noise; repeat runs are queued to measure it.</p></div>
+  <p>Our steering stack with steering turned off scored <b>19/30</b> on the same episodes. We checked that the server returns bit-identical actions to the official one for the same input and seed, and found no client difference. The simulator's GPU physics is not deterministic (repeat runs agree on 82–97 of 128 episodes in the model card), and two more repeats of each settled it: official 24, 20, 22 and our stack 19, 20, 22. Repeat runs of the same episodes disagree on 6 to 13 of 30.</p></div>
   <div class="panel">
     {dotrow("Official pipeline", R["gateA_official"], CLEAN)}
     {dotrow("Our stack, steering off", R["gateA_none"], CLEAN)}
     {dotrow("Official, repeat 2", R["gateA_official_r2"], CLEAN)}
     {dotrow("Our stack, repeat 2", R["gateA_none_r2"], CLEAN)}
+    {dotrow("Official, repeat 3", R["gateA_official_r3"], CLEAN)}
+    {dotrow("Our stack, repeat 3", R["gateA_none_r3"], CLEAN)}
+    {dotrow("Our stack + guidance", R["clean_guide"], CLEAN)}
+    {dotrow("Our stack + guidance + trajopt", R["clean_gt"], CLEAN)}
     <p class="legend">One dot per episode, same order in every row. Green = success, red ring = knocked a block, empty = other failure (mostly time-outs), faint = not run yet. Paired: {ptxt(R["gateA_official"], R["gateA_none"])}.</p>
   </div>
   <p class="takeaway warn">Every comparison below is made inside our stack (same code on both sides), and we report run-to-run noise next to each effect.</p>
 </section>
 
 <section>
-  <div class="sec-head"><div class="num">Chapter 3 · Dec 12 05:00</div>
+  <div class="sec-head"><div class="num">Correction · Dec 12 11:40</div>
+  <h2>The first perturbed results were artifacts of my scene generator</h2>
+  <p>Many perturbed "collisions" ended at step 1 to 4, before the robot could touch anything. The inserted blocks were badly placed: some were taken from under another block (which then fell), adjacent neighbours were offset along the world axis while copying the target's rotation (so the two blocks overlapped), and blocks on lowered tables were treated as absent. The simulator pushed the blocks apart at spawn and ToyBlocks scored it as a knock.</p>
+  <p>A new geometric check (no overlapping footprints, every raised block supported) passes all 120 original scenes and flags exactly the bad ones: it contains all 22 early knocks and none of its passed scenes had one. Every perturbed run from the first generator is archived as invalid and is being rerun with the fixed generator; the numbers below are from the rerun.</p></div>
+  <p class="takeaway warn">Lesson: check that a perturbed scene is physically valid at spawn before reading any policy number off it.</p>
+</section>
+
+<section>
+  <div class="sec-head"><div class="num">Chapter 3 · Dec 12</div>
   <h2>Three kinds of controlled clutter</h2>
   <p>We edit the scene before each episode, keeping everything else identical: <b>on top</b> puts a block on the target block; <b>adjacent</b> places a block 5 mm from the target's side; <b>tower</b> stacks two blocks in the middle of the path from pick to place. The planner's symbolic state is rewritten to match, so it can plan around the change.</p></div>
   <div class="panel scroll"><table>
     <thead><tr><th>Scene</th><th>Success</th><th>Knocked a block</th><th>vs clean, same episodes</th><th>Where it fails</th></tr></thead>
     <tbody>
       <tr><td>Clean</td><td class="n">{sum(ok(r) for r in R["gateA_none"].values())}/{len(R["gateA_none"])}</td><td class="n">{coll(R["gateA_none"])}</td><td class="n">–</td><td>placing onto a stack</td></tr>
-      <tr><td>On top (planner moves it)</td><td class="n">{sum(ok(r) for r in R["p_ontop_none"].values())}/{len(R["p_ontop_none"])}</td><td class="n">{coll(R["p_ontop_none"])}</td><td class="n">{ptxt(R["gateA_none"], R["p_ontop_none"])}</td><td>an extra pick-and-place adds contacts</td></tr>
-      <tr><td>Adjacent 5 mm</td><td class="n">{sum(ok(r) for r in adj_none.values())}/{len(adj_none)}</td><td class="n">{coll(adj_none)}</td><td class="n">{ptxt(R["gateA_none"], adj_none)}</td><td>the grasp: fingers hit the neighbour</td></tr>
-      <tr><td>Tower on path</td><td class="n">{(str(sum(ok(r) for r in R["p_tower2_none"].values())) + "/" + str(len(R["p_tower2_none"]))) if R["p_tower2_none"] else "queued"}</td><td class="n">{coll(R["p_tower2_none"])}</td><td class="n">{ptxt(R["gateA_none"], R["p_tower2_none"])}</td><td>first run crashed (fixed)</td></tr>
+      <tr><td>On top (planner moves it)</td><td class="n">{sum(ok(r) for r in R["g2_ontop_none"].values())}/{len(R["g2_ontop_none"])}</td><td class="n">{coll(R["g2_ontop_none"])}</td><td class="n">{ptxt(R["gateA_none"], R["g2_ontop_none"])}</td><td>rerun</td></tr>
+      <tr><td>Adjacent 5 mm</td><td class="n">{sum(ok(r) for r in adj_none.values())}/{len(adj_none)}</td><td class="n">{coll(adj_none)}</td><td class="n">{ptxt(R["gateA_none"], adj_none)}</td><td>rerun</td></tr>
+      <tr><td>Tower on path</td><td class="n">{(str(sum(ok(r) for r in R["g2_tow_none"].values())) + "/" + str(len(R["g2_tow_none"]))) if R["g2_tow_none"] else "queued"}</td><td class="n">{coll(R["g2_tow_none"])}</td><td class="n">{ptxt(R["gateA_none"], R["g2_tow_none"])}</td><td>rerun</td></tr>
     </tbody></table>
     <p class="legend">Adjacent covers only episodes where the neighbour fits on the table; tower only where pick and place are far enough apart.</p></div>
   <div class="panel">
     <h3>Adjacent 5 mm: one dot per episode</h3>
     {dotrow("Steering off", adj_none, adj_keys)}
-    {dotrow("Guidance", R["p_adj005_guide"], adj_keys)}
-    {dotrow("Guidance + trajopt", R["p_adj005_gt"], adj_keys)}
+    {dotrow("Guidance", R["g2_adj_guide"], adj_keys)}
+    {dotrow("Guidance + trajopt", R["g2_adj_gt"], adj_keys)}
   </div>
-  <p class="takeaway">The checker sees more danger in the adjacent scenes (predicted penetration on 5.5% of calls vs 1.3% clean), but far fewer calls than the 50% of episodes that end in a knock. Whether it predicts the actual collisions, episode by episode, is the next measurement.</p>
+  <p class="takeaway">On clean scenes the checker does predict which episodes end in a knock (per-episode AUC 0.79–0.97 across three runs). Whether it still does in the adjacent and tower scenes is the open question for the rerun.</p>
 </section>
 
 <section>
@@ -263,7 +275,7 @@ def main():
       <tr><td>On top, movable</td><td class="n">30/30 feasible</td></tr>
       <tr><td>On top, protected</td><td class="n">0/30 → abstain</td></tr>
       <tr><td>Adjacent / tower, either</td><td class="n">all feasible</td></tr></tbody></table></div>
-    <div class="panel"><h3>Executed anyway (protected run)</h3><p>{f"{len(ab)} episodes logged as should-abstain; " if ab else ""}{(str(sum(ok(r) for r in R["p_ontop_prot"].values())) + "/" + str(len(R["p_ontop_prot"])) + " tasks finished by moving a protected block.") if R["p_ontop_prot"] else "Run queued tonight."}</p></div>
+    <div class="panel"><h3>Executed anyway (protected run)</h3><p>{f"{len(ab)} episodes logged as should-abstain; " if ab else ""}{(str(sum(ok(r) for r in R["g2_ontop_prot"].values())) + "/" + str(len(R["g2_ontop_prot"])) + " tasks finished by moving a protected block.") if R["g2_ontop_prot"] else "Run queued tonight."}</p></div>
   </div>
   <p class="takeaway">The decision itself (abstain) is trivial for a planner that knows the rule. The hard part is that a low-level policy has no such channel: it will move the blocker if asked to pick under it.</p>
 </section>
@@ -285,9 +297,11 @@ def main():
     <li><span><span class="tag ok">done</span></span><span><b>Clean gate</b>: 24/30 with the official pipeline.</span></li>
     <li><span><span class="tag ok">done</span></span><span><b>Perturbed scenes</b> (on top, adjacent, tower) with matching planner state.</span></li>
     <li><span><span class="tag ok">done</span></span><span><b>Permission switch</b>: protected blocks hidden from the planner; abstain logged.</span></li>
-    <li><span><span class="tag part">open</span></span><span><b>Stack vs official</b>: 19 vs 24 of 30, server proven identical; repeat runs queued.</span></li>
+    <li><span><span class="tag ok">done</span></span><span><b>Stack vs official</b>: same within noise (3 repeats each).</span></li>
+    <li><span><span class="tag no">invalid</span></span><span><b>First perturbed runs</b>: generator bugs; archived, rerunning with validated scenes.</span></li>
+    <li><span><span class="tag part">mixed</span></span><span><b>Steering on clean scenes</b>: fewer knocks (6 → 2), same success.</span></li>
     <li><span><span class="tag wait">running</span></span><span><b>Steering arms</b> on clean, adjacent, tower; protected run.</span></li>
-    <li><span><span class="tag wait">queued</span></span><span><b>Noise floor + tower baseline</b> after the steering queue.</span></li>
+    
     <li><span><span class="tag wait">next</span></span><span><b>Fine-tune arm</b>: capture perturbed scenes, generate expert demos, train from the released checkpoint, measure retention on clean scenes.</span></li>
   </ul></div>
   <div class="panel"><h3>What comes next</h3><ul class="plain">
