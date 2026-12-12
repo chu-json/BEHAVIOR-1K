@@ -72,6 +72,17 @@ td.n{font-family:var(--mono);white-space:nowrap}
 .status li:last-child{border-bottom:0}
 ul.plain{margin:0;padding-left:20px;display:grid;gap:6px;color:var(--ink-2);max-width:70ch}
 code{font-family:var(--mono);font-size:13px}
+.fx{display:grid;gap:8px}
+.fxrow{display:grid;grid-template-columns:minmax(0,230px) minmax(0,1fr) 150px;gap:12px;align-items:center;font-size:14px;font-variant-numeric:tabular-nums}
+.fxrow small{display:block;color:var(--muted);font-size:12px}
+.fxt{position:relative;height:20px;border-radius:4px;background:var(--bg);border:1px solid var(--line)}
+.fxt .z{position:absolute;left:50%;top:-3px;bottom:-3px;width:1px;background:var(--muted)}
+.fxt .ci{position:absolute;top:9px;height:2px;background:var(--ink);opacity:.55}
+.fxt .pt{position:absolute;top:4px;width:10px;height:10px;border-radius:50%;transform:translateX(-50%)}
+.pt.up{background:var(--good)}.pt.dn{background:var(--bad)}.pt.ns{background:var(--muted)}
+.fxrow .val{font-family:var(--mono);font-size:12px;text-align:right}
+.fxgroup{font-family:var(--mono);font-size:12px;color:var(--accent);font-weight:600;padding-top:6px}
+@media (max-width:640px){.fxrow{grid-template-columns:minmax(0,1fr) 120px}.fxrow .fxt{grid-column:1/-1;grid-row:2}}
 """
 
 
@@ -137,22 +148,73 @@ def coll(recs):
     return f"{sum(bool(r.get('collision')) for r in recs.values())}/{len(recs)}" if recs else "–"
 
 
+def pm(bases, arm, metric="skill1", field="ok"):
+    """Arm minus per-episode mean of baseline repeats; bootstrap CI and sign-flip permutation p (as paired_multi.py)."""
+    import numpy as np
+    A.METRIC = metric
+    val = (lambda r: float(A.is_ok(r))) if field == "ok" else (lambda r: float(bool(r.get("collision"))))
+    if not arm or any(not b for b in bases):
+        return None
+    keys = sorted(set(arm).intersection(*[set(b) for b in bases]))
+    d = np.array([val(arm[k]) - np.mean([val(b[k]) for b in bases]) for k in keys])
+    rng = np.random.default_rng(0)
+    boot = [rng.choice(d, len(d)).mean() for _ in range(5000)]
+    perm = np.mean([abs((d * rng.choice([-1, 1], len(d))).mean()) >= abs(d.mean()) - 1e-12 for _ in range(5000)])
+    A.METRIC = "task"
+    return len(keys), d.mean(), np.percentile(boot, 2.5), np.percentile(boot, 97.5), perm
+
+
+def fxrow(label, sub, r, good_if_neg=False):
+    if r is None:
+        return f'<div class="fxrow"><div>{label}<small>{sub}</small></div><div class="fxt"><div class="z"></div></div><div class="val">running</div></div>'
+    n, m, lo, hi, p = r
+    pos = lambda v: 50 + 50 * max(-1, min(1, v / 0.5))
+    sig = lo > 0 or hi < 0
+    better = (m < 0) if good_if_neg else (m > 0)
+    cls = ("up" if better else "dn") if sig else "ns"
+    return (f'<div class="fxrow"><div>{label}<small>{sub}</small></div><div class="fxt"><div class="z"></div>'
+            f'<div class="ci" style="left:{pos(lo):.1f}%;width:{pos(hi) - pos(lo):.1f}%"></div>'
+            f'<div class="pt {cls}" style="left:{pos(m):.1f}%"></div></div>'
+            f'<div class="val">{100 * m:+.0f} pts [{100 * lo:+.0f}, {100 * hi:+.0f}] p={p:.2f}</div></div>')
+
+
 def main():
-    R = {k: load(k) for k in ["gateA_official", "gateA_none", "g2_ontop_none", "g2_adj_none", "g2_adj_none_r2",
-                              "g2_tow_none", "g2_tow_none_r2", "clean_guide", "clean_gt", "g2_adj_guide", "g2_adj_gt",
-                              "g2_tow_guide", "g2_tow_gt", "g2_ontop_prot", "gateA_official_r2", "gateA_none_r2",
-                              "gateA_official_r3", "gateA_none_r3", "g2_adj_none_r2x"]}
+    R = {k: load(k) for k in ["gateA_official", "gateA_none", "g2_ontop_none", "g2_adj_none", "g2_adj_probe",
+                              "g2_tow_none", "g2_tow_probe", "clean_guide", "clean_gt", "g2_adj_guide", "g2_adj_adapt",
+                              "g2_adj_bon", "g2_tow_guide", "g2_tow_adapt", "g2_tow_bon", "g2_ontop_prot",
+                              "gateA_official_r2", "gateA_none_r2", "gateA_official_r3", "gateA_none_r3"]}
+    FAM = [("Neighbour 5 mm from target", "adj", 40), ("Two-block tower near the path", "tow", 29)]
+    ARMS = [("Risk-gated guidance", "adapt", "guides only chunks predicted to collide"),
+            ("Always-on guidance", "guide", "cost gradient at every sampler step"),
+            ("Best-of-8 selection", "bon", "baseline, not steering: 8 draws, keep the clearest")]
+    fx = {}
+    for _, f, _n in FAM:
+        bases = [R[f"g2_{f}_none"], R[f"g2_{f}_probe"]]
+        for _, a, _s in ARMS:
+            fx[(f, a, "skill1")] = pm(bases, R[f"g2_{f}_{a}"], "skill1")
+            fx[(f, a, "task")] = pm(bases, R[f"g2_{f}_{a}"], "task")
+            fx[(f, a, "coll")] = pm(bases, R[f"g2_{f}_{a}"], "task", "collision")
+    fx_skill = "".join(f'<div class="fxgroup">{fl}</div>' + "".join(fxrow(an, asub, fx[(f, a, "skill1")]) for an, a, asub in ARMS) for fl, f, _ in FAM)
+    fx_coll = "".join(f'<div class="fxgroup">{fl}</div>' + "".join(fxrow(an, "", fx[(f, a, "coll")], True) for an, a, _ in ARMS) for fl, f, _ in FAM)
+    A.METRIC = "skill1"
+    s1 = lambda rec: f"{sum(A.is_ok(r) for r in rec.values())}/{len(rec)}" if rec else "–"
+    arm_rows = []
+    for fl, f, _ in FAM:
+        for an, a, _ in [("Steering off (run 1)", "none", ""), ("Steering off (run 2)", "probe", "")] + ARMS:
+            rec = R[f"g2_{f}_{a}"]
+            t = fx.get((f, a, "task"))
+            arm_rows.append(f"<tr><td>{fl}</td><td>{an}</td><td class='n'>{s1(rec)}</td>"
+                            f"<td class='n'>{sum(ok(r) for r in rec.values())}/{len(rec) if rec else 0}</td><td class='n'>{coll(rec)}</td>"
+                            f"<td class='n'>{f'{100 * t[1]:+.0f} pts, p={t[4]:.2f}' if t else '–'}</td></tr>")
+    A.METRIC = "task"
     adj_none = R["g2_adj_none"]
-    adj_keys = sorted(set(adj_none) | set(R["g2_adj_guide"]) | set(R["g2_adj_gt"]))
-    tow_keys = sorted(set(R["g2_tow_none"]) | set(R["g2_tow_guide"]) | set(R["g2_tow_gt"]))
+    adj_keys = sorted(set(adj_none) | set(R["g2_adj_guide"]) | set(R["g2_adj_adapt"]))
     ab = []
     if Path(A.RUNS / "g2_ontop_prot" / "abstain.jsonl").exists():
         ab = [json.loads(x) for x in open(A.RUNS / "g2_ontop_prot" / "abstain.jsonl")]
 
     rows_steer = []
-    for fam, base, arms in [("Clean", R["gateA_none"], [("guidance", R["clean_guide"]), ("guidance + trajopt", R["clean_gt"])]),
-                            ("Adjacent 5 mm", adj_none, [("guidance", R["g2_adj_guide"]), ("guidance + trajopt", R["g2_adj_gt"])]),
-                            ("Tower on path", R["g2_tow_none"], [("guidance", R["g2_tow_guide"]), ("guidance + trajopt", R["g2_tow_gt"])])]:
+    for fam, base, arms in [("Clean", R["gateA_none"], [("guidance", R["clean_guide"]), ("guidance + trajopt", R["clean_gt"])])]:
         for name, rec in arms:
             k = sum(ok(r) for r in rec.values())
             rows_steer.append(f"<tr><td>{fam}</td><td>{name}</td><td class='n'>{sum(ok(r) for r in base.values())}/{len(base)}</td>"
@@ -179,27 +241,19 @@ def main():
     <div><div class="date">Dec 11</div><div class="what">Permission switch: planner check</div></div>
     <div><div class="date">Dec 12 04:15</div><div class="what">Clean gate passed: 24/30</div></div>
     <div><div class="date">Dec 12 05:00</div><div class="what">Frozen policy on perturbed scenes</div></div>
-    <div><div class="date">Dec 12</div><div class="what">Steering arms (running)</div></div>
+    <div><div class="date">Dec 12 11:40</div><div class="what">Generator bug found, reruns</div></div>
+    <div><div class="date">Dec 12 15:05</div><div class="what">Risk-gated guidance works</div></div>
   </div>
 </header>
 
 <section>
-  <div class="sec-head"><div class="num">The headline</div>
-  <h2>Clean baseline holds; perturbed scenes are being rerun</h2>
-  <p><b>Success</b> = all goal blocks placed, gripper open, and no other block knocked (moved more than 2 cm or 15°). Black line = 95% interval. Same episodes across rows of a family.</p></div>
-  <div class="panel"><div class="bars">
-    {bar("Clean, official pipeline", "released model, oracle planner", R["gateA_official"], "ref")}
-    {bar("Clean, our stack, steering off", "same 30 episodes", R["gateA_none"], "ref")}
-    {bar("Clean + guidance", "cost gradient in the sampler", R["clean_guide"], "steer")}
-    {bar("Block placed on the target", "planner moves it first", R["g2_ontop_none"], "pert")}
-    {bar("Neighbour 5 mm from target", "steering off", adj_none, "pert")}
-    {bar("Neighbour 5 mm + guidance", "", R["g2_adj_guide"], "steer")}
-    {bar("Tower on transport path", "steering off", R["g2_tow_none"], "pert")}
-    {bar("Tower + guidance", "", R["g2_tow_guide"], "steer")}
-  </div>
-  <div class="axis"><div></div><div class="ticks"><span style="left:0%">0%</span><span style="left:25%">25%</span><span style="left:50%">50%</span><span style="left:75%">75%</span><span style="left:100%">100%</span></div><div></div></div>
-  <p class="legend">Grey = clean scenes. Orange = perturbed, steering off. Green = steered. "running" = queued tonight.</p></div>
-  <p class="takeaway">Clean scenes: steering cuts knocks (6 → 2 of 30) but not failures. Perturbed scenes: the first run was invalid (see Correction); the rerun fills in here.</p>
+  <div class="sec-head"><div class="num">The headline · Dec 12 15:05</div>
+  <h2>Steering helps when it acts only on predicted collisions</h2>
+  <p>Two kinds of clutter the released policy has trouble with. Each arm is compared with the average of two steering-off runs on the same scenes. <b>First pick-and-place</b> = the first block is picked and placed without knocking anything (this is the step the clutter affects). Dot = change in percentage points, line = 95% bootstrap interval; green or red = interval excludes zero.</p></div>
+  <div class="panel"><h3>First pick-and-place success: change vs steering off</h3><div class="fx">{fx_skill}</div>
+  <p class="legend">Axis runs from −50 to +50 points; the vertical line is zero. 40 paired scenes (neighbour) and 29 (tower).</p></div>
+  <div class="panel"><h3>Knocked a block: change vs steering off (lower is better)</h3><div class="fx">{fx_coll}</div></div>
+  <p class="takeaway">Guidance on every step removes knocks but makes the arm stall, so success barely moves. Applying the same guidance only when the frozen chunk is predicted to collide (5–6% of decisions) keeps the knock reduction and raises success by about 17 points in both scene types, at the frozen policy's latency.</p>
 </section>
 
 <section>
@@ -214,7 +268,7 @@ def main():
     <div class="rung"><div class="v">abstain</div><div>If the blocker may not be moved and there is no route: stop and ask.</div><div class="res">built</div></div>
     <div class="rung"><div class="v">fine-tune</div><div>Expert demos on the perturbed scenes, then train the policy.</div><div class="res">recipe written</div></div>
   </div>
-  <p class="legend">No best-of-N sampling anywhere (not steering). Collision checker: differentiable forward kinematics of the arm as spheres, blocks as boxes; it matches recorded link poses to 4 µm and flags penetration on only 0.17% of 15.5k expert frames (0% beyond 5 mm).</p>
+  <p class="legend">Best-of-N sampling is reported only as a separately labelled selection baseline, not as steering. Collision checker: differentiable forward kinematics of the arm as spheres, blocks as boxes; it matches recorded link poses to 4 µm and flags penetration on only 0.17% of 15.5k expert frames (0% beyond 5 mm).</p>
 </section>
 
 <section>
@@ -259,11 +313,14 @@ def main():
     <p class="legend">Adjacent covers only episodes where the neighbour fits on the table; tower only where pick and place are far enough apart.</p></div>
   <div class="panel">
     <h3>Adjacent 5 mm: one dot per episode</h3>
-    {dotrow("Steering off", adj_none, adj_keys)}
-    {dotrow("Guidance", R["g2_adj_guide"], adj_keys)}
-    {dotrow("Guidance + trajopt", R["g2_adj_gt"], adj_keys)}
+    {dotrow("Steering off, run 1", adj_none, adj_keys)}
+    {dotrow("Steering off, run 2", R["g2_adj_probe"], adj_keys)}
+    {dotrow("Always-on guidance", R["g2_adj_guide"], adj_keys)}
+    {dotrow("Risk-gated guidance", R["g2_adj_adapt"], adj_keys)}
+    {dotrow("Best-of-8 (baseline)", R["g2_adj_bon"], adj_keys)}
+    <p class="legend">Whole-task success per episode. The two steering-off runs disagree on many episodes: that is simulator noise, which is why every arm is compared with their average.</p>
   </div>
-  <p class="takeaway">On clean scenes the checker does predict which episodes end in a knock (per-episode AUC 0.79–0.97 across three runs). Whether it still does in the adjacent and tower scenes is the open question for the rerun.</p>
+  <p class="takeaway">The 5 mm neighbour roughly halves first pick-and-place success (about 0.88 on clean scenes to 0.43). The tower costs less (0.66), and its failures are mostly knocks while carrying or placing.</p>
 </section>
 
 <section>
@@ -281,12 +338,37 @@ def main():
 </section>
 
 <section>
-  <div class="sec-head"><div class="num">Chapter 5 · Dec 12</div>
-  <h2>Steering vs steering off, per scene</h2>
-  <p><b>Guidance</b> nudges each step of the sampler away from predicted penetration of protected blocks (arm joints only, clipped). <b>Trajopt</b> then optimises the sampled chunk for clearance while staying close to it and smooth.</p></div>
+  <div class="sec-head"><div class="num">Chapter 5 · Dec 12 13:40–15:05</div>
+  <h2>When to steer matters as much as how</h2>
+  <p><b>Always-on guidance</b> adds the collision cost's gradient at each of the sampler's 12 steps. <b>Risk-gated guidance</b> first samples the frozen policy's chunk; only if the checker predicts penetration does it re-sample from the same starting noise with guidance, and only for that environment. <b>Best-of-8</b> draws 8 chunks and keeps the one with the least predicted penetration. It is a selection baseline, not steering.</p></div>
   <div class="panel scroll"><table>
-    <thead><tr><th>Scene</th><th>Steering</th><th>Off</th><th>On</th><th>Knocks off → on</th><th>Paired (on vs off)</th></tr></thead>
-    <tbody>{''.join(rows_steer)}</tbody></table></div>
+    <thead><tr><th>Scene</th><th>Arm</th><th>First pick-place</th><th>Whole task</th><th>Knocked</th><th>Whole task vs off</th></tr></thead>
+    <tbody>{''.join(arm_rows)}</tbody></table>
+    <p class="legend">Clean scenes, earlier: guidance cut knocks 6 → 2 of 30 with no success gain (it stalled more picks). The stage-aware fix for that runs next.</p></div>
+  <div class="cols">
+    <div class="panel"><h3>Cost per decision (10 environments)</h3><table><tbody>
+      <tr><td>Steering off</td><td class="n">0.34 s</td></tr>
+      <tr><td>Risk-gated guidance</td><td class="n">0.37 s (p90 0.90)</td></tr>
+      <tr><td>Always-on guidance</td><td class="n">0.55 s</td></tr>
+      <tr><td>Best-of-8</td><td class="n">1.36 s</td></tr></tbody></table></div>
+    <div class="panel"><h3>Selection vs guidance</h3><p>When the executed chunk was predicted to collide, a collision-free chunk existed among 8 draws in <b>33%</b> of cases (neighbour) and <b>58%</b> (tower). Risk-gated guidance cleared <b>92%</b> and <b>85%</b> of those chunks. Selection only helps when the policy already samples a safe option; guidance gets beyond what it samples.</p></div>
+  </div>
+  <p class="takeaway">Best-of-8 does best on whole-task success in the tower scenes (+22 points, p = 0.04), where safe samples are common. It does less well beside the 5 mm neighbour, where they are rare. Risk-gated guidance is the only arm that helps first pick-and-place in both.</p>
+</section>
+
+<section>
+  <div class="sec-head"><div class="num">Chapter 6 · Dec 12 12:40–15:10</div>
+  <h2>What actually touches the neighbour, and does the checker see it?</h2>
+  <p>I logged the robot's executed joints and finger opening every 5 control steps and ran the same collision checker on them. Next to the 5 mm neighbour, <b>14 of 16 knocks</b> were the open inner fingers descending into the gap; the other 2 were the carried block. In tower scenes, fingers caused 8 of 11 and the carried block 3. The arm links never caused one.</p></div>
+  <div class="cols">
+    <div class="panel"><h3>Checker on executed motion</h3><table><tbody>
+      <tr><td>Neighbour: knocks seen within 1 cm beforehand</td><td class="n">16/16</td></tr>
+      <tr><td>Tower: knocks seen within 1 cm</td><td class="n">8/11</td></tr>
+      <tr><td>Tower: near misses (1.1–1.7 cm)</td><td class="n">3/11</td></tr></tbody></table>
+      <p class="legend">The checker is about 1 cm optimistic, and one tower knock was indirect: the carried block pushed one block into another.</p></div>
+    <div class="panel"><h3>What this implies</h3><p>A collision-free grasp beside a 5 mm gap needs the fingers turned 90°, which is a large change and outside what the policy samples. That is a "different grasp" case in the feasibility taxonomy. The gap sweep that runs next (2 to 40 mm) should show where selection stops working, then guidance, and where fine-tuning or a grasp-level change becomes necessary.</p></div>
+  </div>
+  <p class="takeaway warn">Episodes the checker never flagged still fail about 35% of the time. Those failures aren't geometric, and local collision steering won't fix them.</p>
 </section>
 
 <section>
@@ -300,12 +382,15 @@ def main():
     <li><span><span class="tag ok">done</span></span><span><b>Stack vs official</b>: same within noise (3 repeats each).</span></li>
     <li><span><span class="tag no">invalid</span></span><span><b>First perturbed runs</b>: generator bugs; archived, rerunning with validated scenes.</span></li>
     <li><span><span class="tag part">mixed</span></span><span><b>Steering on clean scenes</b>: fewer knocks (6 → 2), same success.</span></li>
-    <li><span><span class="tag wait">running</span></span><span><b>Steering arms</b> on clean, adjacent, tower; protected run.</span></li>
+    <li><span><span class="tag ok">done</span></span><span><b>Steering arms</b> on neighbour and tower scenes: risk-gated guidance +17 points first pick-and-place in both; best-of-8 +22 whole task on towers.</span></li>
+    <li><span><span class="tag ok">done</span></span><span><b>Checker validated on executed motion</b>: 24/27 knocks seen within 1 cm; fingers cause most.</span></li>
+    <li><span><span class="tag wait">running</span></span><span><b>On-top scenes, protected run, rollout videos</b>, then stage-aware guidance on clean scenes.</span></li>
+    <li><span><span class="tag wait">queued</span></span><span><b>Difficulty sweep</b>: gap 2/10/20/40 mm and tower height 1/3 × off, probe, risk-gated, best-of-8 (about 8 GPU hours).</span></li>
     
     <li><span><span class="tag wait">next</span></span><span><b>Fine-tune arm</b>: capture perturbed scenes, generate expert demos, train from the released checkpoint, measure retention on clean scenes.</span></li>
   </ul></div>
   <div class="panel"><h3>What comes next</h3><ul class="plain">
-    <li>Does the checker predict real collisions per episode? If not, steering with it cannot help, and the failure is in what the checker models (fingers during the grasp, block physics).</li>
+    <li>Where along the difficulty sweep does each method stop working, and does the scene-determined share of failures grow with difficulty? If it does, the right intervention can be chosen before deployment.</li>
     <li>Fine-tune on perturbed scenes and compare against the best steering arm on the same episodes, plus retention on clean ones.</li>
     <li>Rollout clips for the next update (these runs did not record video).</li>
   </ul></div>

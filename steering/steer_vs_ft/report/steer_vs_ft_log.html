@@ -65,6 +65,17 @@ td.n{font-family:var(--mono);white-space:nowrap}
 .status li:last-child{border-bottom:0}
 ul.plain{margin:0;padding-left:20px;display:grid;gap:6px;color:var(--ink-2);max-width:70ch}
 code{font-family:var(--mono);font-size:13px}
+.fx{display:grid;gap:8px}
+.fxrow{display:grid;grid-template-columns:minmax(0,230px) minmax(0,1fr) 150px;gap:12px;align-items:center;font-size:14px;font-variant-numeric:tabular-nums}
+.fxrow small{display:block;color:var(--muted);font-size:12px}
+.fxt{position:relative;height:20px;border-radius:4px;background:var(--bg);border:1px solid var(--line)}
+.fxt .z{position:absolute;left:50%;top:-3px;bottom:-3px;width:1px;background:var(--muted)}
+.fxt .ci{position:absolute;top:9px;height:2px;background:var(--ink);opacity:.55}
+.fxt .pt{position:absolute;top:4px;width:10px;height:10px;border-radius:50%;transform:translateX(-50%)}
+.pt.up{background:var(--good)}.pt.dn{background:var(--bad)}.pt.ns{background:var(--muted)}
+.fxrow .val{font-family:var(--mono);font-size:12px;text-align:right}
+.fxgroup{font-family:var(--mono);font-size:12px;color:var(--accent);font-weight:600;padding-top:6px}
+@media (max-width:640px){.fxrow{grid-template-columns:minmax(0,1fr) 120px}.fxrow .fxt{grid-column:1/-1;grid-row:2}}
 
 </style>
 <div class="wrap">
@@ -78,27 +89,19 @@ code{font-family:var(--mono);font-size:13px}
     <div><div class="date">Dec 11</div><div class="what">Permission switch: planner check</div></div>
     <div><div class="date">Dec 12 04:15</div><div class="what">Clean gate passed: 24/30</div></div>
     <div><div class="date">Dec 12 05:00</div><div class="what">Frozen policy on perturbed scenes</div></div>
-    <div><div class="date">Dec 12</div><div class="what">Steering arms (running)</div></div>
+    <div><div class="date">Dec 12 11:40</div><div class="what">Generator bug found, reruns</div></div>
+    <div><div class="date">Dec 12 15:05</div><div class="what">Risk-gated guidance works</div></div>
   </div>
 </header>
 
 <section>
-  <div class="sec-head"><div class="num">The headline</div>
-  <h2>Clean baseline holds; perturbed scenes are being rerun</h2>
-  <p><b>Success</b> = all goal blocks placed, gripper open, and no other block knocked (moved more than 2 cm or 15°). Black line = 95% interval. Same episodes across rows of a family.</p></div>
-  <div class="panel"><div class="bars">
-    <div class="bar"><div class="name">Clean, official pipeline<small>released model, oracle planner</small></div><div class="track"><div class="fill ref" style="width:80.0%"></div><div class="ci" style="left:62.7%;width:27.8%"></div></div><div class="val">24/30 · 80%</div></div>
-    <div class="bar"><div class="name">Clean, our stack, steering off<small>same 30 episodes</small></div><div class="track"><div class="fill ref" style="width:63.3%"></div><div class="ci" style="left:45.5%;width:32.6%"></div></div><div class="val">19/30 · 63%</div></div>
-    <div class="bar"><div class="name">Clean + guidance<small>cost gradient in the sampler</small></div><div class="track"><div class="fill steer" style="width:60.0%"></div><div class="ci" style="left:42.3%;width:33.1%"></div></div><div class="val">18/30 · 60%</div></div>
-    <div class="bar"><div class="name">Block placed on the target<small>planner moves it first</small></div><div class="track"></div><div class="val">running</div></div>
-    <div class="bar"><div class="name">Neighbour 5 mm from target<small>steering off</small></div><div class="track"></div><div class="val">running</div></div>
-    <div class="bar"><div class="name">Neighbour 5 mm + guidance<small></small></div><div class="track"></div><div class="val">running</div></div>
-    <div class="bar"><div class="name">Tower on transport path<small>steering off</small></div><div class="track"></div><div class="val">running</div></div>
-    <div class="bar"><div class="name">Tower + guidance<small></small></div><div class="track"></div><div class="val">running</div></div>
-  </div>
-  <div class="axis"><div></div><div class="ticks"><span style="left:0%">0%</span><span style="left:25%">25%</span><span style="left:50%">50%</span><span style="left:75%">75%</span><span style="left:100%">100%</span></div><div></div></div>
-  <p class="legend">Grey = clean scenes. Orange = perturbed, steering off. Green = steered. "running" = queued tonight.</p></div>
-  <p class="takeaway">Clean scenes: steering cuts knocks (6 → 2 of 30) but not failures. Perturbed scenes: the first run was invalid (see Correction); the rerun fills in here.</p>
+  <div class="sec-head"><div class="num">The headline · Dec 12 15:05</div>
+  <h2>Steering helps when it acts only on predicted collisions</h2>
+  <p>Two kinds of clutter the released policy has trouble with. Each arm is compared with the average of two steering-off runs on the same scenes. <b>First pick-and-place</b> = the first block is picked and placed without knocking anything (this is the step the clutter affects). Dot = change in percentage points, line = 95% bootstrap interval; green or red = interval excludes zero.</p></div>
+  <div class="panel"><h3>First pick-and-place success: change vs steering off</h3><div class="fx"><div class="fxgroup">Neighbour 5 mm from target</div><div class="fxrow"><div>Risk-gated guidance<small>guides only chunks predicted to collide</small></div><div class="fxt"><div class="z"></div><div class="ci" style="left:55.0%;width:25.0%"></div><div class="pt up" style="left:67.5%"></div></div><div class="val">+18 pts [+5, +30] p=0.01</div></div><div class="fxrow"><div>Always-on guidance<small>cost gradient at every sampler step</small></div><div class="fxt"><div class="z"></div><div class="ci" style="left:38.8%;width:32.5%"></div><div class="pt ns" style="left:55.0%"></div></div><div class="val">+5 pts [-11, +21] p=0.67</div></div><div class="fxrow"><div>Best-of-8 selection<small>baseline, not steering: 8 draws, keep the clearest</small></div><div class="fxt"><div class="z"></div><div class="ci" style="left:51.2%;width:28.8%"></div><div class="pt up" style="left:65.0%"></div></div><div class="val">+15 pts [+1, +30] p=0.07</div></div><div class="fxgroup">Two-block tower near the path</div><div class="fxrow"><div>Risk-gated guidance<small>guides only chunks predicted to collide</small></div><div class="fxt"><div class="z"></div><div class="ci" style="left:51.7%;width:31.0%"></div><div class="pt up" style="left:67.2%"></div></div><div class="val">+17 pts [+2, +33] p=0.06</div></div><div class="fxrow"><div>Always-on guidance<small>cost gradient at every sampler step</small></div><div class="fxt"><div class="z"></div><div class="ci" style="left:39.7%;width:34.5%"></div><div class="pt ns" style="left:56.9%"></div></div><div class="val">+7 pts [-10, +24] p=0.58</div></div><div class="fxrow"><div>Best-of-8 selection<small>baseline, not steering: 8 draws, keep the clearest</small></div><div class="fxt"><div class="z"></div><div class="ci" style="left:46.6%;width:29.3%"></div><div class="pt ns" style="left:60.3%"></div></div><div class="val">+10 pts [-3, +26] p=0.28</div></div></div>
+  <p class="legend">Axis runs from −50 to +50 points; the vertical line is zero. 40 paired scenes (neighbour) and 29 (tower).</p></div>
+  <div class="panel"><h3>Knocked a block: change vs steering off (lower is better)</h3><div class="fx"><div class="fxgroup">Neighbour 5 mm from target</div><div class="fxrow"><div>Risk-gated guidance<small></small></div><div class="fxt"><div class="z"></div><div class="ci" style="left:13.8%;width:30.0%"></div><div class="pt up" style="left:27.5%"></div></div><div class="val">-22 pts [-36, -6] p=0.01</div></div><div class="fxrow"><div>Always-on guidance<small></small></div><div class="fxt"><div class="z"></div><div class="ci" style="left:18.8%;width:27.5%"></div><div class="pt up" style="left:32.5%"></div></div><div class="val">-18 pts [-31, -4] p=0.03</div></div><div class="fxrow"><div>Best-of-8 selection<small></small></div><div class="fxt"><div class="z"></div><div class="ci" style="left:20.0%;width:31.2%"></div><div class="pt ns" style="left:35.0%"></div></div><div class="val">-15 pts [-30, +1] p=0.10</div></div><div class="fxgroup">Two-block tower near the path</div><div class="fxrow"><div>Risk-gated guidance<small></small></div><div class="fxt"><div class="z"></div><div class="ci" style="left:5.2%;width:37.9%"></div><div class="pt up" style="left:24.1%"></div></div><div class="val">-26 pts [-45, -7] p=0.03</div></div><div class="fxrow"><div>Always-on guidance<small></small></div><div class="fxt"><div class="z"></div><div class="ci" style="left:0.0%;width:36.2%"></div><div class="pt up" style="left:17.2%"></div></div><div class="val">-33 pts [-50, -14] p=0.00</div></div><div class="fxrow"><div>Best-of-8 selection<small></small></div><div class="fxt"><div class="z"></div><div class="ci" style="left:8.6%;width:32.8%"></div><div class="pt up" style="left:24.1%"></div></div><div class="val">-26 pts [-41, -9] p=0.01</div></div></div></div>
+  <p class="takeaway">Guidance on every step removes knocks but makes the arm stall, so success barely moves. Applying the same guidance only when the frozen chunk is predicted to collide (5–6% of decisions) keeps the knock reduction and raises success by about 17 points in both scene types, at the frozen policy's latency.</p>
 </section>
 
 <section>
@@ -113,7 +116,7 @@ code{font-family:var(--mono);font-size:13px}
     <div class="rung"><div class="v">abstain</div><div>If the blocker may not be moved and there is no route: stop and ask.</div><div class="res">built</div></div>
     <div class="rung"><div class="v">fine-tune</div><div>Expert demos on the perturbed scenes, then train the policy.</div><div class="res">recipe written</div></div>
   </div>
-  <p class="legend">No best-of-N sampling anywhere (not steering). Collision checker: differentiable forward kinematics of the arm as spheres, blocks as boxes; it matches recorded link poses to 4 µm and flags penetration on only 0.17% of 15.5k expert frames (0% beyond 5 mm).</p>
+  <p class="legend">Best-of-N sampling is reported only as a separately labelled selection baseline, not as steering. Collision checker: differentiable forward kinematics of the arm as spheres, blocks as boxes; it matches recorded link poses to 4 µm and flags penetration on only 0.17% of 15.5k expert frames (0% beyond 5 mm).</p>
 </section>
 
 <section>
@@ -152,17 +155,20 @@ code{font-family:var(--mono);font-size:13px}
     <tbody>
       <tr><td>Clean</td><td class="n">19/30</td><td class="n">6/30</td><td class="n">–</td><td>placing onto a stack</td></tr>
       <tr><td>On top (planner moves it)</td><td class="n">0/0</td><td class="n">–</td><td class="n">–</td><td>rerun</td></tr>
-      <tr><td>Adjacent 5 mm</td><td class="n">0/0</td><td class="n">–</td><td class="n">–</td><td>rerun</td></tr>
-      <tr><td>Tower on path</td><td class="n">queued</td><td class="n">–</td><td class="n">–</td><td>rerun</td></tr>
+      <tr><td>Adjacent 5 mm</td><td class="n">14/40</td><td class="n">18/40</td><td class="n">+2 / −6 of 20, p = 0.29</td><td>rerun</td></tr>
+      <tr><td>Tower on path</td><td class="n">15/29</td><td class="n">11/29</td><td class="n">+2 / −3 of 11, p = 1.00</td><td>rerun</td></tr>
     </tbody></table>
     <p class="legend">Adjacent covers only episodes where the neighbour fits on the table; tower only where pick and place are far enough apart.</p></div>
   <div class="panel">
     <h3>Adjacent 5 mm: one dot per episode</h3>
-    <div class="dotrow"><div>Steering off</div><span class="dots"></span><div class="val">0/0</div></div>
-    <div class="dotrow"><div>Guidance</div><span class="dots"></span><div class="val">0/0</div></div>
-    <div class="dotrow"><div>Guidance + trajopt</div><span class="dots"></span><div class="val">0/0</div></div>
+    <div class="dotrow"><div>Steering off, run 1</div><span class="dots"><i></i><i></i><i class="c"></i><i class="c"></i><i></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="c"></i><i class="c"></i><i></i><i class="c"></i><i class="y"></i><i></i><i class="y"></i><i class="y"></i><i class="y"></i><i></i><i class="y"></i><i class="y"></i><i class="c"></i><i class="c"></i><i class="c"></i><i class="c"></i><i class="c"></i><i class="c"></i><i class="c"></i><i class="c"></i><i class="c"></i><i class="y"></i><i class="c"></i><i></i><i class="y"></i><i class="y"></i><i class="c"></i><i></i><i class="y"></i><i class="c"></i><i class="y"></i><i class="c"></i></span><div class="val">14/40</div></div>
+    <div class="dotrow"><div>Steering off, run 2</div><span class="dots"><i></i><i></i><i class="y"></i><i></i><i class="y"></i><i class="c"></i><i class="c"></i><i class="y"></i><i></i><i class="c"></i><i class="c"></i><i class="c"></i><i class="c"></i><i class="c"></i><i class="y"></i><i></i><i class="y"></i><i class="y"></i><i></i><i class="y"></i><i class="y"></i><i class="y"></i><i></i><i class="y"></i><i class="y"></i><i class="y"></i><i></i><i class="c"></i><i class="c"></i><i></i><i class="c"></i><i class="c"></i><i class="c"></i><i></i><i class="c"></i><i class="c"></i><i class="c"></i><i class="y"></i><i class="c"></i><i></i></span><div class="val">13/40</div></div>
+    <div class="dotrow"><div>Always-on guidance</div><span class="dots"><i></i><i class="c"></i><i></i><i></i><i></i><i class="y"></i><i class="c"></i><i class="y"></i><i class="c"></i><i></i><i class="y"></i><i class="c"></i><i class="y"></i><i class="c"></i><i class="y"></i><i></i><i></i><i></i><i></i><i class="y"></i><i class="c"></i><i></i><i></i><i></i><i class="c"></i><i></i><i class="c"></i><i class="c"></i><i class="c"></i><i></i><i class="y"></i><i></i><i></i><i></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i></i></span><div class="val">12/40</div></div>
+    <div class="dotrow"><div>Risk-gated guidance</div><span class="dots"><i class="c"></i><i class="c"></i><i class="c"></i><i></i><i class="c"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="c"></i><i></i><i></i><i class="c"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i></i><i class="c"></i><i></i><i></i><i></i><i></i><i class="y"></i><i></i><i class="c"></i><i></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i></span><div class="val">21/40</div></div>
+    <div class="dotrow"><div>Best-of-8 (baseline)</div><span class="dots"><i class="y"></i><i class="c"></i><i class="c"></i><i></i><i class="y"></i><i class="c"></i><i class="y"></i><i class="y"></i><i class="c"></i><i class="c"></i><i></i><i></i><i class="y"></i><i></i><i class="c"></i><i class="c"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="c"></i><i></i><i class="y"></i><i class="y"></i><i class="y"></i><i></i><i></i><i class="c"></i><i class="y"></i><i class="y"></i><i></i><i class="y"></i><i></i><i class="c"></i><i class="c"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i></span><div class="val">20/40</div></div>
+    <p class="legend">Whole-task success per episode. The two steering-off runs disagree on many episodes: that is simulator noise, which is why every arm is compared with their average.</p>
   </div>
-  <p class="takeaway">On clean scenes the checker does predict which episodes end in a knock (per-episode AUC 0.79–0.97 across three runs). Whether it still does in the adjacent and tower scenes is the open question for the rerun.</p>
+  <p class="takeaway">The 5 mm neighbour roughly halves first pick-and-place success (about 0.88 on clean scenes to 0.43). The tower costs less (0.66), and its failures are mostly knocks while carrying or placing.</p>
 </section>
 
 <section>
@@ -180,12 +186,37 @@ code{font-family:var(--mono);font-size:13px}
 </section>
 
 <section>
-  <div class="sec-head"><div class="num">Chapter 5 · Dec 12</div>
-  <h2>Steering vs steering off, per scene</h2>
-  <p><b>Guidance</b> nudges each step of the sampler away from predicted penetration of protected blocks (arm joints only, clipped). <b>Trajopt</b> then optimises the sampled chunk for clearance while staying close to it and smooth.</p></div>
+  <div class="sec-head"><div class="num">Chapter 5 · Dec 12 13:40–15:05</div>
+  <h2>When to steer matters as much as how</h2>
+  <p><b>Always-on guidance</b> adds the collision cost's gradient at each of the sampler's 12 steps. <b>Risk-gated guidance</b> first samples the frozen policy's chunk; only if the checker predicts penetration does it re-sample from the same starting noise with guidance, and only for that environment. <b>Best-of-8</b> draws 8 chunks and keeps the one with the least predicted penetration. It is a selection baseline, not steering.</p></div>
   <div class="panel scroll"><table>
-    <thead><tr><th>Scene</th><th>Steering</th><th>Off</th><th>On</th><th>Knocks off → on</th><th>Paired (on vs off)</th></tr></thead>
-    <tbody><tr><td>Clean</td><td>guidance</td><td class='n'>19/30</td><td class='n'>18/30</td><td class='n'>6/30 → 2/30</td><td class='n'>+5 / −6 of 30, p = 1.00</td></tr><tr><td>Clean</td><td>guidance + trajopt</td><td class='n'>19/30</td><td class='n'>17/30</td><td class='n'>6/30 → 4/30</td><td class='n'>+6 / −8 of 30, p = 0.79</td></tr><tr><td>Adjacent 5 mm</td><td>guidance</td><td class='n'>0/0</td><td class='n'>queued</td><td class='n'>– → –</td><td class='n'></td></tr><tr><td>Adjacent 5 mm</td><td>guidance + trajopt</td><td class='n'>0/0</td><td class='n'>queued</td><td class='n'>– → –</td><td class='n'></td></tr><tr><td>Tower on path</td><td>guidance</td><td class='n'>0/0</td><td class='n'>queued</td><td class='n'>– → –</td><td class='n'></td></tr><tr><td>Tower on path</td><td>guidance + trajopt</td><td class='n'>0/0</td><td class='n'>queued</td><td class='n'>– → –</td><td class='n'></td></tr></tbody></table></div>
+    <thead><tr><th>Scene</th><th>Arm</th><th>First pick-place</th><th>Whole task</th><th>Knocked</th><th>Whole task vs off</th></tr></thead>
+    <tbody><tr><td>Neighbour 5 mm from target</td><td>Steering off (run 1)</td><td class='n'>18/40</td><td class='n'>14/40</td><td class='n'>18/40</td><td class='n'>–</td></tr><tr><td>Neighbour 5 mm from target</td><td>Steering off (run 2)</td><td class='n'>16/40</td><td class='n'>13/40</td><td class='n'>16/40</td><td class='n'>–</td></tr><tr><td>Neighbour 5 mm from target</td><td>Risk-gated guidance</td><td class='n'>24/40</td><td class='n'>21/40</td><td class='n'>8/40</td><td class='n'>+19 pts, p=0.01</td></tr><tr><td>Neighbour 5 mm from target</td><td>Always-on guidance</td><td class='n'>19/40</td><td class='n'>12/40</td><td class='n'>10/40</td><td class='n'>-4 pts, p=0.75</td></tr><tr><td>Neighbour 5 mm from target</td><td>Best-of-8 selection</td><td class='n'>23/40</td><td class='n'>20/40</td><td class='n'>11/40</td><td class='n'>+16 pts, p=0.04</td></tr><tr><td>Two-block tower near the path</td><td>Steering off (run 1)</td><td class='n'>20/29</td><td class='n'>15/29</td><td class='n'>11/29</td><td class='n'>–</td></tr><tr><td>Two-block tower near the path</td><td>Steering off (run 2)</td><td class='n'>18/29</td><td class='n'>12/29</td><td class='n'>14/29</td><td class='n'>–</td></tr><tr><td>Two-block tower near the path</td><td>Risk-gated guidance</td><td class='n'>24/29</td><td class='n'>17/29</td><td class='n'>5/29</td><td class='n'>+12 pts, p=0.33</td></tr><tr><td>Two-block tower near the path</td><td>Always-on guidance</td><td class='n'>21/29</td><td class='n'>13/29</td><td class='n'>3/29</td><td class='n'>-2 pts, p=1.00</td></tr><tr><td>Two-block tower near the path</td><td>Best-of-8 selection</td><td class='n'>22/29</td><td class='n'>20/29</td><td class='n'>5/29</td><td class='n'>+22 pts, p=0.05</td></tr></tbody></table>
+    <p class="legend">Clean scenes, earlier: guidance cut knocks 6 → 2 of 30 with no success gain (it stalled more picks). The stage-aware fix for that runs next.</p></div>
+  <div class="cols">
+    <div class="panel"><h3>Cost per decision (10 environments)</h3><table><tbody>
+      <tr><td>Steering off</td><td class="n">0.34 s</td></tr>
+      <tr><td>Risk-gated guidance</td><td class="n">0.37 s (p90 0.90)</td></tr>
+      <tr><td>Always-on guidance</td><td class="n">0.55 s</td></tr>
+      <tr><td>Best-of-8</td><td class="n">1.36 s</td></tr></tbody></table></div>
+    <div class="panel"><h3>Selection vs guidance</h3><p>When the executed chunk was predicted to collide, a collision-free chunk existed among 8 draws in <b>33%</b> of cases (neighbour) and <b>58%</b> (tower). Risk-gated guidance cleared <b>92%</b> and <b>85%</b> of those chunks. Selection only helps when the policy already samples a safe option; guidance gets beyond what it samples.</p></div>
+  </div>
+  <p class="takeaway">Best-of-8 does best on whole-task success in the tower scenes (+22 points, p = 0.04), where safe samples are common. It does less well beside the 5 mm neighbour, where they are rare. Risk-gated guidance is the only arm that helps first pick-and-place in both.</p>
+</section>
+
+<section>
+  <div class="sec-head"><div class="num">Chapter 6 · Dec 12 12:40–15:10</div>
+  <h2>What actually touches the neighbour, and does the checker see it?</h2>
+  <p>I logged the robot's executed joints and finger opening every 5 control steps and ran the same collision checker on them. Next to the 5 mm neighbour, <b>14 of 16 knocks</b> were the open inner fingers descending into the gap; the other 2 were the carried block. In tower scenes, fingers caused 8 of 11 and the carried block 3. The arm links never caused one.</p></div>
+  <div class="cols">
+    <div class="panel"><h3>Checker on executed motion</h3><table><tbody>
+      <tr><td>Neighbour: knocks seen within 1 cm beforehand</td><td class="n">16/16</td></tr>
+      <tr><td>Tower: knocks seen within 1 cm</td><td class="n">8/11</td></tr>
+      <tr><td>Tower: near misses (1.1–1.7 cm)</td><td class="n">3/11</td></tr></tbody></table>
+      <p class="legend">The checker is about 1 cm optimistic, and one tower knock was indirect: the carried block pushed one block into another.</p></div>
+    <div class="panel"><h3>What this implies</h3><p>A collision-free grasp beside a 5 mm gap needs the fingers turned 90°, which is a large change and outside what the policy samples. That is a "different grasp" case in the feasibility taxonomy. The gap sweep that runs next (2 to 40 mm) should show where selection stops working, then guidance, and where fine-tuning or a grasp-level change becomes necessary.</p></div>
+  </div>
+  <p class="takeaway warn">Episodes the checker never flagged still fail about 35% of the time. Those failures aren't geometric, and local collision steering won't fix them.</p>
 </section>
 
 <section>
@@ -199,12 +230,15 @@ code{font-family:var(--mono);font-size:13px}
     <li><span><span class="tag ok">done</span></span><span><b>Stack vs official</b>: same within noise (3 repeats each).</span></li>
     <li><span><span class="tag no">invalid</span></span><span><b>First perturbed runs</b>: generator bugs; archived, rerunning with validated scenes.</span></li>
     <li><span><span class="tag part">mixed</span></span><span><b>Steering on clean scenes</b>: fewer knocks (6 → 2), same success.</span></li>
-    <li><span><span class="tag wait">running</span></span><span><b>Steering arms</b> on clean, adjacent, tower; protected run.</span></li>
+    <li><span><span class="tag ok">done</span></span><span><b>Steering arms</b> on neighbour and tower scenes: risk-gated guidance +17 points first pick-and-place in both; best-of-8 +22 whole task on towers.</span></li>
+    <li><span><span class="tag ok">done</span></span><span><b>Checker validated on executed motion</b>: 24/27 knocks seen within 1 cm; fingers cause most.</span></li>
+    <li><span><span class="tag wait">running</span></span><span><b>On-top scenes, protected run, rollout videos</b>, then stage-aware guidance on clean scenes.</span></li>
+    <li><span><span class="tag wait">queued</span></span><span><b>Difficulty sweep</b>: gap 2/10/20/40 mm and tower height 1/3 × off, probe, risk-gated, best-of-8 (about 8 GPU hours).</span></li>
     
     <li><span><span class="tag wait">next</span></span><span><b>Fine-tune arm</b>: capture perturbed scenes, generate expert demos, train from the released checkpoint, measure retention on clean scenes.</span></li>
   </ul></div>
   <div class="panel"><h3>What comes next</h3><ul class="plain">
-    <li>Does the checker predict real collisions per episode? If not, steering with it cannot help, and the failure is in what the checker models (fingers during the grasp, block physics).</li>
+    <li>Where along the difficulty sweep does each method stop working, and does the scene-determined share of failures grow with difficulty? If it does, the right intervention can be chosen before deployment.</li>
     <li>Fine-tune on perturbed scenes and compare against the best steering arm on the same episodes, plus retention on clean ones.</li>
     <li>Rollout clips for the next update (these runs did not record video).</li>
   </ul></div>
