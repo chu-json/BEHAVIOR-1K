@@ -57,3 +57,4 @@
   AdamW path; full Easy_Train is 1.7 TB (won't fit) -> retention mixture = same pipeline with --perturb none on
   held-out Val 200-999. Train/eval split: train on Val 200-999 (perturb seed != 0), eval on Val 0-119.
 - 04:15 Gate A PASS: official ManiFlow-TB on clean Val 0-29 = 24/30 (collision 5/30). Model card ~0.55 on 128 eps; first 30 easier or noise. 16 min / 30 eps -> day-2 queue ~3 h.
+- 04:20 Gate A failures: 5/6 are collisions, all during a PLACE (4 stacking onto a block, 1 place-on-table); ep_000003 completed all sub-goals but failed the final gate (settle/orientation?). => even 'clean' failures are in-distribution clutter contacts at placement -> clean_guide (day 2) directly tests IDEAS 1.4.
