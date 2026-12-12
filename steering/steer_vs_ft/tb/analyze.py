@@ -8,6 +8,7 @@ Pairs: exact two-sided sign test on discordant episodes + bootstrap 95% CI of th
 
 from __future__ import annotations
 
+import os
 import argparse
 import json
 import math
@@ -16,10 +17,15 @@ from pathlib import Path
 
 import numpy as np
 
-RUNS = Path("/home/behavior/ext/toyblocks/runs")
+RUNS = Path(os.environ.get("TB_RUNS", "/home/behavior/ext/toyblocks/runs"))
 
 
 def load(run: str) -> dict[str, dict]:
+    if "+" in run:  # union of several runs (e.g. a top-up run over more episodes)
+        out = {}
+        for part in run.split("+"):
+            out.update(load(part))
+        return out
     recs = {}
     files = sorted((RUNS / run).rglob("eval_episodes.json"))
     merged = [f for f in files if "merged" in str(f)]
@@ -27,7 +33,7 @@ def load(run: str) -> dict[str, dict]:
         data = json.load(open(f))
         rows = data if isinstance(data, list) else data.get("episodes", data.get("rows", []))
         for r in rows:
-            eid = str(r.get("source_episode_id") or r.get("episode_id") or r.get("source_episode_index")
+            eid = str(r.get("source_dataset_episode_id") or r.get("source_dataset_episode_idx") or r.get("episode_id")
                       or r.get("episode_index"))
             eid = re.sub(r"__.*$", "", eid)  # strip perturbation suffix -> pairable across conditions
             recs[eid] = r

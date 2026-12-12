@@ -3,6 +3,7 @@
 # Usage: run_eval.sh NAME EPISODES [PERTURB] [STEER_MODE] [-- extra launch_eval args]
 #   PERTURB: none | tower:H | adjacent:G | ontop        (tb/steer_queue.py)
 #   STEER_MODE: official (unmodified server+client) | none | guide | trajopt | guide+trajopt
+#   PERMISSION=movable|protected env var (protected: perturbation blocks hidden from the oracle planner).
 #   Extra steering flags: STEER_EXTRA="--steer.guide-scale 2 ..." env var.
 # Results: /home/behavior/ext/toyblocks/runs/NAME/ (pipeline run dir + steer.jsonl + launch.log)
 set -euo pipefail
@@ -19,7 +20,8 @@ CMD=$(python scripts/launch_eval.py --policy maniflow \
 CMD=${CMD/$REPO\/scripts\/eval\/run_eval_pipeline.sh/$HERE\/run_eval_pipeline_steer.sh}
 ENVV="RUNS_ROOT=$OUT"
 if [ "$PERTURB" != none ]; then
-  ENVV="$ENVV STEER_QUEUE_PY=$HERE/steer_queue.py STEER_QUEUE_ARGS='--perturb $PERTURB'"
+  # perturbed setups always need the patched client (oracle reads the rewritten HL state; recording gate off)
+  ENVV="$ENVV STEER_QUEUE_PY=$HERE/steer_queue.py STEER_QUEUE_ARGS='--perturb $PERTURB --permission ${PERMISSION:-movable}' STEER_EVAL_PY=$HERE/eval_steer.py STEER_ABSTAIN_LOG=$OUT/abstain.jsonl"
 fi
 if [ "$MODE" != official ]; then
   ENVV="$ENVV STEER_SERVER_PY=$HERE/steer_server.py STEER_SERVER_ARGS='--steer.mode $MODE --steer.log $OUT/steer.jsonl ${STEER_EXTRA:-}' STEER_EVAL_PY=$HERE/eval_steer.py"
