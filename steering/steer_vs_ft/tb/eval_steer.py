@@ -84,6 +84,7 @@ def steer_geometry(env_indices):
     lq = _quat_mul(np.broadcast_to(bqc[:, None], quat.shape), quat)
     origin_z = env.scene.env_origins[:, 2].cpu().numpy()
     mode = os.environ.get("STEER_PROTECT", "all_nontarget")
+    free_support = os.environ.get("STEER_FREE_SUPPORT", "0") == "1"
     B, K = len(env_indices), len(names)
     boxes = np.zeros((B, K, 10), np.float32)
     prot = np.zeros((B, K), np.float32)
@@ -93,6 +94,14 @@ def steer_geometry(env_indices):
         free = set(mon._targets[i])
         if cmd is not None and cmd[0] == "place" and cmd[2]:
             free.add(cmd[2])  # placing on it is intended contact
+        if free_support and cmd is not None and cmd[0] == "pick" and cmd[1] in names:
+            # stage-aware: grasping a stacked block brings the fingertips within mm of the block it rests on
+            kb = names.index(cmd[1])
+            sb = 2 * _block_half(env, i, cmd[1])[2]
+            for k, n in enumerate(names):
+                dz = pos[i, kb, 2] - pos[i, k, 2]
+                if n != cmd[1] and 0.5 * sb < dz < 1.5 * sb and np.linalg.norm(pos[i, kb, :2] - pos[i, k, :2]) < 0.6 * sb:
+                    free.add(n)
         for k, n in enumerate(names):
             boxes[r, k, :3], boxes[r, k, 3:6], boxes[r, k, 6:] = lp[i, k], _block_half(env, i, n), lq[i, k]
             parked = pos[i, k, 2] - origin_z[i] < -0.5

@@ -36,7 +36,9 @@ STEER_KEYS = ("steer_boxes", "steer_protected", "steer_attached", "steer_env_ids
 
 @dataclasses.dataclass
 class SteerCfg:
-    mode: str = "none"  # none | guide | trajopt | guide+trajopt
+    mode: str = "none"  # none | guide | trajopt | guide+trajopt | probe | bon | adaptive | adaptive+trajopt
+    n_samples: int = 8  # probe / bon: samples drawn per call (bon = best-of-N SELECTION baseline, not steering)
+    risk_thresh: float = 0.0  # adaptive: guide only envs whose unguided chunk has min_clear < this (m)
     guide_scale: float = 1.0  # step size on the normalized action per unit (clipped) gradient
     guide_from_step: int = 0  # first Euler step (0..N-1) where guidance is applied
     guide_clip: float = 0.05  # max |delta| per element per Euler step (normalized units)
@@ -66,6 +68,9 @@ class SteeredAdapter(smp.ManiFlowInferAdapter):
         self._ctx: dict | None = None
         self._log = open(cfg.log, "a") if cfg.log else None
         self._ncall = 0
+        self._guide_mask = None  # (B,) bool: which envs get guidance in the current sampler pass
+        self._force_x0 = None  # reuse this initial noise (adaptive re-sampling from the same x0)
+        self._last_x0 = None
         pol = self._policy
         self._orig_predict = pol.predict_action
         pol.predict_action = self._predict_action  # instance patch; class untouched
@@ -77,8 +82,8 @@ class SteeredAdapter(smp.ManiFlowInferAdapter):
         q = (x[..., :7].float() + 1.0) / 2 * self._aden + self._amin
         return torch.minimum(torch.maximum(q, self._amin), self._amin + self._aden)
 
-    def _chunk_cost(self, x: torch.Tensor) -> tuple[torch.Tensor, dict]:
-        c = self._ctx
+    def _chunk_cost(self, x: torch.Tensor, ctx: dict | None = None) -> tuple[torch.Tensor, dict]:
+        c = ctx or self._ctx
         h = self.cfg.horizon
         q = self._denorm_arm(x[:, :h])
         grip = x[:, :h, 7].float() > 0.5
@@ -90,11 +95,15 @@ class SteeredAdapter(smp.ManiFlowInferAdapter):
         pol = self._policy
         N = N or pol.num_inference_steps
         dt = 1.0 / N
+        if self._force_x0 is not None and self._force_x0.shape == x0.shape:
+            x0 = self._force_x0
+        self._last_x0 = x0.detach().clone()
         x = x0.detach().clone()
         B = x.shape[0]
         t = torch.arange(0, N, device=x0.device, dtype=x0.dtype) / N
         traj = [x.clone()]
-        guide = self._ctx is not None and "guide" in self.cfg.mode
+        guide = self._ctx is not None and self._guide_mask is not None and bool(self._guide_mask.any())
+        gm = self._guide_mask.view(-1, 1, 1).float() if guide else None
         disp = torch.zeros(B, device=x.device)
         for i in range(N):
             ti = torch.ones((B,), device=pol.device) * t[i]
@@ -109,6 +118,7 @@ class SteeredAdapter(smp.ManiFlowInferAdapter):
                     (g,) = torch.autograd.grad(cost.sum(), x1)
                 step = (-self.cfg.guide_scale * g).clamp(-self.cfg.guide_clip, self.cfg.guide_clip)
                 step[..., 7:] = 0  # never steer gripper / play mode through geometry
+                step = step * gm
                 x_next = x_next + step.to(x_next.dtype)
                 disp += step.float().abs().amax(dim=(1, 2))
             x = x_next.detach()
@@ -138,20 +148,79 @@ class SteeredAdapter(smp.ManiFlowInferAdapter):
         return xn.to(x.dtype)
 
     # ---------- predict ----------
+    def _rep_ctx(self, K: int) -> dict:
+        return {k: v.repeat_interleave(K, 0) for k, v in self._ctx.items()}
+
+    @staticmethod
+    def _rep_obs(obs: dict, K: int) -> dict:
+        out = {}
+        for k, v in obs.items():
+            if torch.is_tensor(v):
+                out[k] = v.repeat_interleave(K, 0)
+            elif isinstance(v, (list, tuple)):
+                out[k] = [x for x in v for _ in range(K)]
+            else:
+                out[k] = v
+        return out
+
+    def _ee_path(self, x: torch.Tensor) -> torch.Tensor:
+        q = self._denorm_arm(x[:, : self.cfg.horizon])
+        return self.cost.fk.link_pose("robotiq_arg2f_base_link", q)[..., :3, 3]  # (B, T, 3)
+
     def _predict_action(self, obs_dict):
         self._guide_disp = None
-        res = self._orig_predict(obs_dict)  # uses the (possibly guided) sample_ode
+        mode = self.cfg.mode
+        extra = {}
         if self._ctx is None:
-            return res
-        x = res["action_pred"]
-        if "trajopt" in self.cfg.mode:
-            x = self._trajopt(x)
+            self._guide_mask = None
+            return self._orig_predict(obs_dict)
+        B = len(self._ctx["boxes"])
+        dev = self._ctx["boxes"].device
+        if mode in ("probe", "bon"):
+            K = self.cfg.n_samples
+            self._guide_mask = None
+            xs = self._orig_predict(self._rep_obs(obs_dict, K))["action_pred"]  # (B*K, T, D), sample k of env b at b*K+k
+            with torch.no_grad(), torch.autocast("cuda", enabled=False):
+                pen, out = self._chunk_cost(xs.float(), self._rep_ctx(K))
+                pen, mc = pen.view(B, K), out["min_clear"].view(B, K)
+                ee = self._ee_path(xs.float()).view(B, K, -1, 3)
+                spread = (ee - ee.mean(1, keepdim=True)).norm(dim=-1).mean(dim=(1, 2))  # mean EE dev from sample mean (m)
+            pick = torch.zeros(B, dtype=torch.long, device=dev)  # probe: execute sample 0 = an ordinary frozen draw
+            if mode == "bon":  # lowest predicted penetration; ties keep sample 0 (the policy's own draw)
+                score = pen + 1e-6 * torch.arange(K, device=dev).view(1, K)
+                pick = score.argmin(1)
+            x = xs.view(B, K, *xs.shape[1:])[torch.arange(B, device=dev), pick]
+            extra = {"frac_clear": (pen <= 0).float().mean(1).tolist(), "best_min_clear": mc.max(1).values.tolist(),
+                     "k0_min_clear": mc[:, 0].tolist(), "spread_m": spread.tolist(), "picked": pick.tolist()}
+        elif mode.startswith("adaptive"):
+            self._guide_mask = None
+            res = self._orig_predict(obs_dict)
+            x = res["action_pred"]
+            with torch.no_grad(), torch.autocast("cuda", enabled=False):
+                pen0, out0 = self._chunk_cost(x.float())
+            risky = out0["min_clear"] < self.cfg.risk_thresh
+            extra = {"risky": risky.tolist(), "pre_min_clear": out0["min_clear"].tolist()}
+            if bool(risky.any()):  # re-sample from the SAME noise, guidance only on the risky envs
+                self._force_x0, self._guide_mask = self._last_x0, risky
+                x2 = self._orig_predict(obs_dict)["action_pred"]
+                self._force_x0, self._guide_mask = None, None
+                x = torch.where(risky.view(-1, 1, 1), x2, x)
+                if "trajopt" in mode:
+                    xt = self._trajopt(x)
+                    x = torch.where(risky.view(-1, 1, 1), xt, x)
+        else:
+            self._guide_mask = torch.ones(B, dtype=torch.bool, device=dev) if "guide" in mode else None
+            x = self._orig_predict(obs_dict)["action_pred"]
+            self._guide_mask = None
+            if "trajopt" in mode:
+                x = self._trajopt(x)
         with torch.no_grad(), torch.autocast("cuda", enabled=False):
             cost, out = self._chunk_cost(x.float())
         self._steer_stats = {
             "pen_sum": cost.tolist(),
             "min_clear": out["min_clear"].tolist(),
             "guide_disp": None if self._guide_disp is None else self._guide_disp.tolist(),
+            **extra,
         }
         To = self._policy.n_obs_steps
         return {"action": x[:, To - 1 : To - 1 + self._policy.n_action_steps], "action_pred": x}
