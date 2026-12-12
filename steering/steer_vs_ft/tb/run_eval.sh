@@ -13,6 +13,13 @@ TB=/home/behavior/ext/toyblocks; REPO=$TB/repo; HERE=/home/behavior/BEHAVIOR-1K/
 OUT=$TB/runs/$NAME; mkdir -p "$OUT"
 export OMNI_KIT_ACCEPT_EULA=YES PATH=$REPO/.venv/bin:$PATH
 cd "$REPO"
+if [ "$PERTURB" != none ]; then
+  # eval task slots must match exactly the episodes the perturbed queue can serve -> pass that explicit list
+  python $HERE/steer_queue.py --dataset-path $TB/data/toyblocks-data/Easy/Val/Easy_Val_1k --episode-indices "$EPS" \
+    --perturb "$PERTURB" --permission ${PERMISSION:-movable} --dry --dump "$OUT/served.jsonl" --log-level ERROR >/dev/null 2>&1
+  EPS=$(python -c "import json,sys; print(','.join(str(json.loads(l)['episode_index']) for l in open(sys.argv[1])))" "$OUT/served.jsonl")
+  [ -z "$EPS" ] && { echo "$(date '+%F %T') no servable episodes; exit 3" >> "$OUT/launch.log"; exit 0; }
+fi
 CMD=$(python scripts/launch_eval.py --policy maniflow \
   --model-path $TB/models/maniflow-tb/checkpoints/steps_200000_model.safetensors \
   --dataset-path $TB/data/toyblocks-data/Easy/Val/Easy_Val_1k --episode-indices "$EPS" \

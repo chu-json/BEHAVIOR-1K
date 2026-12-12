@@ -65,3 +65,11 @@
   Most likely GPU-physics nondeterminism (the model card's 128-ep rate ~0.55 is closer to 19/30 than 24/30).
   Day-2 comparisons are all within-stack, so unaffected either way. Queued tb-noise (after day 2): 2 more official +
   2 more stack-none repeats of the gate to measure the noise floor directly.
+- 05:10 Day-1 frozen pilots: ontop 13/30 (collision 47%), adjacent 8/22 (collision 50%, picks fail next to the
+  neighbour: 17/31). Tower run CRASHED: eval task slots built from all requested indices (0-119) vs the 20 the
+  perturbed queue serves -> cube-scale slot mismatch. Fix: run_eval.sh asks steer_queue (--dry --dump) for the
+  servable list and passes it explicitly. Day-2 tower/adjacent runs pick this up (run_eval is re-read per run).
+  Tower baseline + episode-linked adjacent repeat added to tb-noise (after day 2).
+- Checker sensitivity: predicted penetration rises clean 1.3% -> adjacent 5.5% of calls, but collisions are 50%:
+  per-episode linkage needed to measure checker recall (probe P1). Added steer_episode_ids to the client -> server
+  log ("ep"); equivalence re-verified (bit-identical).

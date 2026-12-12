@@ -94,6 +94,9 @@ def compare(a: str, A: dict, b: str, Bd: dict, rng=np.random.default_rng(0)):
     keys = sorted(set(A) & set(Bd))
     sa = np.array([bool(g(A[k], "success_once", default=0)) for k in keys])
     sb = np.array([bool(g(Bd[k], "success_once", default=0)) for k in keys])
+    sa, sb = sa.astype(bool), sb.astype(bool)
+    if not len(keys):
+        print(f"  {b} vs {a}: no paired episodes"); return
     b_only, a_only = int((sb & ~sa).sum()), int((sa & ~sb).sum())
     d = sb.astype(float) - sa.astype(float)
     boots = [d[rng.integers(0, len(d), len(d))].mean() for _ in range(5000)] if len(d) else [np.nan]

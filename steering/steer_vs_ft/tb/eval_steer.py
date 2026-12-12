@@ -106,6 +106,19 @@ def steer_geometry(env_indices):
     return boxes, prot, att
 
 
+def _episode_ids(env_indices):
+    """dataset episode index per env (from the oracle controller), -1 if unknown; for checker-vs-outcome analysis."""
+    if "hl" not in _STATE:
+        import toyblocks.eval.oracle.controller as C
+
+        hl = [o for o in gc.get_objects() if isinstance(o, C.OracleHLController)]
+        if not hl:
+            return [-1] * len(env_indices)
+        _STATE["hl"] = hl[0]
+    eps = _STATE["hl"]._episode_indices
+    return [-1 if eps[i] is None else int(eps[i]) for i in env_indices]
+
+
 def install_hook():
     from toyblocks.serving.obs_transforms import maniflow as M
 
@@ -122,6 +135,7 @@ def install_hook():
         if geo is not None:
             out["steer_boxes"], out["steer_protected"], out["steer_attached"] = geo
             out["steer_env_ids"] = np.asarray(env_indices, np.int64)
+            out["steer_episode_ids"] = np.asarray(_episode_ids(env_indices), np.int64)
         return out
 
     M.ManiflowObsTransform.transform = transform

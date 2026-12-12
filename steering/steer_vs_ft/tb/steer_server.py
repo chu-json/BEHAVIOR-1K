@@ -31,7 +31,7 @@ from cost import ChunkCost  # noqa: E402
 from toyblocks.serving import serve_maniflow_policy as smp  # noqa: E402
 from toyblocks.serving.policy_server import PolicyServer  # noqa: E402
 
-STEER_KEYS = ("steer_boxes", "steer_protected", "steer_attached", "steer_env_ids")
+STEER_KEYS = ("steer_boxes", "steer_protected", "steer_attached", "steer_env_ids", "steer_episode_ids")
 
 
 @dataclasses.dataclass
@@ -169,14 +169,15 @@ class SteeredAdapter(smp.ManiFlowInferAdapter):
                 self._ctx["attached"] = torch.as_tensor(np.asarray(obs["steer_attached"]), device=dev,
                                                         dtype=torch.float32)
             env_ids = np.asarray(obs.get("steer_env_ids", [])).tolist()
+            ep_ids = np.asarray(obs.get("steer_episode_ids", [])).tolist()
         else:
-            self._ctx, env_ids = None, []
+            self._ctx, env_ids, ep_ids = None, [], []
         for k in STEER_KEYS:
             obs.pop(k, None)
         self._steer_stats = None
         out = super().infer(obs)
         if self._log is not None and self._steer_stats is not None:
-            rec = {"call": self._ncall, "t": round(time.time() - t0, 4), "mode": self.cfg.mode, "env": env_ids,
+            rec = {"call": self._ncall, "t": round(time.time() - t0, 4), "mode": self.cfg.mode, "env": env_ids, "ep": ep_ids,
                    **self._steer_stats}
             self._log.write(json.dumps(rec) + "\n")
             self._log.flush()
