@@ -38,3 +38,15 @@
 - Oracle HL reconstructs the PDDL state from the sim and replans -> a blocker stacked on the target is relocated by
   the oracle automatically (a built-in "frozen hierarchy" arm). Protected-permission variants will need the
   oracle to treat a block as immovable.
+- 22:40 Permission plumbing. Correction to the note above: the oracle builds its first plan from the *recorded*
+  high_level_state (stale after a perturbation) and gates it against the recorded first action; it only replans from
+  the live sim when a step's preconditions fail. eval_steer.py now patches OracleHLController after import: perturbed
+  setups use the rewritten state, the recording gate is skipped, and `protected` blocks are removed from :objects
+  (the live replan also only sees blocks of the plan's state, so they stay invisible). No plan -> logged to
+  abstain.jsonl, then the permission-blind plan is executed so we can measure the cost of not abstaining.
+  Offline FF check (tb/plan_check.py, same problem the oracle builds): ontop movable 30/30 feasible (first step moves
+  the blocker), ontop protected 0/30 (abstain is the correct answer); adjacent / tower feasible either way (they don't
+  block the pick symbolically; protection only changes which contacts are forbidden).
+- 23:00 analyze.py pairs on source_dataset_episode_id (checked against wandb_logging.py); success_once already
+  excludes collision episodes in ToyBlocks (run_eval.py:2581) = the proposal's primary metric. Queued tb-day2.
+  Agent researching the fine-tune recipe (vecgen from perturbed scenes -> render -> ManiFlow fine-tune) -> FT_RECIPE.md.
