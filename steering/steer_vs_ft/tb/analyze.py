@@ -40,6 +40,16 @@ def load(run: str) -> dict[str, dict]:
     return recs
 
 
+METRIC = "task"  # task: success_once (whole task, no knock) | skill1: first pick + its place both succeed, no knock
+
+
+def is_ok(r) -> bool:
+    if METRIC == "skill1":
+        sg = list(zip(r.get("sub_goals") or [], r.get("sub_goal_success") or []))
+        return len(sg) >= 2 and sg[0][0].startswith("pick") and sg[1][0].startswith("place") and sg[0][1] and sg[1][1]
+    return bool(g(r, "success_once", default=0))
+
+
 def g(r, *keys, default=np.nan):
     for k in keys:
         if k in r and r[k] is not None:
@@ -60,7 +70,7 @@ def sign_test(b: int, c: int) -> float:
 
 
 def summary(run: str, recs: dict) -> dict:
-    s = np.array([float(bool(g(r, "success_once", default=0))) for r in recs.values()])
+    s = np.array([float(is_ok(r)) for r in recs.values()])
     col = np.array([float(bool(g(r, "collision", default=0))) for r in recs.values()])
     pp = np.array([float(g(r, "partial_progress")) for r in recs.values()])
     stuck = np.array([float(bool(g(r, "oracle_stuck", default=0))) for r in recs.values()])
@@ -92,8 +102,8 @@ def wilson(k, n, z=1.96):
 
 def compare(a: str, A: dict, b: str, Bd: dict, rng=np.random.default_rng(0)):
     keys = sorted(set(A) & set(Bd))
-    sa = np.array([bool(g(A[k], "success_once", default=0)) for k in keys])
-    sb = np.array([bool(g(Bd[k], "success_once", default=0)) for k in keys])
+    sa = np.array([is_ok(A[k]) for k in keys])
+    sb = np.array([is_ok(Bd[k]) for k in keys])
     sa, sb = sa.astype(bool), sb.astype(bool)
     if not len(keys):
         print(f"  {b} vs {a}: no paired episodes"); return
@@ -109,7 +119,10 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("runs", nargs="+")
     ap.add_argument("--pair", nargs="*", default=[])
+    ap.add_argument("--metric", default="task", choices=["task", "skill1"])
     a = ap.parse_args()
+    global METRIC
+    METRIC = a.metric
     data = {r: load(r) for r in a.runs}
     for r in a.runs:
         s = summary(r, data[r])
