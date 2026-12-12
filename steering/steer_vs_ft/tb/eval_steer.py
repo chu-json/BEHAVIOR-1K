@@ -210,6 +210,11 @@ def _exec_log(mon, st, newly):
     eps = _episode_ids(list(range(E)))
     newly_d = dict(newly or [])
     fk = st["cost"].fk
+    try:  # grasp geometry during picks: closing-axis angle vs the target->nearest-neighbour direction (deg, 0..90)
+        with torch.no_grad():
+            G = fk.link_pose("robotiq_arg2f_base_link", q[:, 0], fin[:, 0]).cpu().numpy()  # (E, 4, 4) base frame
+    except Exception:
+        G = None
     for i in range(E):
         if eps[i] < 0:
             continue
@@ -220,7 +225,24 @@ def _exec_log(mon, st, newly):
         mp = int(out["min_point"][i])
         who = "carried" if mp >= st["S"] else fk.sphere_links[int(fk.sphere_link_idx[mp])]
         cmd = mon._cmd[i]
-        st["f"].write(json.dumps({
+        gx = {}
+        if G is not None and cmd is not None and cmd[0] == "pick" and cmd[1] in mon._names:
+            try:
+                kt = mon._names.index(cmd[1])
+                c = boxes[i, :, :3]
+                d = np.linalg.norm(c[:, :2] - c[kt, :2], axis=1)
+                live = [k for k in range(len(d)) if k != kt and prot[i, k] > 0.5 and abs(c[k, 2] - c[kt, 2]) < 2 * boxes[i, kt, 5]]
+                if live:
+                    kn = min(live, key=lambda k: d[k])
+                    v = (c[kn, :2] - c[kt, :2]) / max(d[kn], 1e-6)
+                    a = G[i, :2, 0] / max(np.linalg.norm(G[i, :2, 0]), 1e-6)
+                    gx = {"grip_vs_nb": round(float(np.degrees(np.arccos(min(1.0, abs(float(a @ v)))))), 1),
+                          "nb_dist": round(float(d[kn]), 4), "nb": mon._names[kn],
+                          "ee_tgt_xy": round(float(np.linalg.norm(G[i, :2, 3] - c[kt, :2])), 4),
+                          "ee_tgt_dz": round(float(G[i, 2, 3] - c[kt, 2]), 4)}
+            except Exception:
+                gx = {}
+        st["f"].write(json.dumps({**gx,
             "ep": eps[i], "env": i, "n": st["n"], "verb": None if cmd is None else cmd[0],
             "exec_clear": round(float(out["min_clear"][i]), 4), "who": who,
             "box": mon._names[int(out["min_box"][i])], "finger": round(float(fin[i, 0]), 3),

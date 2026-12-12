@@ -139,3 +139,10 @@
   scenes (6/6 vs 4/6 for always-on). Always-on guidance rescues a few more never-success scenes (4/12 vs 2/12):
   tiny cells, but this is the trade-off to probe with a "gate-then-escalate" policy. More repeats needed (day 5 has
   two frozen runs per level).
+- 15:25 Grasp-feasibility geometry (collision-sphere model, gripper frame): open fingertips span 3.5-5.5 cm from
+  the grasp centre along the closing axis, +-1.0 cm across it. With block half-size ~2.4 cm, a neighbour on a
+  closing-axis side must be >~3 cm away for the default grasp; at the rotated (90 deg) grasp the fingers stay within
+  the block's footprint. -> taxonomy for the gap sweep: 2/5/10/20 mm = "different grasp" (rotate 90 deg), 40 mm =
+  "direct". Exec log now records grip_vs_nb (closing axis vs target->neighbour direction, 0 = toward neighbour) and
+  EE-target offsets during picks, to test whether successful steered grasps rotate the wrist (elicitation of a
+  different grasp) or just shift/hover.
