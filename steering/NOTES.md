@@ -1287,3 +1287,6 @@ All n=20, paired on (instance, seed); sign test on discordant pairs.
 - Installed as an enabled user unit, forget-resume.service. With `loginctl enable-linger` it starts at boot without a
   login, and it is a no-op once everything is done. It starts franka-rest once at the end.
 - Resumed 14:20: pt50 shoes has 8 to go, then sft shoes, then the radio for both.
+- 2026-12-11 22:00: pt50 shoes done (after resume): mean Q 0.590 [0.465-0.715] over 20, full 4, any progress 20/20.
+  Radio SFT shoes 12/20 so far: Q 0 on all 12; paired 12:0, sign test p = 0.0005. Same picture as trash. SFT shoes
+  ends ~Dec 12 01:00, then the radio check for both models. Steerable Policy Log artifact updated (Chapter 8).
