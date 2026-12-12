@@ -50,3 +50,9 @@
 - 23:00 analyze.py pairs on source_dataset_episode_id (checked against wandb_logging.py); success_once already
   excludes collision episodes in ToyBlocks (run_eval.py:2581) = the proposal's primary metric. Queued tb-day2.
   Agent researching the fine-tune recipe (vecgen from perturbed scenes -> render -> ManiFlow fine-tune) -> FT_RECIPE.md.
+- 23:40 FT_RECIPE.md (agent): bridge perturbed setups -> vecgen via TAMPER capture (zero-action 2 s eval with
+  steer_queue, relative-joint control so zero = hold) -> run_tamper_pipeline --record-videos -> annotate_target_xy
+  -> merge. Fine-tune with train_maniflow.py --pretrained_checkpoint (+4 release filter flags). Pitfalls: MUST copy
+  released stats.json over training meta/stats.json (perturbed data ranges are narrower); --grad_accum is a no-op on
+  AdamW path; full Easy_Train is 1.7 TB (won't fit) -> retention mixture = same pipeline with --perturb none on
+  held-out Val 200-999. Train/eval split: train on Val 200-999 (perturb seed != 0), eval on Val 0-119.
