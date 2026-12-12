@@ -113,6 +113,12 @@ rises, and so does the value of scene-level intervention selection. Measure: var
 ceiling per difficulty level (needs >= 3 repeats per condition: none + probe already give 2).
 Why it generalises: it is a statement about policies + environments, not blocks; the same decomposition applies
 to any stochastic policy (pi0.5, diffusion policies) and any deployment shift.
+Update 15:30 (perturbed families): adjacent 5 mm share ~0 (harder, yet pure noise), tower:2 ~0.4. The prediction
+"share rises with difficulty" is falsified as stated; the share tracks the failure MECHANISM, not difficulty.
+Risk-gated guidance helped both (+17 pts). Revised claim: share = ceiling for scene-level (a-priori) selection;
+online gating reaches the within-scene part; the between-scene part needs escalation (always-on guidance,
+different grasp, re-sequencing, fine-tuning). Test: gate-then-escalate controller (escalate after a risky
+gated call fails to clear, or after a failed grasp attempt) on the day-5 levels.
 
 ### 3.2 Guidance trades knocks for stalls
 Clean scenes, pooled over 3 frozen repeats: guidance turned 8 knocks into successes but 13 successes into
