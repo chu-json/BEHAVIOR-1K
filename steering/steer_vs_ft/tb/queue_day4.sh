@@ -15,6 +15,11 @@ run g2_adj_guidesa 0-119 adjacent:0.005 guide
 run g2_tow_guidesa 0-239 tower:2 guide
 run clean_adaptsa 0-29 none adaptive
 unset STEER_FREE_SUPPORT
+# adaptive variants (checker ~1 cm optimistic -> margin gate; temporal hysteresis = escalation)
+STEER_EXTRA="--steer.risk-thresh 0.015" run g2_adj_adaptm 0-119 adjacent:0.005 adaptive
+STEER_EXTRA="--steer.escalate-calls 3" run g2_adj_adapte 0-119 adjacent:0.005 adaptive
+STEER_EXTRA="--steer.risk-thresh 0.015" run g2_tow_adaptm 0-239 tower:2 adaptive
+STEER_EXTRA="--steer.escalate-calls 3" run g2_tow_adapte 0-239 tower:2 adaptive
 run clean_probe 0-29 none probe
 run clean_bon 0-29 none bon
 rm -f /home/behavior/ext/GPU_LOCK; log "queue_day4 done"; touch $TB/runs/queue_day4.DONE

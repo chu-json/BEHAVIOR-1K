@@ -130,7 +130,7 @@
   selection-vs-elicitation picture: selection's value scales with in-support coverage, guidance's does not.
   Checker: 8/11 knocks seen at <= 1 cm, 3 near-misses at 1.1-1.7 cm (one indirect chain) -> use a 1.5-2 cm margin
   for gating diagnostics; fingers dominate again.
-- 15:30 H-var check on the perturbed families. The 5 mm neighbour, though much harder than clean, has ~0
+- 15:08 H-var check on the perturbed families. The 5 mm neighbour, though much harder than clean, has ~0
   between-scene share: two frozen repeats agree no better than independent coin flips at p=0.43. Tower:2 has ~0.4.
   So "share rises with difficulty" is NOT what we see; the share depends on the failure mechanism (finger-in-gap
   depends on small pose noise at grasp; tower interactions depend on layout). Revised H-var: the share measures

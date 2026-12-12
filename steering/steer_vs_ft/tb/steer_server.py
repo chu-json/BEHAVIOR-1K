@@ -39,6 +39,7 @@ class SteerCfg:
     mode: str = "none"  # none | guide | trajopt | guide+trajopt | probe | bon | adaptive | adaptive+trajopt
     n_samples: int = 8  # probe / bon: samples drawn per call (bon = best-of-N SELECTION baseline, not steering)
     risk_thresh: float = 0.0  # adaptive: guide only envs whose unguided chunk has min_clear < this (m)
+    escalate_calls: int = 0  # adaptive: after a risky call, keep guiding that episode for this many further calls
     guide_scale: float = 1.0  # step size on the normalized action per unit (clipped) gradient
     guide_from_step: int = 0  # first Euler step (0..N-1) where guidance is applied
     guide_clip: float = 0.05  # max |delta| per element per Euler step (normalized units)
@@ -71,6 +72,8 @@ class SteeredAdapter(smp.ManiFlowInferAdapter):
         self._guide_mask = None  # (B,) bool: which envs get guidance in the current sampler pass
         self._force_x0 = None  # reuse this initial noise (adaptive re-sampling from the same x0)
         self._last_x0 = None
+        self._ep_ids: list = []
+        self._escalate: dict = {}  # episode id -> remaining forced-guidance calls (adaptive escalation)
         pol = self._policy
         self._orig_predict = pol.predict_action
         pol.predict_action = self._predict_action  # instance patch; class untouched
@@ -199,7 +202,13 @@ class SteeredAdapter(smp.ManiFlowInferAdapter):
             with torch.no_grad(), torch.autocast("cuda", enabled=False):
                 pen0, out0 = self._chunk_cost(x.float())
             risky = out0["min_clear"] < self.cfg.risk_thresh
-            extra = {"risky": risky.tolist(), "pre_min_clear": out0["min_clear"].tolist()}
+            if self.cfg.escalate_calls > 0 and len(self._ep_ids) == B:
+                held = torch.tensor([self._escalate.get(e, 0) > 0 for e in self._ep_ids], device=dev)
+                for e, r in zip(self._ep_ids, risky.tolist()):
+                    self._escalate[e] = self.cfg.escalate_calls if r else max(0, self._escalate.get(e, 0) - 1)
+                extra["held"] = (held & ~risky).tolist()
+                risky = risky | held
+            extra.update({"risky": risky.tolist(), "pre_min_clear": out0["min_clear"].tolist()})
             if bool(risky.any()):  # re-sample from the SAME noise, guidance only on the risky envs
                 self._force_x0, self._guide_mask = self._last_x0, risky
                 x2 = self._orig_predict(obs_dict)["action_pred"]
@@ -241,6 +250,7 @@ class SteeredAdapter(smp.ManiFlowInferAdapter):
             ep_ids = np.asarray(obs.get("steer_episode_ids", [])).tolist()
         else:
             self._ctx, env_ids, ep_ids = None, [], []
+        self._ep_ids = ep_ids
         for k in STEER_KEYS:
             obs.pop(k, None)
         self._steer_stats = None
