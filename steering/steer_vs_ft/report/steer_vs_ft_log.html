@@ -199,9 +199,9 @@ code{font-family:var(--mono);font-size:13px}
       <tr><td>Risk-gated guidance</td><td class="n">0.37 s (p90 0.90)</td></tr>
       <tr><td>Always-on guidance</td><td class="n">0.55 s</td></tr>
       <tr><td>Best-of-8</td><td class="n">1.36 s</td></tr></tbody></table></div>
-    <div class="panel"><h3>Selection vs guidance</h3><p>When the executed chunk was predicted to collide, a collision-free chunk existed among 8 draws in <b>33%</b> of cases (neighbour) and <b>58%</b> (tower). Risk-gated guidance cleared <b>92%</b> and <b>85%</b> of those chunks. Selection only helps when the policy already samples a safe option; guidance gets beyond what it samples.</p></div>
+    <div class="panel"><h3>Selection vs guidance</h3><p>When the executed chunk was predicted to collide, at least one of 8 draws avoided penetration in about <b>62%</b> (neighbour) and <b>68%</b> (tower) of cases, but only about <b>40%</b> kept a 1 cm margin. Best-of-8's chosen chunk avoided penetration 54% and 74% of the time. Risk-gated guidance cleared <b>92%</b> and <b>85%</b>. Selection can only pick what the policy already samples; guidance gets beyond it.</p></div>
   </div>
-  <p class="takeaway">Best-of-8 does best on whole-task success in the tower scenes (+22 points, p = 0.04), where safe samples are common. It does less well beside the 5 mm neighbour, where they are rare. Risk-gated guidance is the only arm that helps first pick-and-place in both.</p>
+  <p class="takeaway">Risk-gated guidance is the only arm that clearly helps first pick-and-place in both scene types. Best-of-8 does best on whole-task success in the tower scenes (+22 points, p = 0.04). Safe samples are about as common there as beside the neighbour, so why selection works better on towers is still open.</p>
 </section>
 
 <section>

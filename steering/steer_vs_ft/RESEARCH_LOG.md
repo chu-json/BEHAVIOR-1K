@@ -146,3 +146,8 @@
   "direct". Exec log now records grip_vs_nb (closing axis vs target->neighbour direction, 0 = toward neighbour) and
   EE-target offsets during picks, to test whether successful steered grasps rotate the wrist (elicitation of a
   different grasp) or just shift/hover.
+- 15:35 Correction: the 15:10 support comparison mixed definitions (adjacent 40% = >=1 cm clearance, tower 58% =
+  non-penetrating). Matched: non-penetrating sample exists in 62% (adjacent) vs 68% (tower) of risky draws; >=1 cm:
+  37% vs 44%. Support is similar; why best-of-8 does better on tower whole-task is open (later stages? tower
+  failures in place/carry where the cost model with the carried block is less accurate?). sweep_summary.py reports
+  both thresholds.
