@@ -14,3 +14,4 @@ Quantitative results only, newest first. Every row: condition, n (paired units),
 | 2026-12-12 | Clean + steering (stack) | guide 18/30 (knocks 2/30), guide+trajopt 17/30 (4/30) vs off 19/30 (6/30); n.s. | runs/clean_guide, clean_gt |
 | 2026-12-12 | Checker vs outcome (AUC, per episode) | clean 0.79-0.97; ontop 0.73; adjacent 0.58; tower 0.14 (v1 scenes, partly artifacts) | steer.jsonl "ep" |
 | 2026-12-12 | All perturbed runs Dec 12 04:29-11:22 | INVALID: generator v1 spawn artifacts (validator flags 100% of early knocks) | runs/_gen1_invalid |
+| 2026-12-12 | v2 adjacent 5 mm, frozen (40 eps, 0 spawn knocks) | skill1 18/40 = 0.45 [0.31,0.60] (clean ~0.88); task 14/40; knocks 18/40; pick attempts 39/62 | runs/g2_adj_none |

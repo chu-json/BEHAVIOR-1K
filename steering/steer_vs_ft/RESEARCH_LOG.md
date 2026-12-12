@@ -106,3 +106,4 @@
   Stage-aware switch STEER_FREE_SUPPORT added; tb-day4 tests it after day 3.
 - Early prediction: first-chunk AUC ~chance; risk visible 2-9 s ahead. Variance decomposition: clean failures are
   ~70-76% within-scene noise; scene-predictor ceiling AUC 0.62-0.65. -> IDEAS 3.1 (H-var).
+- 12:17 g2_adj_none (generator v2): 0 early knocks (fix confirmed in sim); skill1 0.45 vs clean ~0.88: a real shift.
