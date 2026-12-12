@@ -1,6 +1,6 @@
 # STATUS (updated 2026-12-11 23:00)
 
-**Running:** BEHAVIOR forgetting test (previous study, ends ~04:00 Dec 12; GPU full until then). ToyBlocks Easy-val
+**Running:** BEHAVIOR forgetting test (ends ~04:00). Unit tb-day1 waits for it, then runs the ToyBlocks gate + frozen pilots.
 metadata download (tb-dl2 unit).
 **Done today:** platform chosen (ToyBlocks + ManiFlow-TB), installed, FK validated, literature + platform surveys.
 **Next:** official eval smoke test as soon as the GPU frees; steering server subclass + client hook (CPU work now).

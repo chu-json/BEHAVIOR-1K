@@ -24,6 +24,29 @@ spending the demo budget?** Three ingredients must all hold for steering (propos
   policy's closed loop tolerates being pushed off its manifold before execution quality degrades.
 - (i) **checker fidelity**: compare predicted violation (FK swept volume) vs simulator contacts.
 
+## 0.5 Probes that could predict the cheapest sufficient intervention (2026-12-11, no best-of-N)
+At saved pre-contact states of a layout family, each probe is cheap and policy-specific:
+- **P1 guidance cost-to-feasibility**: the smallest guidance strength that makes the predicted chunk satisfy the
+  constraint, and whether the guided chunk still makes progress toward the subgoal (predicted EE reaches the target).
+  Small strength + progress kept -> trajectory-level steering suffices (R1/R2).
+- **P2 deadlock signature**: in closed loop, local guidance + a policy that keeps "pulling" through the obstacle
+  -> stall (EE speed ~0 near the obstacle, repeated re-approach). Predicts that the fix must move up a level (subgoal /
+  via-point / plan), not more guidance.
+- **P3 geometric feasibility** (cuRobo, same scene info): direct route exists? If not, does one relocation of a
+  permitted object make it feasible? -> trajectory vs re-sequencing vs abstain.
+- **P4 isolated execution**: reset just before the contact phase in the constrained scene; can the frozen policy
+  complete the grasp/place? If not even then -> execution capability is missing -> training (R4).
+The deployable rule may only use P1-P4 at the start of an episode (no outcomes, no oracle resets mid-episode).
+
+## 0.6 "Steering debt" (original hypothesis, 2026-12-11)
+Steering buys constraint satisfaction now by pushing the robot into states the policy rarely saw (e.g. carrying a
+block high over a tower). The frozen policy then has to continue from there; if those states are off its training
+distribution, later skills degrade. Fine-tuning does not pay this debt (the specialist sees such states in its
+demos). Measurable: (a) downstream sub-goal success after a steered segment vs after an unsteered one, on paired
+layouts; (b) the policy's own action-sample spread at steered vs typical states as an off-distribution signal.
+Prediction: the steering-vs-specialist gap grows with the required deviation, and sample spread at the steered
+states predicts it. This would explain "when steering is not enough" by a mechanism rather than by a threshold.
+
 ## 1. Ideas
 
 ### 1.1 [revised 12-11] "Exchange rate" between guidance strength / inference compute and demonstrations

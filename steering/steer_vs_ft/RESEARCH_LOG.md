@@ -20,3 +20,21 @@
 - Literature agent: no paper predicts the cheapest sufficient intervention; "steering only reweights the support" is
   stated but never measured. Risk: a predictor that is just best-of-N + threshold looks trivial -> the model must be
   quantitative (compounding over decisions, separate support / checker / execution failures).
+- 22:20 User feedback: best-of-N is NOT steering (outdated). Removed from the plan; steering arms = flow guidance,
+  chunk trajectory optimization, heatmap/subgoal input, hierarchical re-sequencing. Frozen samples only as a
+  support diagnostic. Saved to memory.
+- Built the steering stack (tb/): cost.py (FK spheres + carried block vs protected boxes), steer_server.py
+  (SteeredAdapter: guide / trajopt / both, logs predicted clearance per call), eval_steer.py (client hook: block
+  boxes + protected mask from the eval's own collision monitor), steer_queue.py (perturbed setups: tower:H,
+  adjacent:G, ontop), run_eval.sh + run_eval_pipeline_steer.sh (copied official pipeline with swappable parts),
+  analyze.py (paired sign test + bootstrap).
+- Checker calibration on 15.5k expert frames: predicted penetration on 0.17% of frames at 0 margin, 0% above 5 mm;
+  arm links >= 9 cm from protected blocks. Geometry matches the cuRobo expert.
+- Offline server smoke (fake obs, box put on the frozen EE path): frozen penetrates 4-5 cm; guide clears 3/4
+  (clip-saturated every step, max |dq| 0.30 rad); trajopt clears to ~0 with max |dq| 0.14 rad; both clears 4/4.
+  0.4-1.0 s per batched call. Plumbing only (fake images).
+- Queue tb-day1 waits for the forgetting test (ETA ~04:00): gate official 0-29, gate via our stack (mode none),
+  frozen pilots ontop / adjacent:0.005 / tower:2.
+- Oracle HL reconstructs the PDDL state from the sim and replans -> a blocker stacked on the target is relocated by
+  the oracle automatically (a built-in "frozen hierarchy" arm). Protected-permission variants will need the
+  oracle to treat a block as immovable.
