@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Day-5 queue: (1) goal-stratified screen of the frozen base policy on the official Easy Val smoke set (256 eps,
 # all 100 goals; probe mode = frozen draw + K=8 support diagnostics); (2) continuous difficulty sweep, 2 frozen
-# repeats per level (none + probe) for the between/within-scene variance decomposition (IDEAS 3.1).
+# repeats per level (none + probe) + adaptive guidance + best-of-8 selection per level for the between/within-scene variance decomposition (IDEAS 3.1).
 set -u
 TB=/home/behavior/ext/toyblocks; H=/home/behavior/BEHAVIOR-1K/steering/steer_vs_ft/tb; L=$TB/runs/queue_day5.log
 log() { echo "$(date '+%F %T') $*" | tee -a $L; }
@@ -14,9 +14,13 @@ run screen_smoke_probe "0-1,3,11,14,28,31,36-37,42,54,60,62-64,66,73,75,80,90-91
 for g in 0.002 0.01 0.02 0.04; do
   run sw_adj${g#0.}_none 0-119 adjacent:$g none
   run sw_adj${g#0.}_probe 0-119 adjacent:$g probe
+  run sw_adj${g#0.}_adapt 0-119 adjacent:$g adaptive
+  run sw_adj${g#0.}_bon 0-119 adjacent:$g bon
 done
 for h in 1 3; do
   run sw_tow${h}_none 0-239 tower:$h none
   run sw_tow${h}_probe 0-239 tower:$h probe
+  run sw_tow${h}_adapt 0-239 tower:$h adaptive
+  run sw_tow${h}_bon 0-239 tower:$h bon
 done
 rm -f /home/behavior/ext/GPU_LOCK; log "queue_day5 done"; touch $TB/runs/queue_day5.DONE
