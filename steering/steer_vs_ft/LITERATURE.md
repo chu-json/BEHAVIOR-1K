@@ -468,3 +468,18 @@ the constraint-satisfying set, plus whether composition (L6) can reach it.
   | 2603.11400 Deployment-time reliability (search only) | 2611.36670 LEAF (search only)
 - 2509.01819 ManiFlow (search only) + huggingface.co/allenai/maniflow-tb (read) | 2603.12480 One-Step Flow Policy
   (search only) | 2412.04987 FlowPolicy (search only)
+
+## Update 2026-12-12: novelty check for H-var (variance source -> intervention choice)
+- FIPER, Römer et al., NeurIPS 2025, "Failure Prediction at Runtime for Generative Robot Policies"
+  (https://arxiv.org/abs/2510.09459): runtime alarm = OOD observation (RND in policy embedding) AND high
+  action-chunk entropy (spread of sampled chunks), conformal thresholds from successful rollouts. Runtime only; no
+  pre-execution prediction; no link to which intervention to apply. Our `probe` spread is the same signal ->
+  use FIPER-style entropy as a baseline predictor, cite.
+- Stochastic-challenges benchmarking (https://arxiv.org/abs/2611.12804): variance-based framework, logistic
+  mixed-effects model for success; used for evaluation statistics, not for choosing interventions.
+- TRI statistical evaluation note (https://medium.com/toyotaresearch/statistical-thinking-for-robot-policy-evaluation-from-rigorous-a-b-testing-to-effective-0ae886fbd68d)
+  and NVIDIA eval blog (https://developer.nvidia.com/blog/how-to-evaluate-general-purpose-robot-policies-for-real-world-deployment/):
+  rollout stochasticity, sample sizes.
+- Gap (as of this search): using the decomposition of failure variance (between-scene vs within-scene) as the
+  quantity that decides between online correction, scene-level steering, re-sequencing and fine-tuning, measured
+  along controlled difficulty sweeps. Not found. Risk: concurrent work; re-check before writing.
