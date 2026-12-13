@@ -161,3 +161,10 @@
   permission every time. Permission scenes therefore need behaviours that differ in WHAT is done, which no
   low-level steering of this policy expresses; next permission design: scenes with two valid successful behaviours
   (e.g. reach around vs move blocker, grasp yaw A vs B) where only the constraint selects one.
+- 16:40 Videos (10-ep runs, 5 envs; tb/contact_sheet.py). Adjacent 5 mm, always-on guidance ep 2: the target sits on
+  another block; the gripper descends beside the 2-stack and HOVERS for ~1200 frames without closing (the support
+  block is protected, so guidance keeps the fingertips above grasp height) -> the stall is visual confirmation of
+  the support-protection conflict that STEER_FREE_SUPPORT (day 4) removes. Same episode unsteered: clean top grasp.
+  Unsteered knock ep 3: fingers clip an ORIGINAL nearby block (block_blue), not the inserted neighbour; the policy
+  approaches from an unusual side. New grasp logging works (grip_vs_nb 87 deg at that knock).
+  10-ep video runs: adj none 7/10 task vs guide 2/10 (6 timeouts) - consistent with the stall story.
