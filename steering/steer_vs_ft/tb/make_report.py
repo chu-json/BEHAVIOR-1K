@@ -434,12 +434,12 @@ def main():
 </section>
 
 <section>
-  <div class="sec-head"><div class="num">Chapter 8 · Dec 13 05:30–10:45</div>
+  <div class="sec-head"><div class="num">Chapter 8 · Dec 13 05:30–12:15</div>
   <h2>Steering the grasp, not just the clearance</h2>
   <p>New logging of the executed grasp showed that the policy's grasps are bimodal: fingers closing <b>parallel</b> to the neighbour's face, or <b>toward</b> it. It picks parallel about 60% of the time at every gap. Parallel wins at narrow gaps (2 mm: 0.47 vs 0.30) and the advantage disappears by 40 mm (0.67 vs 0.76), as the geometry predicts. Neither clearance guidance nor best-of-8 changed this split.</p>
   <p><b>Grasp-mode guidance</b> adds a second trigger and cost: if the target has a neighbour within 3 cm and the predicted grasp closes toward it, re-sample with guidance that also turns the closing axis toward parallel. An <b>ablation</b> keeps the extra trigger but drops the rotation term, to separate "guide more often" from "rotate".</p></div>
   <div class="panel"><h3>First pick-and-place success: change vs steering off</h3><div class="fx">{fx_gm}</div>
-  <p class="legend">Pooled over the four gaps (160 paired scenes): grasp-mode guidance +18 points vs steering off (p &lt; 0.001) and +11 [+1, +21] vs clearance-only guidance (p = 0.07). No extra whole-task gain over clearance-only guidance. Decision latency about 1.0 s vs 0.37 s.</p></div>
+  <p class="legend">First runs only. Pooled over the four gaps (160 paired scenes) grasp-mode guidance was +18 points vs steering off (p &lt; 0.001) and +11 [+1, +21] vs clearance-only guidance (p = 0.07). <b>Repeats change that:</b> with two runs of each arm at 2 and 5 mm, grasp-mode minus clearance-only is +14 points at 2 mm (p = 0.11), +1 at 5 mm, +7.5 pooled (p = 0.25). Decision latency about 1.0 s vs 0.37 s.</p></div>
   <div class="cols">
     <div class="panel"><h3>Did the grasp actually turn?</h3><table><tbody>
       <tr><td>Gap 2 mm: parallel share</td><td class="n">0.65 → 0.68</td></tr>
@@ -447,9 +447,9 @@ def main():
       <tr><td>Gap 10 mm</td><td class="n">0.62 → 0.75</td></tr>
       <tr><td>Gap 20 mm</td><td class="n">0.68 → 0.85</td></tr></tbody></table>
       <p class="legend">Executed first pick, clearance-only guidance → grasp-mode guidance.</p></div>
-    <div class="panel"><h3>Reading</h3><p>At 5–20 mm the grasp turns and success rises. At 2 mm success rises but the grasp barely turns, so the mechanism there is unclear. The ablation matched clearance-only guidance, so "guiding more often" doesn't explain the gain. One run per arm: a repeat at 2 and 5 mm would settle it.</p></div>
+    <div class="panel"><h3>Reading</h3><p>At 5–20 mm the grasp turns, but in the repeats that doesn't buy more success than clearance-only guidance. At 2 mm grasp-mode guidance scored 0.62 in both runs while clearance-only scored 0.45 and 0.53, so a narrow-gap benefit is possible but unproven. Run-to-run noise of 10–25 points per arm at 40 scenes is the same size as the effect.</p></div>
   </div>
-  <p class="takeaway">A failure that looks like it needs a different behaviour (a rotated grasp) is partly fixable at inference time, because the policy already puts most of its mass on that behaviour. The contrast to test next is a needed behaviour with almost no support (push the neighbour aside, regrasp), where fine-tuning should be necessary.</p>
+  <p class="takeaway warn">Steering at inference time reliably beats steering off at narrow gaps (+13 to +21 points in both forms). Explicitly steering the grasp mode is not clearly better than clearance-only guidance. Lesson: comparing two steering variants needs at least two runs per arm or about 120 scenes.</p>
 </section>
 
 <section>
@@ -470,12 +470,12 @@ def main():
     <li><span><span class="tag ok">done</span></span><span><b>Dose-response</b>: success peaks at the risk-gated dose (5–6% of decisions).</span></li>
     <li><span><span class="tag ok">done</span></span><span><b>Second platform prepared</b>: LIBERO + pi0.5 installed and checked on CPU; GPU checks after the sweep.</span></li>
     <li><span><span class="tag ok">done</span></span><span><b>Difficulty sweep</b>: gains track headroom (0 at easy levels, up to +27 points at tower 3); best-of-8 helps most at the narrowest gap.</span></li>
-    <li><span><span class="tag part">promising</span></span><span><b>Grasp-mode guidance</b>: +11 points over clearance-only guidance pooled (p = 0.07); ablation rules out "more gating"; repeat runs needed.</span></li>
+    <li><span><span class="tag part">mixed</span></span><span><b>Grasp-mode guidance</b>: turns the grasp at 5–20 mm, but with repeats it is not clearly better than clearance-only guidance (+7.5 points, p = 0.25); possible benefit at 2 mm only.</span></li>
     
     <li><span><span class="tag wait">next</span></span><span><b>Fine-tune arm</b>: capture perturbed scenes, generate expert demos, train from the released checkpoint, measure retention on clean scenes.</span></li>
   </ul></div>
   <div class="panel"><h3>What comes next</h3><ul class="plain">
-    <li>Repeat grasp-mode runs at 2 and 5 mm; then a scene family whose needed behaviour has almost no support in the policy (push aside / regrasp), the case where steering should fail and fine-tuning should be needed.</li>
+    <li>A scene family whose needed behaviour has almost no support in the policy (push aside / regrasp), the case where steering should fail and fine-tuning should be needed.</li>
     <li>Fine-tune on perturbed scenes and compare against the best steering arm on the same episodes, plus retention on clean ones.</li>
     <li>Rollout clips for the next update (these runs did not record video).</li>
   </ul></div>
