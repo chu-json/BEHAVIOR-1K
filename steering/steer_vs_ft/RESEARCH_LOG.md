@@ -185,3 +185,19 @@
   have their own "in-distribution" failure budget, separate from clutter. For the fine-tune comparison the clean
   reference should be short (2-3 step) families, and late-step failures need their own diagnosis (next: per-step
   success by position and by stack height from skill_success.json).
+
+## 2026-12-13 05:10 — neighbour-gap sweep done
+
+- Frozen skill1 rises with gap (0.40 at 2 mm -> 0.71 at 40 mm), as intended. Best-of-8 gains are biggest at 2 mm
+  (+25, p=0.01) and gone at 40 mm (-11 n.s.): selection helps where the hazard is, and my prediction that it would
+  fail first at narrow gaps was wrong — even at 2 mm about half the policy's draws are non-penetrating (support >=0
+  0.49). Risk-gated guidance only reaches significance at 5 mm; its dose drops from ~5% to 1% of calls as gaps widen,
+  so it is "minimal" automatically, but its gain is small and noisy at 2 and 10 mm.
+- Grasp yaw: the frozen policy picks the parallel grasp ~60% of the time whatever the gap; parallel grasps win at
+  narrow gaps and lose slightly at 40 mm (consistent with the feasibility taxonomy). Steering does not rotate the
+  grasp. This points to a concrete, non-best-of-N intervention: steer the *grasp mode* (constrain yaw of the
+  predicted grasp pose, or guide toward the parallel mode) when the neighbour gap < ~3 cm. Because the policy already
+  puts ~60% mass on that mode, this should be reachable at inference time — a test of "steering suffices when the
+  needed behaviour is in support". Queued as next steering arm after the tower levels.
+- Caveat: 5 levels x 3 arms = many tests at n=40; only the 2 mm bon and 5 mm adapt effects survive a loose
+  correction. Within-condition noise is large (sw_adj01 none 0.73 vs probe 0.48 skill1 on the same scenes).
