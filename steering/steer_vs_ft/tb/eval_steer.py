@@ -89,8 +89,11 @@ def steer_geometry(env_indices):
     boxes = np.zeros((B, K, 10), np.float32)
     prot = np.zeros((B, K), np.float32)
     att = np.zeros((B, 10), np.float32)
+    tgt = np.full((B,), -1, np.int64)
     for r, i in enumerate(env_indices):
         cmd = mon._cmd[i]
+        if cmd is not None and cmd[0] == "pick" and cmd[1] in names:
+            tgt[r] = names.index(cmd[1])
         free = set(mon._targets[i])
         if cmd is not None and cmd[0] == "place" and cmd[2]:
             free.add(cmd[2])  # placing on it is intended contact
@@ -112,6 +115,7 @@ def steer_geometry(env_indices):
             att[r, :3] = _rot(eqc, pos[i, k] - ep[i])
             att[r, 3:6] = _block_half(env, i, cmd[1])
             att[r, 6:] = _quat_mul(eqc, quat[i, k])
+    _STATE["steer_target"] = tgt  # sent only with STEER_TARGET=1 (grasp-mode steering; older servers reject unknown keys)
     return boxes, prot, att
 
 
@@ -145,6 +149,8 @@ def install_hook():
             out["steer_boxes"], out["steer_protected"], out["steer_attached"] = geo
             out["steer_env_ids"] = np.asarray(env_indices, np.int64)
             out["steer_episode_ids"] = np.asarray(_episode_ids(env_indices), np.int64)
+            if os.environ.get("STEER_TARGET", "0") == "1":
+                out["steer_target"] = _STATE["steer_target"]
         return out
 
     M.ManiflowObsTransform.transform = transform

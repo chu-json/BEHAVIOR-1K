@@ -31,7 +31,7 @@ from cost import ChunkCost  # noqa: E402
 from toyblocks.serving import serve_maniflow_policy as smp  # noqa: E402
 from toyblocks.serving.policy_server import PolicyServer  # noqa: E402
 
-STEER_KEYS = ("steer_boxes", "steer_protected", "steer_attached", "steer_env_ids", "steer_episode_ids")
+STEER_KEYS = ("steer_boxes", "steer_protected", "steer_attached", "steer_env_ids", "steer_episode_ids", "steer_target")
 
 
 @dataclasses.dataclass
@@ -40,6 +40,11 @@ class SteerCfg:
     n_samples: int = 8  # probe / bon: samples drawn per call (bon = best-of-N SELECTION baseline, not steering)
     risk_thresh: float = 0.0  # adaptive: guide only envs whose unguided chunk has min_clear < this (m)
     escalate_calls: int = 0  # adaptive: after a risky call, keep guiding that episode for this many further calls
+    mode_w: float = 0.0  # adaptive: >0 adds a grasp-MODE term (needs steer_target): when the pick target has a
+    #   protected neighbour within mode_gap (edge gap, m) at its height and the predicted grasp closes toward it
+    #   (angle < mode_ang deg), gate guidance on and push the closing axis toward parallel to the neighbour face
+    mode_gap: float = 0.03
+    mode_ang: float = 45.0
     guide_scale: float = 1.0  # step size on the normalized action per unit (clipped) gradient
     guide_from_step: int = 0  # first Euler step (0..N-1) where guidance is applied
     guide_clip: float = 0.05  # max |delta| per element per Euler step (normalized units)
@@ -70,6 +75,7 @@ class SteeredAdapter(smp.ManiFlowInferAdapter):
         self._log = open(cfg.log, "a") if cfg.log else None
         self._ncall = 0
         self._guide_mask = None  # (B,) bool: which envs get guidance in the current sampler pass
+        self._use_mode = False
         self._force_x0 = None  # reuse this initial noise (adaptive re-sampling from the same x0)
         self._last_x0 = None
         self._ep_ids: list = []
@@ -92,6 +98,42 @@ class SteeredAdapter(smp.ManiFlowInferAdapter):
         grip = x[:, :h, 7].float() > 0.5
         out = self.cost.penetration(q, grip, c["boxes"], c["protected"], attached=c.get("attached"))
         return out["pen_sum"], out
+
+    def _mode_cost(self, x: torch.Tensor, ctx: dict | None = None):
+        """Grasp-mode term. Returns cost (B,), grasp angle at the closest approach (deg, 0 = closing toward the
+        neighbour, 90 = parallel to its face), active (B,) = target with a near neighbour, approach (B,) = the chunk
+        comes within 5 cm (xy) of the target."""
+        c = ctx or self._ctx
+        B, dev = x.shape[0], x.device
+        zero = torch.zeros(B, device=dev)
+        if c is None or "target" not in c:
+            return zero, zero + 90.0, zero.bool(), zero.bool()
+        q = self._denorm_arm(x[:, : self.cfg.horizon])
+        G = self.cost.fk.link_pose("robotiq_arg2f_base_link", q)  # (B, T, 4, 4)
+        bx, prot, tgt = c["boxes"], c["protected"], c["target"]
+        ti = tgt.clamp(min=0)
+        ar = torch.arange(B, device=dev)
+        tc, th = bx[ar, ti, :3], bx[ar, ti, 3:6]  # (B, 3)
+        d = (bx[..., :2] - tc[:, None, :2]).norm(dim=-1)  # (B, K)
+        live = prot & ((bx[..., 2] - tc[:, None, 2]).abs() < 2 * th[:, None, 2])
+        live[ar, ti] = False
+        gap = d - th[:, None, 0] - bx[..., 3]  # edge gap along the centre line (axis-aligned cube approx.)
+        gap = torch.where(live, gap, torch.full_like(gap, 1e3))
+        kn = gap.argmin(1)
+        active = (tgt >= 0) & (gap[ar, kn] < self.cfg.mode_gap)
+        v = bx[ar, kn, :2] - tc[:, :2]
+        v = v / v.norm(dim=-1, keepdim=True).clamp(min=1e-6)
+        a = G[..., :2, 0]
+        a = a / a.norm(dim=-1, keepdim=True).clamp(min=1e-6)  # (B, T, 2) closing axis in xy
+        cos = (a * v[:, None]).sum(-1).abs()
+        sin = (a[..., 0] * v[:, None, 1] - a[..., 1] * v[:, None, 0]).abs()
+        th_ = torch.atan2(sin, cos)  # (B, T) 0..pi/2
+        dxy = (G[..., :2, 3] - tc[:, None, :2]).norm(dim=-1)
+        w = torch.sigmoid((0.06 - dxy) / 0.01)
+        cost = (w * (torch.pi / 2 - th_) ** 2).sum(1) / w.sum(1).clamp(min=1e-3)
+        cost = cost * active.float()
+        ang = torch.rad2deg(th_[ar, dxy.argmin(1)])
+        return cost, ang, active, dxy.min(1).values < 0.05
 
     # ---------- guided sampler ----------
     def _sample_ode_guided(self, x0=None, N=None, **model_kwargs):
@@ -118,6 +160,8 @@ class SteeredAdapter(smp.ManiFlowInferAdapter):
                 with torch.enable_grad(), torch.autocast("cuda", enabled=False):
                     x1 = (x + (1 - t[i]) * v).float().detach().requires_grad_(True)
                     cost, _ = self._chunk_cost(x1)
+                    if self._use_mode:
+                        cost = cost + self.cfg.mode_w * self._mode_cost(x1)[0]
                     (g,) = torch.autograd.grad(cost.sum(), x1)
                 step = (-self.cfg.guide_scale * g).clamp(-self.cfg.guide_clip, self.cfg.guide_clip)
                 step[..., 7:] = 0  # never steer gripper / play mode through geometry
@@ -172,6 +216,7 @@ class SteeredAdapter(smp.ManiFlowInferAdapter):
 
     def _predict_action(self, obs_dict):
         self._guide_disp = None
+        self._use_mode = False
         mode = self.cfg.mode
         extra = {}
         if self._ctx is None:
@@ -208,11 +253,21 @@ class SteeredAdapter(smp.ManiFlowInferAdapter):
                     self._escalate[e] = self.cfg.escalate_calls if r else max(0, self._escalate.get(e, 0) - 1)
                 extra["held"] = (held & ~risky).tolist()
                 risky = risky | held
+            if self.cfg.mode_w > 0 and "target" in self._ctx:
+                with torch.no_grad(), torch.autocast("cuda", enabled=False):
+                    _, ang0, act0, appr0 = self._mode_cost(x.float())
+                bad = act0 & appr0 & (ang0 < self.cfg.mode_ang)
+                extra.update({"mode_bad": bad.tolist(), "pre_ang": ang0.tolist(), "mode_active": act0.tolist()})
+                risky = risky | bad
+                self._use_mode = True
             extra.update({"risky": risky.tolist(), "pre_min_clear": out0["min_clear"].tolist()})
             if bool(risky.any()):  # re-sample from the SAME noise, guidance only on the risky envs
                 self._force_x0, self._guide_mask = self._last_x0, risky
                 x2 = self._orig_predict(obs_dict)["action_pred"]
                 self._force_x0, self._guide_mask = None, None
+                if self._use_mode:
+                    with torch.no_grad(), torch.autocast("cuda", enabled=False):
+                        extra["post_ang"] = self._mode_cost(x2.float())[1].tolist()
                 x = torch.where(risky.view(-1, 1, 1), x2, x)
                 if "trajopt" in mode:
                     xt = self._trajopt(x)
@@ -246,6 +301,8 @@ class SteeredAdapter(smp.ManiFlowInferAdapter):
             if "steer_attached" in obs:
                 self._ctx["attached"] = torch.as_tensor(np.asarray(obs["steer_attached"]), device=dev,
                                                         dtype=torch.float32)
+            if "steer_target" in obs:
+                self._ctx["target"] = torch.as_tensor(np.asarray(obs["steer_target"]), device=dev, dtype=torch.long)
             env_ids = np.asarray(obs.get("steer_env_ids", [])).tolist()
             ep_ids = np.asarray(obs.get("steer_episode_ids", [])).tolist()
         else:

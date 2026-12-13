@@ -201,3 +201,16 @@
   needed behaviour is in support". Queued as next steering arm after the tower levels.
 - Caveat: 5 levels x 3 arms = many tests at n=40; only the 2 mm bon and 5 mm adapt effects survive a loose
   correction. Within-condition noise is large (sw_adj01 none 0.73 vs probe 0.48 skill1 on the same scenes).
+
+## 2026-12-13 05:30 — grasp-mode steering arm (implemented, queued as tb-day6)
+
+- steer_server `mode_w` (adaptive only): the client sends the current pick target (`STEER_TARGET=1`). If the target
+  has a protected neighbour at its height within 3 cm edge gap and the predicted chunk approaches the target with the
+  closing axis < 45 deg from the neighbour direction, the env is gated on (in addition to the clearance gate) and
+  the guidance cost adds mode_w * (pi/2 - angle)^2, weighted to steps within ~6 cm of the target. Still guidance on
+  the policy's own denoising from the same noise — not sample selection.
+- Offline (real policy, synthetic boxes): predicted grasp angle 9-15 deg -> 76-89 deg at mode_w 0.3-1; at 1.0 some
+  rotated chunks cut into the neighbour (min_clear < 0), so 0.3 is used.
+- Queue (after the tower levels): gap 2/5/10/20 mm, paired with the sw_adj*_adapt / g2_adj_adapt runs (only the
+  mode term differs). Prediction if "in-support behaviour is steerable": parallel share up from ~0.65 to >0.85 and
+  skill1 up at 2-5 mm; little change at 20 mm.
