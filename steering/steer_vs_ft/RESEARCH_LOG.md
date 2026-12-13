@@ -222,3 +222,15 @@
   parallel (15->59, 1->69, 28->81 deg), others rotated away (62->3, 90->23). Predicted angle moved only to a median 47.
 - Alternative explanation: the mode gate simply turns clearance guidance on in more near-neighbour calls (risky 10%
   vs ~5% of calls). Ablation queued (tb-day7): same gate, mode cost ~0 (mode_w 1e-6), at 2 and 5 mm.
+
+## 2026-12-13 10:45 — grasp-mode result + ablation
+
+- Gate-only ablation matches plain adaptive -> extra gating is NOT the explanation at 2 mm. Pooled over 4 gap levels
+  (n=160) grasp-mode adds +10.6 skill1 over plain adaptive (CI [+0.6,+21], p=0.07) and +17.8 over frozen (p<1e-4);
+  no extra whole-task gain over adaptive. Parallel share rises at 5-20 mm; at 2 mm it does not, yet success rises —
+  mechanism at 2 mm still unclear (possibly smaller in-place rotations that change finger clearance without crossing
+  45 deg). Single runs per arm; a repeat of gmode at 2 and 5 mm would firm this up.
+- Implication for the main question: a failure that looks like it needs a "different behaviour" (rotate grasp) is
+  partly fixable by steering when the policy already puts mass on that behaviour (~60% here). Next contrast: a
+  case where the needed behaviour has ~0 support (e.g. push neighbour aside, regrasp) — that is where fine-tuning
+  should be necessary.
