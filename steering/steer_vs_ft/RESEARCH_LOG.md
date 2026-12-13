@@ -168,3 +168,8 @@
   Unsteered knock ep 3: fingers clip an ORIGINAL nearby block (block_blue), not the inserted neighbour; the policy
   approaches from an unusual side. New grasp logging works (grip_vs_nb 87 deg at that knock).
   10-ep video runs: adj none 7/10 task vs guide 2/10 (6 timeouts) - consistent with the stall story.
+- 17:40 Stage-aware always-on guidance: fixes the first-pick stall on clean scenes (skill1 -15 -> -2 pts) but the
+  whole task is still not better (-14 pts) and clean knocks come back (6/30); on the perturbed families no gain at
+  all. So the always-on failure is not just one fixable rule conflict: any persistent modification of a competent
+  policy's chunks costs competence somewhere (later skills, place approach). Strengthens the core claim:
+  minimal / risk-gated intervention > hand-engineered always-on steering, even with stage-aware fixes.
