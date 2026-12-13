@@ -214,3 +214,11 @@
 - Queue (after the tower levels): gap 2/5/10/20 mm, paired with the sw_adj*_adapt / g2_adj_adapt runs (only the
   mode term differs). Prediction if "in-support behaviour is steerable": parallel share up from ~0.65 to >0.85 and
   skill1 up at 2-5 mm; little change at 20 mm.
+
+## 2026-12-13 08:50 — grasp-mode 2 mm: success up, but not via rotation (yet)
+
+- sw_adj002_gmode skill1 +22.5 vs frozen (p=0.01), +17.5 vs plain adaptive (n.s.). On the 26 episodes where the mode
+  gate fired: skill1 0.42 -> 0.65, but executed first-pick parallel share 0.54 -> 0.50; some grasps rotated toward
+  parallel (15->59, 1->69, 28->81 deg), others rotated away (62->3, 90->23). Predicted angle moved only to a median 47.
+- Alternative explanation: the mode gate simply turns clearance guidance on in more near-neighbour calls (risky 10%
+  vs ~5% of calls). Ablation queued (tb-day7): same gate, mode cost ~0 (mode_w 1e-6), at 2 and 5 mm.
