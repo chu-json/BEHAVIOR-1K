@@ -234,3 +234,13 @@
   partly fixable by steering when the policy already puts mass on that behaviour (~60% here). Next contrast: a
   case where the needed behaviour has ~0 support (e.g. push neighbour aside, regrasp) — that is where fine-tuning
   should be necessary.
+
+## 2026-12-13 12:15 — repeats shrink the grasp-mode effect
+
+- With a second run of each arm at 2 and 5 mm, grasp-mode minus clearance-only guidance is +7.5 skill1 pooled
+  (p=0.25): 2 mm +13.8 (p=0.11, gmode replicated at 0.62 but adapt rose to 0.53 in its repeat), 5 mm +1. The
+  earlier pooled "+10.6, p=0.07" leaned on single noisy runs — another instance of run-to-run noise of ~10-25 pts
+  per arm at n=40. Treat grasp-mode as "no better than clearance-only guidance, possibly helps at the narrowest gap".
+- What stands: inference-time gating (either form) beats frozen by 13-21 skill1 points at narrow gaps, consistently.
+- Lesson for the design: single runs per arm are not enough to compare two steering variants (differences ~10 pts);
+  arm-vs-arm comparisons need >=2 repeats per arm or ~120 scenes.
