@@ -201,6 +201,26 @@ def main():
         for an, a in DOSE:
             d = dose(f"g2_{f}_{a}")
             fx_dose += fxrow(an, f"guides {100 * d:.0f}% of decisions" if d is not None else "", pm(bases, R[f"g2_{f}_{a}"], "skill1"))
+    SW = [("Neighbour gap 2 mm", "sw_adj002"), ("Neighbour gap 5 mm", "g2_adj"), ("Neighbour gap 10 mm", "sw_adj01"),
+          ("Neighbour gap 20 mm", "sw_adj02"), ("Neighbour gap 40 mm", "sw_adj04"), ("Tower, 1 block", "sw_tow1"),
+          ("Tower, 2 blocks", "g2_tow"), ("Tower, 3 blocks", "sw_tow3")]
+    A.METRIC = "skill1"
+    fx_sweep = ""
+    for lab, pre in SW:
+        bases = [load(f"{pre}_none"), load(f"{pre}_probe")]
+        fr = [sum(A.is_ok(r) for r in b.values()) / max(1, len(b)) for b in bases]
+        fx_sweep += f'<div class="fxgroup">{lab} · steering off {sum(fr) / 2:.2f}</div>'
+        fx_sweep += fxrow("Risk-gated guidance", "", pm(bases, load(f"{pre}_adapt"), "skill1"))
+        fx_sweep += fxrow("Best-of-8 (baseline)", "", pm(bases, load(f"{pre}_bon"), "skill1"))
+    fx_gm = ""
+    for lab, pre in SW[:4]:
+        bases = [load(f"{pre}_none"), load(f"{pre}_probe")]
+        fx_gm += f'<div class="fxgroup">{lab}</div>'
+        fx_gm += fxrow("Risk-gated guidance", "clearance only", pm(bases, load(f"{pre}_adapt"), "skill1"))
+        if (A.RUNS / f"{pre}_gate").exists():
+            fx_gm += fxrow("Same gate, no rotation term", "ablation", pm(bases, load(f"{pre}_gate"), "skill1"))
+        fx_gm += fxrow("Grasp-mode guidance", "gate + rotate toward parallel", pm(bases, load(f"{pre}_gmode"), "skill1"))
+    A.METRIC = "task"
     FAM = [("Neighbour 5 mm from target", "adj", 40), ("Two-block tower near the path", "tow", 29)]
     ARMS = [("Risk-gated guidance", "adapt", "guides only chunks predicted to collide"),
             ("Always-on guidance", "guide", "cost gradient at every sampler step"),
@@ -261,6 +281,8 @@ def main():
     <div><div class="date">Dec 12 05:00</div><div class="what">Frozen policy on perturbed scenes</div></div>
     <div><div class="date">Dec 12 11:40</div><div class="what">Generator bug found, reruns</div></div>
     <div><div class="date">Dec 12 15:05</div><div class="what">Risk-gated guidance works</div></div>
+    <div><div class="date">Dec 13 08:15</div><div class="what">Difficulty sweep done</div></div>
+    <div><div class="date">Dec 13 10:45</div><div class="what">Grasp-mode steering</div></div>
   </div>
 </header>
 
@@ -393,9 +415,41 @@ def main():
       <tr><td>Tower: knocks seen within 1 cm</td><td class="n">8/11</td></tr>
       <tr><td>Tower: near misses (1.1–1.7 cm)</td><td class="n">3/11</td></tr></tbody></table>
       <p class="legend">The checker is about 1 cm optimistic, and one tower knock was indirect: the carried block pushed one block into another.</p></div>
-    <div class="panel"><h3>What this implies</h3><p>A collision-free grasp beside a 5 mm gap needs the fingers turned 90°, which is a large change and outside what the policy samples. That is a "different grasp" case in the feasibility taxonomy. The gap sweep that runs next (2 to 40 mm) should show where selection stops working, then guidance, and where fine-tuning or a grasp-level change becomes necessary.</p></div>
+    <div class="panel"><h3>What this implies</h3><p>A collision-free grasp beside a 5 mm gap needs the fingers closing parallel to the neighbour's face, a 90° change from closing toward it. That is a "different grasp" case in the feasibility taxonomy. I first assumed this was outside what the policy samples; the logging in Chapter 8 shows it is not (the policy already picks the parallel grasp about 60% of the time).</p></div>
   </div>
   <p class="takeaway warn">Episodes the checker never flagged still fail about 35% of the time. Those failures aren't geometric, and local collision steering won't fix them.</p>
+</section>
+
+<section>
+  <div class="sec-head"><div class="num">Chapter 7 · Dec 12 23:00 – Dec 13 08:15</div>
+  <h2>Steering pays where the frozen policy struggles</h2>
+  <p>A difficulty sweep: the neighbour's gap from 2 to 40 mm, and the tower on the path from 1 to 3 blocks high. Each level has two steering-off runs, risk-gated guidance and best-of-8, on the same 29 to 44 scenes.</p></div>
+  <div class="panel"><h3>First pick-and-place success: change vs steering off, by difficulty</h3><div class="fx">{fx_sweep}</div>
+  <p class="legend">Same axis as the headline (−50 to +50 points). Neighbour 5 mm and tower 2 are the earlier runs. Many tests at n = 29–44: read single green dots with care; the trend across levels is the result.</p></div>
+  <div class="cols">
+    <div class="panel"><h3>Prediction that failed</h3><p>I expected best-of-8 to stop working first as the gap narrowed. It does the opposite: +25 points at 2 mm (p = 0.01) and nothing at 40 mm. Even at 2 mm about half the policy's draws avoid penetration, so there is something to select.</p></div>
+    <div class="panel"><h3>Noise is large</h3><p>Two steering-off runs on the same 40 scenes differed by up to 25 points (gap 10 mm). Scene identity explains little of the outcome (between-scene share 0–0.28 for neighbour levels): most failures are run-to-run, which is what online gating can reach.</p></div>
+  </div>
+  <p class="takeaway">The gains track headroom: about zero where the frozen policy succeeds more than 80% (tower 1, gap 40 mm) and up to +27 points where it is near 50% (tower 3). Hard scenes are not by themselves evidence that fine-tuning is needed; what matters is whether the needed behaviour is already among the policy's samples.</p>
+</section>
+
+<section>
+  <div class="sec-head"><div class="num">Chapter 8 · Dec 13 05:30–10:45</div>
+  <h2>Steering the grasp, not just the clearance</h2>
+  <p>New logging of the executed grasp showed that the policy's grasps are bimodal: fingers closing <b>parallel</b> to the neighbour's face, or <b>toward</b> it. It picks parallel about 60% of the time at every gap. Parallel wins at narrow gaps (2 mm: 0.47 vs 0.30) and the advantage disappears by 40 mm (0.67 vs 0.76), as the geometry predicts. Neither clearance guidance nor best-of-8 changed this split.</p>
+  <p><b>Grasp-mode guidance</b> adds a second trigger and cost: if the target has a neighbour within 3 cm and the predicted grasp closes toward it, re-sample with guidance that also turns the closing axis toward parallel. An <b>ablation</b> keeps the extra trigger but drops the rotation term, to separate "guide more often" from "rotate".</p></div>
+  <div class="panel"><h3>First pick-and-place success: change vs steering off</h3><div class="fx">{fx_gm}</div>
+  <p class="legend">Pooled over the four gaps (160 paired scenes): grasp-mode guidance +18 points vs steering off (p &lt; 0.001) and +11 [+1, +21] vs clearance-only guidance (p = 0.07). No extra whole-task gain over clearance-only guidance. Decision latency about 1.0 s vs 0.37 s.</p></div>
+  <div class="cols">
+    <div class="panel"><h3>Did the grasp actually turn?</h3><table><tbody>
+      <tr><td>Gap 2 mm: parallel share</td><td class="n">0.65 → 0.68</td></tr>
+      <tr><td>Gap 5 mm</td><td class="n">0.62 → 0.82</td></tr>
+      <tr><td>Gap 10 mm</td><td class="n">0.62 → 0.75</td></tr>
+      <tr><td>Gap 20 mm</td><td class="n">0.68 → 0.85</td></tr></tbody></table>
+      <p class="legend">Executed first pick, clearance-only guidance → grasp-mode guidance.</p></div>
+    <div class="panel"><h3>Reading</h3><p>At 5–20 mm the grasp turns and success rises. At 2 mm success rises but the grasp barely turns, so the mechanism there is unclear. The ablation matched clearance-only guidance, so "guiding more often" doesn't explain the gain. One run per arm: a repeat at 2 and 5 mm would settle it.</p></div>
+  </div>
+  <p class="takeaway">A failure that looks like it needs a different behaviour (a rotated grasp) is partly fixable at inference time, because the policy already puts most of its mass on that behaviour. The contrast to test next is a needed behaviour with almost no support (push the neighbour aside, regrasp), where fine-tuning should be necessary.</p>
 </section>
 
 <section>
@@ -415,12 +469,13 @@ def main():
     <li><span><span class="tag ok">done</span></span><span><b>Videos</b>: always-on guidance hovers beside a protected support block; stage-aware fix removes it but brings no net gain.</span></li>
     <li><span><span class="tag ok">done</span></span><span><b>Dose-response</b>: success peaks at the risk-gated dose (5–6% of decisions).</span></li>
     <li><span><span class="tag ok">done</span></span><span><b>Second platform prepared</b>: LIBERO + pi0.5 installed and checked on CPU; GPU checks after the sweep.</span></li>
-    <li><span><span class="tag wait">queued</span></span><span><b>Difficulty sweep</b>: gap 2/10/20/40 mm and tower height 1/3 × off, probe, risk-gated, best-of-8 (about 8 GPU hours).</span></li>
+    <li><span><span class="tag ok">done</span></span><span><b>Difficulty sweep</b>: gains track headroom (0 at easy levels, up to +27 points at tower 3); best-of-8 helps most at the narrowest gap.</span></li>
+    <li><span><span class="tag part">promising</span></span><span><b>Grasp-mode guidance</b>: +11 points over clearance-only guidance pooled (p = 0.07); ablation rules out "more gating"; repeat runs needed.</span></li>
     
     <li><span><span class="tag wait">next</span></span><span><b>Fine-tune arm</b>: capture perturbed scenes, generate expert demos, train from the released checkpoint, measure retention on clean scenes.</span></li>
   </ul></div>
   <div class="panel"><h3>What comes next</h3><ul class="plain">
-    <li>Where along the difficulty sweep does each method stop working, and does the scene-determined share of failures grow with difficulty? If it does, the right intervention can be chosen before deployment.</li>
+    <li>Repeat grasp-mode runs at 2 and 5 mm; then a scene family whose needed behaviour has almost no support in the policy (push aside / regrasp), the case where steering should fail and fine-tuning should be needed.</li>
     <li>Fine-tune on perturbed scenes and compare against the best steering arm on the same episodes, plus retention on clean ones.</li>
     <li>Rollout clips for the next update (these runs did not record video).</li>
   </ul></div>
