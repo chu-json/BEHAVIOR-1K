@@ -173,3 +173,10 @@
   all. So the always-on failure is not just one fixable rule conflict: any persistent modification of a competent
   policy's chunks costs competence somewhere (later skills, place approach). Strengthens the core claim:
   minimal / risk-gated intervention > hand-engineered always-on steering, even with stage-aware fixes.
+- 20:05 Day 4 done. Dose-response: the more often we steer, the fewer knocks but the more competence lost. A 1.5 cm
+  gate (guides ~9.5% of calls instead of ~5.5%) still cuts knocks (adj -25 pts) but loses success (-7.5 skill1).
+  Hysteresis (keep guiding 3 calls after a risky one) is about equal to the plain gate (adj skill1 +20, tower
+  knocks -29 p=0.001) - no clear gain from escalation. Best operating point = intervene on the ~5% of chunks the
+  checker says penetrate, nothing more. Clean scenes: no arm moves success (little headroom, ~1% of calls risky).
+  Writing this up as the "minimal intervention" result: success vs intervention dose is non-monotone, peaking at
+  the risk-gated dose; knock reduction saturates early.
