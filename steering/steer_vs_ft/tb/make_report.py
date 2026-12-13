@@ -182,7 +182,25 @@ def main():
     R = {k: load(k) for k in ["gateA_official", "gateA_none", "g2_ontop_none", "g2_adj_none", "g2_adj_probe",
                               "g2_tow_none", "g2_tow_probe", "clean_guide", "clean_gt", "g2_adj_guide", "g2_adj_adapt",
                               "g2_adj_bon", "g2_tow_guide", "g2_tow_adapt", "g2_tow_bon", "g2_ontop_prot",
-                              "gateA_official_r2", "gateA_none_r2", "gateA_official_r3", "gateA_none_r3"]}
+                              "gateA_official_r2", "gateA_none_r2", "gateA_official_r3", "gateA_none_r3",
+                              "g2_adj_adaptm", "g2_adj_adapte", "g2_tow_adaptm", "g2_tow_adapte", "g2_adj_guidesa",
+                              "g2_tow_guidesa", "clean_guidesa"]}
+    def dose(run):
+        f = A.RUNS / run / "steer.jsonl"
+        if not f.exists():
+            return None
+        L = [json.loads(x) for x in open(f)]
+        n = sum(len(e["env"]) for e in L)
+        return sum(sum(e["risky"]) for e in L) / n if L and "risky" in L[0] else 1.0
+    DOSE = [("Risk-gated", "adapt"), ("Risk-gated + hold 3 calls", "adapte"), ("Gate at 1.5 cm margin", "adaptm"),
+            ("Always-on", "guide"), ("Always-on, stage-aware", "guidesa")]
+    fx_dose = ""
+    for fl, f, _ in [("Neighbour 5 mm", "adj", 0), ("Tower", "tow", 0)]:
+        bases = [R[f"g2_{f}_none"], R[f"g2_{f}_probe"]]
+        fx_dose += f'<div class="fxgroup">{fl}</div>'
+        for an, a in DOSE:
+            d = dose(f"g2_{f}_{a}")
+            fx_dose += fxrow(an, f"guides {100 * d:.0f}% of decisions" if d is not None else "", pm(bases, R[f"g2_{f}_{a}"], "skill1"))
     FAM = [("Neighbour 5 mm from target", "adj", 40), ("Two-block tower near the path", "tow", 29)]
     ARMS = [("Risk-gated guidance", "adapt", "guides only chunks predicted to collide"),
             ("Always-on guidance", "guide", "cost gradient at every sampler step"),
@@ -357,6 +375,15 @@ def main():
 </section>
 
 <section>
+  <div class="sec-head"><div class="num">Chapter 5b · Dec 12 20:05</div>
+  <h2>Steering more often costs success</h2>
+  <p>Same guidance, applied more or less often. A looser trigger (1.5 cm margin) guides about 10% of decisions instead of 5–6%. Holding guidance for 3 more decisions after a risky one adds about 3.5%. Always-on guides all of them; the stage-aware version unprotects the block under a pick target, which removed the hovering stall seen in the videos.</p></div>
+  <div class="panel"><h3>First pick-and-place success: change vs steering off</h3><div class="fx">{fx_dose}</div>
+  <p class="legend">Same scenes and baselines as the headline. Knocks fall in every arm (17–33 points); success does not.</p></div>
+  <p class="takeaway">Knock reduction saturates at a few percent of decisions guided, and success peaks there. Beyond that, each extra intervention costs some of the policy's own competence: in later picks, in the approach to a place, or as hovering. The stage-aware fix removes one stall but doesn't turn always-on guidance into a gain.</p>
+</section>
+
+<section>
   <div class="sec-head"><div class="num">Chapter 6 · Dec 12 12:40–15:10</div>
   <h2>What actually touches the neighbour, and does the checker see it?</h2>
   <p>I logged the robot's executed joints and finger opening every 5 control steps and ran the same collision checker on them. Next to the 5 mm neighbour, <b>14 of 16 knocks</b> were the open inner fingers descending into the gap; the other 2 were the carried block. In tower scenes, fingers caused 8 of 11 and the carried block 3. The arm links never caused one.</p></div>
@@ -384,7 +411,10 @@ def main():
     <li><span><span class="tag part">mixed</span></span><span><b>Steering on clean scenes</b>: fewer knocks (6 → 2), same success.</span></li>
     <li><span><span class="tag ok">done</span></span><span><b>Steering arms</b> on neighbour and tower scenes: risk-gated guidance +17 points first pick-and-place in both; best-of-8 +22 whole task on towers.</span></li>
     <li><span><span class="tag ok">done</span></span><span><b>Checker validated on executed motion</b>: 24/27 knocks seen within 1 cm; fingers cause most.</span></li>
-    <li><span><span class="tag wait">running</span></span><span><b>On-top scenes, protected run, rollout videos</b>, then stage-aware guidance on clean scenes.</span></li>
+    <li><span><span class="tag ok">done</span></span><span><b>On-top scenes</b>: movable 17/30 whole task; protected blocker: planner abstains 30/30.</span></li>
+    <li><span><span class="tag ok">done</span></span><span><b>Videos</b>: always-on guidance hovers beside a protected support block; stage-aware fix removes it but brings no net gain.</span></li>
+    <li><span><span class="tag ok">done</span></span><span><b>Dose-response</b>: success peaks at the risk-gated dose (5–6% of decisions).</span></li>
+    <li><span><span class="tag ok">done</span></span><span><b>Second platform prepared</b>: LIBERO + pi0.5 installed and checked on CPU; GPU checks after the sweep.</span></li>
     <li><span><span class="tag wait">queued</span></span><span><b>Difficulty sweep</b>: gap 2/10/20/40 mm and tower height 1/3 × off, probe, risk-gated, best-of-8 (about 8 GPU hours).</span></li>
     
     <li><span><span class="tag wait">next</span></span><span><b>Fine-tune arm</b>: capture perturbed scenes, generate expert demos, train from the released checkpoint, measure retention on clean scenes.</span></li>

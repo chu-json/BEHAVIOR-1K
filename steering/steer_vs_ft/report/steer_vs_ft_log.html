@@ -154,7 +154,7 @@ code{font-family:var(--mono);font-size:13px}
     <thead><tr><th>Scene</th><th>Success</th><th>Knocked a block</th><th>vs clean, same episodes</th><th>Where it fails</th></tr></thead>
     <tbody>
       <tr><td>Clean</td><td class="n">19/30</td><td class="n">6/30</td><td class="n">–</td><td>placing onto a stack</td></tr>
-      <tr><td>On top (planner moves it)</td><td class="n">0/0</td><td class="n">–</td><td class="n">–</td><td>rerun</td></tr>
+      <tr><td>On top (planner moves it)</td><td class="n">17/30</td><td class="n">9/30</td><td class="n">+5 / −7 of 30, p = 0.77</td><td>rerun</td></tr>
       <tr><td>Adjacent 5 mm</td><td class="n">14/40</td><td class="n">18/40</td><td class="n">+2 / −6 of 20, p = 0.29</td><td>rerun</td></tr>
       <tr><td>Tower on path</td><td class="n">15/29</td><td class="n">11/29</td><td class="n">+2 / −3 of 11, p = 1.00</td><td>rerun</td></tr>
     </tbody></table>
@@ -180,7 +180,7 @@ code{font-family:var(--mono);font-size:13px}
       <tr><td>On top, movable</td><td class="n">30/30 feasible</td></tr>
       <tr><td>On top, protected</td><td class="n">0/30 → abstain</td></tr>
       <tr><td>Adjacent / tower, either</td><td class="n">all feasible</td></tr></tbody></table></div>
-    <div class="panel"><h3>Executed anyway (protected run)</h3><p>Run queued tonight.</p></div>
+    <div class="panel"><h3>Executed anyway (protected run)</h3><p>30 episodes logged as should-abstain; 17/30 tasks finished by moving a protected block.</p></div>
   </div>
   <p class="takeaway">The decision itself (abstain) is trivial for a planner that knows the rule. The hard part is that a low-level policy has no such channel: it will move the blocker if asked to pick under it.</p>
 </section>
@@ -202,6 +202,15 @@ code{font-family:var(--mono);font-size:13px}
     <div class="panel"><h3>Selection vs guidance</h3><p>When the executed chunk was predicted to collide, at least one of 8 draws avoided penetration in about <b>62%</b> (neighbour) and <b>68%</b> (tower) of cases, but only about <b>40%</b> kept a 1 cm margin. Best-of-8's chosen chunk avoided penetration 54% and 74% of the time. Risk-gated guidance cleared <b>92%</b> and <b>85%</b>. Selection can only pick what the policy already samples; guidance gets beyond it.</p></div>
   </div>
   <p class="takeaway">Risk-gated guidance is the only arm that clearly helps first pick-and-place in both scene types. Best-of-8 does best on whole-task success in the tower scenes (+22 points, p = 0.04). Safe samples are about as common there as beside the neighbour, so why selection works better on towers is still open.</p>
+</section>
+
+<section>
+  <div class="sec-head"><div class="num">Chapter 5b · Dec 12 20:05</div>
+  <h2>Steering more often costs success</h2>
+  <p>Same guidance, applied more or less often. A looser trigger (1.5 cm margin) guides about 10% of decisions instead of 5–6%. Holding guidance for 3 more decisions after a risky one adds about 3.5%. Always-on guides all of them; the stage-aware version unprotects the block under a pick target, which removed the hovering stall seen in the videos.</p></div>
+  <div class="panel"><h3>First pick-and-place success: change vs steering off</h3><div class="fx"><div class="fxgroup">Neighbour 5 mm</div><div class="fxrow"><div>Risk-gated<small>guides 6% of decisions</small></div><div class="fxt"><div class="z"></div><div class="ci" style="left:55.0%;width:25.0%"></div><div class="pt up" style="left:67.5%"></div></div><div class="val">+18 pts [+5, +30] p=0.01</div></div><div class="fxrow"><div>Risk-gated + hold 3 calls<small>guides 7% of decisions</small></div><div class="fxt"><div class="z"></div><div class="ci" style="left:53.8%;width:32.5%"></div><div class="pt up" style="left:70.0%"></div></div><div class="val">+20 pts [+4, +36] p=0.04</div></div><div class="fxrow"><div>Gate at 1.5 cm margin<small>guides 9% of decisions</small></div><div class="fxt"><div class="z"></div><div class="ci" style="left:27.5%;width:30.0%"></div><div class="pt ns" style="left:42.5%"></div></div><div class="val">-8 pts [-22, +8] p=0.42</div></div><div class="fxrow"><div>Always-on<small>guides 100% of decisions</small></div><div class="fxt"><div class="z"></div><div class="ci" style="left:38.8%;width:32.5%"></div><div class="pt ns" style="left:55.0%"></div></div><div class="val">+5 pts [-11, +21] p=0.67</div></div><div class="fxrow"><div>Always-on, stage-aware<small>guides 100% of decisions</small></div><div class="fxt"><div class="z"></div><div class="ci" style="left:36.2%;width:32.5%"></div><div class="pt ns" style="left:52.5%"></div></div><div class="val">+2 pts [-14, +19] p=0.89</div></div><div class="fxgroup">Tower</div><div class="fxrow"><div>Risk-gated<small>guides 5% of decisions</small></div><div class="fxt"><div class="z"></div><div class="ci" style="left:51.7%;width:31.0%"></div><div class="pt up" style="left:67.2%"></div></div><div class="val">+17 pts [+2, +33] p=0.06</div></div><div class="fxrow"><div>Risk-gated + hold 3 calls<small>guides 6% of decisions</small></div><div class="fxt"><div class="z"></div><div class="ci" style="left:41.4%;width:32.8%"></div><div class="pt ns" style="left:56.9%"></div></div><div class="val">+7 pts [-9, +24] p=0.55</div></div><div class="fxrow"><div>Gate at 1.5 cm margin<small>guides 10% of decisions</small></div><div class="fxt"><div class="z"></div><div class="ci" style="left:41.4%;width:31.0%"></div><div class="pt ns" style="left:56.9%"></div></div><div class="val">+7 pts [-9, +22] p=0.54</div></div><div class="fxrow"><div>Always-on<small>guides 100% of decisions</small></div><div class="fxt"><div class="z"></div><div class="ci" style="left:39.7%;width:34.5%"></div><div class="pt ns" style="left:56.9%"></div></div><div class="val">+7 pts [-10, +24] p=0.58</div></div><div class="fxrow"><div>Always-on, stage-aware<small>guides 100% of decisions</small></div><div class="fxt"><div class="z"></div><div class="ci" style="left:32.8%;width:32.8%"></div><div class="pt ns" style="left:50.0%"></div></div><div class="val">+0 pts [-17, +16] p=1.00</div></div></div>
+  <p class="legend">Same scenes and baselines as the headline. Knocks fall in every arm (17–33 points); success does not.</p></div>
+  <p class="takeaway">Knock reduction saturates at a few percent of decisions guided, and success peaks there. Beyond that, each extra intervention costs some of the policy's own competence: in later picks, in the approach to a place, or as hovering. The stage-aware fix removes one stall but doesn't turn always-on guidance into a gain.</p>
 </section>
 
 <section>
@@ -232,7 +241,10 @@ code{font-family:var(--mono);font-size:13px}
     <li><span><span class="tag part">mixed</span></span><span><b>Steering on clean scenes</b>: fewer knocks (6 → 2), same success.</span></li>
     <li><span><span class="tag ok">done</span></span><span><b>Steering arms</b> on neighbour and tower scenes: risk-gated guidance +17 points first pick-and-place in both; best-of-8 +22 whole task on towers.</span></li>
     <li><span><span class="tag ok">done</span></span><span><b>Checker validated on executed motion</b>: 24/27 knocks seen within 1 cm; fingers cause most.</span></li>
-    <li><span><span class="tag wait">running</span></span><span><b>On-top scenes, protected run, rollout videos</b>, then stage-aware guidance on clean scenes.</span></li>
+    <li><span><span class="tag ok">done</span></span><span><b>On-top scenes</b>: movable 17/30 whole task; protected blocker: planner abstains 30/30.</span></li>
+    <li><span><span class="tag ok">done</span></span><span><b>Videos</b>: always-on guidance hovers beside a protected support block; stage-aware fix removes it but brings no net gain.</span></li>
+    <li><span><span class="tag ok">done</span></span><span><b>Dose-response</b>: success peaks at the risk-gated dose (5–6% of decisions).</span></li>
+    <li><span><span class="tag ok">done</span></span><span><b>Second platform prepared</b>: LIBERO + pi0.5 installed and checked on CPU; GPU checks after the sweep.</span></li>
     <li><span><span class="tag wait">queued</span></span><span><b>Difficulty sweep</b>: gap 2/10/20/40 mm and tower height 1/3 × off, probe, risk-gated, best-of-8 (about 8 GPU hours).</span></li>
     
     <li><span><span class="tag wait">next</span></span><span><b>Fine-tune arm</b>: capture perturbed scenes, generate expert demos, train from the released checkpoint, measure retention on clean scenes.</span></li>
