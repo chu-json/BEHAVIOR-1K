@@ -180,3 +180,8 @@
   checker says penetrate, nothing more. Clean scenes: no arm moves success (little headroom, ~1% of calls risky).
   Writing this up as the "minimal intervention" result: success vs intervention dose is non-monotone, peaking at
   the risk-gated dose; knock reduction saturates early.
+- 23:10 Smoke screen confirms BASE_POLICY.md: first skill ~0.92 everywhere; whole-task success falls with plan length,
+  faster than independent compounding at 4-5 steps. Implication for the research question: long-horizon tasks
+  have their own "in-distribution" failure budget, separate from clutter. For the fine-tune comparison the clean
+  reference should be short (2-3 step) families, and late-step failures need their own diagnosis (next: per-step
+  success by position and by stack height from skill_success.json).
