@@ -69,7 +69,7 @@ def outcome(r):
         return "SUCCESS", (90, 200, 90)
     fail = next((g for g, s in sg if not s), None)
     why = "knocked a block" if r.get("collision") else "timed out"
-    return f"FAILED: {why}" + (f" during '{fail}'" if fail else "") + f" ({done} steps completed)", (80, 80, 230)
+    return f"FAILED: {why}" + (f" during '{fail}'" if fail else "") + f" ({done} step{'' if done == 1 else 's'} done)", (80, 80, 230)
 
 
 def put(img, txt, xy, scale, col, thick=1):
@@ -93,7 +93,7 @@ def clip(out, run, ep, scene, arm):
     res, rcol = outcome(r)
     task = r["prompt"]
     ff = subprocess.Popen([imageio_ffmpeg.get_ffmpeg_exe(), "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "bgr24",
-                           "-s", f"{W}x{h + 104}", "-r", "25", "-i", "-", "-c:v", "libx264", "-preset", "slow", "-crf", "30",
+                           "-s", f"{W}x{h + 124}", "-r", "25", "-i", "-", "-c:v", "libx264", "-preset", "slow", "-crf", "30",
                            "-pix_fmt", "yuv420p", "-movflags", "+faststart", str(out)], stdin=subprocess.PIPE)
     bar = np.full((22, W, 3), 40, np.uint8)
     for k, s in enumerate(steer):
@@ -104,7 +104,7 @@ def clip(out, run, ep, scene, arm):
         x = int(W * k / T)
         bar[:, max(0, x - 1):x + 2] = (40, 40, 230)
     for t in range(0, T, 2):  # 2x speed
-        img = np.zeros((h + 104, W, 3), np.uint8)
+        img = np.zeros((h + 124, W, 3), np.uint8)
         img[:] = (24, 24, 24)
         put(img, f"{scene}  |  {arm}", (10, 24), 0.62, (255, 255, 255), 1)
         put(img, (task[:110] + "...") if len(task) > 110 else task, (10, 46), 0.42, (200, 200, 200))

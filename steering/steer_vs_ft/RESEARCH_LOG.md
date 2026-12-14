@@ -244,3 +244,12 @@
 - What stands: inference-time gating (either form) beats frozen by 13-21 skill1 points at narrow gaps, consistently.
 - Lesson for the design: single runs per arm are not enough to compare two steering variants (differences ~10 pts);
   arm-vs-arm comparisons need >=2 repeats per arm or ~120 scenes.
+
+## 2026-12-13 17:00 — rollout gallery (report v8)
+
+- User asked (2026-12-13) for annotated example videos of every arm; also authorized pushing to the fork.
+- 10-scene recording runs per arm (vid_*; not used for statistics). The client buffers every frame of a run in RAM:
+  5 envs OOM-killed it at 26 GB on long tower-3 time-outs, 2 envs at a 20 GB cap too; small runs (3-5 eps) work.
+- tb/make_clips.py renders 2x clips with a title band, the outcome, and a timeline (orange = steering changed the
+  chunk, red = knock; frames = control steps, 25 per decision, verified 68 calls x 25 = 1699 frames). 24 clips, 8 MB,
+  published with the report (videos kept out of git; index in report/clips/clips_*.json).

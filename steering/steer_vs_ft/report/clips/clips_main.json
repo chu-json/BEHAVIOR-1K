@@ -1,0 +1,230 @@
+[
+ {
+  "run": "vid_adj_none",
+  "ep": 9,
+  "scene": "Neighbour 5 mm",
+  "arm": "Steering off",
+  "outcome": "FAILED: knocked a block during 'pick block_white' (0 steps done)",
+  "frames": 218,
+  "steered_calls": 0,
+  "calls": 9,
+  "knock_steps": [
+   217
+  ],
+  "file": "vid_adj_none_ep009.mp4"
+ },
+ {
+  "run": "vid_adj_adapt",
+  "ep": 9,
+  "scene": "Neighbour 5 mm",
+  "arm": "Risk-gated guidance",
+  "outcome": "SUCCESS",
+  "frames": 899,
+  "steered_calls": 3,
+  "calls": 36,
+  "knock_steps": [],
+  "file": "vid_adj_adapt_ep009.mp4"
+ },
+ {
+  "run": "vid_adj_gmode",
+  "ep": 9,
+  "scene": "Neighbour 5 mm",
+  "arm": "Grasp-mode guidance",
+  "outcome": "SUCCESS",
+  "frames": 614,
+  "steered_calls": 2,
+  "calls": 25,
+  "knock_steps": [],
+  "file": "vid_adj_gmode_ep009.mp4"
+ },
+ {
+  "run": "vid_adj_guide",
+  "ep": 9,
+  "scene": "Neighbour 5 mm",
+  "arm": "Always-on guidance",
+  "outcome": "FAILED: timed out during 'pick block_white' (0 steps done)",
+  "frames": 1699,
+  "steered_calls": 68,
+  "calls": 68,
+  "knock_steps": [],
+  "file": "vid_adj_guide_ep009.mp4"
+ },
+ {
+  "run": "vid_adj_bon",
+  "ep": 9,
+  "scene": "Neighbour 5 mm",
+  "arm": "Best-of-8 (baseline, not steering)",
+  "outcome": "FAILED: timed out during 'pick block_white' (0 steps done)",
+  "frames": 1699,
+  "steered_calls": 20,
+  "calls": 68,
+  "knock_steps": [],
+  "file": "vid_adj_bon_ep009.mp4"
+ },
+ {
+  "run": "vid_adj_none",
+  "ep": 3,
+  "scene": "Neighbour 5 mm",
+  "arm": "Steering off",
+  "outcome": "FAILED: knocked a block during 'pick block_p' (0 steps done)",
+  "frames": 354,
+  "steered_calls": 0,
+  "calls": 15,
+  "knock_steps": [
+   353
+  ],
+  "file": "vid_adj_none_ep003.mp4"
+ },
+ {
+  "run": "vid_adj_adapt",
+  "ep": 3,
+  "scene": "Neighbour 5 mm",
+  "arm": "Risk-gated guidance",
+  "outcome": "FAILED: knocked a block during 'pick block_p' (0 steps done)",
+  "frames": 384,
+  "steered_calls": 4,
+  "calls": 16,
+  "knock_steps": [
+   383
+  ],
+  "file": "vid_adj_adapt_ep003.mp4"
+ },
+ {
+  "run": "vid_adj_gmode",
+  "ep": 3,
+  "scene": "Neighbour 5 mm",
+  "arm": "Grasp-mode guidance",
+  "outcome": "FAILED: knocked a block during 'place block_p on block_blue' (3 steps done)",
+  "frames": 718,
+  "steered_calls": 7,
+  "calls": 29,
+  "knock_steps": [
+   717
+  ],
+  "file": "vid_adj_gmode_ep003.mp4"
+ },
+ {
+  "run": "vid_adj_guide",
+  "ep": 3,
+  "scene": "Neighbour 5 mm",
+  "arm": "Always-on guidance",
+  "outcome": "FAILED: timed out during 'pick block_p' (0 steps done)",
+  "frames": 1639,
+  "steered_calls": 66,
+  "calls": 66,
+  "knock_steps": [],
+  "file": "vid_adj_guide_ep003.mp4"
+ },
+ {
+  "run": "vid_adj_bon",
+  "ep": 3,
+  "scene": "Neighbour 5 mm",
+  "arm": "Best-of-8 (baseline, not steering)",
+  "outcome": "SUCCESS",
+  "frames": 774,
+  "steered_calls": 0,
+  "calls": 31,
+  "knock_steps": [],
+  "file": "vid_adj_bon_ep003.mp4"
+ },
+ {
+  "run": "vid_adj_none",
+  "ep": 1,
+  "scene": "Neighbour 5 mm",
+  "arm": "Steering off",
+  "outcome": "SUCCESS",
+  "frames": 689,
+  "steered_calls": 0,
+  "calls": 28,
+  "knock_steps": [],
+  "file": "vid_adj_none_ep001.mp4"
+ },
+ {
+  "run": "vid_adj_adapt",
+  "ep": 1,
+  "scene": "Neighbour 5 mm",
+  "arm": "Risk-gated guidance",
+  "outcome": "FAILED: knocked a block during 'pick block_p' (0 steps done)",
+  "frames": 809,
+  "steered_calls": 6,
+  "calls": 33,
+  "knock_steps": [],
+  "file": "vid_adj_adapt_ep001.mp4"
+ },
+ {
+  "run": "vid_adj_gmode",
+  "ep": 1,
+  "scene": "Neighbour 5 mm",
+  "arm": "Grasp-mode guidance",
+  "outcome": "SUCCESS",
+  "frames": 583,
+  "steered_calls": 2,
+  "calls": 23,
+  "knock_steps": [],
+  "file": "vid_adj_gmode_ep001.mp4"
+ },
+ {
+  "run": "vid_tow3_none",
+  "ep": 12,
+  "scene": "Tower of 3 near the path",
+  "arm": "Steering off",
+  "outcome": "FAILED: knocked a block during 'place block_p on block_blue' (1 step done)",
+  "frames": 285,
+  "steered_calls": 0,
+  "calls": 12,
+  "knock_steps": [
+   284
+  ],
+  "file": "vid_tow3_none_ep012.mp4"
+ },
+ {
+  "run": "vid_tow3_adapt",
+  "ep": 12,
+  "scene": "Tower of 3 near the path",
+  "arm": "Risk-gated guidance",
+  "outcome": "SUCCESS",
+  "frames": 649,
+  "steered_calls": 2,
+  "calls": 26,
+  "knock_steps": [],
+  "file": "vid_tow3_adapt_ep012.mp4"
+ },
+ {
+  "run": "vid_tow3_none",
+  "ep": 10,
+  "scene": "Tower of 3 near the path",
+  "arm": "Steering off",
+  "outcome": "FAILED: knocked a block during 'pick block_3' (2 steps done)",
+  "frames": 445,
+  "steered_calls": 0,
+  "calls": 18,
+  "knock_steps": [
+   444
+  ],
+  "file": "vid_tow3_none_ep010.mp4"
+ },
+ {
+  "run": "vid_tow3_adapt",
+  "ep": 10,
+  "scene": "Tower of 3 near the path",
+  "arm": "Risk-gated guidance",
+  "outcome": "FAILED: timed out during 'pick block_3' (2 steps done)",
+  "frames": 1759,
+  "steered_calls": 25,
+  "calls": 71,
+  "knock_steps": [],
+  "file": "vid_tow3_adapt_ep010.mp4"
+ },
+ {
+  "run": "vid_tow3_adapt",
+  "ep": 8,
+  "scene": "Tower of 3 near the path",
+  "arm": "Risk-gated guidance",
+  "outcome": "FAILED: knocked a block during 'pick block_blue' (2 steps done)",
+  "frames": 489,
+  "steered_calls": 5,
+  "calls": 20,
+  "knock_steps": [],
+  "file": "vid_tow3_adapt_ep008.mp4"
+ }
+]

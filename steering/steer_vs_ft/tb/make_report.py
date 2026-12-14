@@ -83,7 +83,74 @@ code{font-family:var(--mono);font-size:13px}
 .fxrow .val{font-family:var(--mono);font-size:12px;text-align:right}
 .fxgroup{font-family:var(--mono);font-size:12px;color:var(--accent);font-weight:600;padding-top:6px}
 @media (max-width:640px){.fxrow{grid-template-columns:minmax(0,1fr) 120px}.fxrow .fxt{grid-column:1/-1;grid-row:2}}
+.gal{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:10px}
+.clip{border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--panel)}
+.clip video{display:block;width:100%;height:auto;background:#000}
+.clip .cap{display:flex;justify-content:space-between;gap:8px;padding:7px 10px;font-size:13px;align-items:baseline}
+.clip .cap b{font-weight:600}
+.clip .res{font-family:var(--mono);font-size:11px;padding:1px 6px;border-radius:4px;white-space:nowrap}
+.clip .res.ok{background:var(--good-soft);color:var(--good)}.clip .res.bad{background:var(--bad-soft);color:var(--bad)}
+.clip .note{padding:0 10px 8px;font-size:12px;color:var(--muted)}
+.galgroup{margin-top:22px}.galgroup h3{margin-bottom:4px}
+@media (max-width:760px){.gal{grid-template-columns:minmax(0,1fr)}}
 """
+
+
+CLIPDIR = OUT.parent / "clips"
+
+
+def gallery():
+    """Rollout gallery from report/clips/clips_*.json (written by make_clips.py) + GALLERY captions below."""
+    meta = {}
+    for f in sorted(CLIPDIR.glob("clips_*.json")):
+        for m in json.load(open(f)):
+            meta[(m["run"], m["ep"])] = m
+    html = ""
+    for title, text, items in GALLERY:
+        cards = ""
+        for run, ep, note in items:
+            m = meta.get((run, ep))
+            if m is None:
+                continue
+            okc = "ok" if m["outcome"] == "SUCCESS" else "bad"
+            short = "success" if okc == "ok" else ("knocked a block" if "knocked" in m["outcome"] else "timed out")
+            st = f"steering changed {m['steered_calls']} of {m['calls']} decisions" if m["calls"] and "Steering off" not in m["arm"] else ""
+            cards += (f'<div class="clip"><video controls muted playsinline preload="metadata" src="clips/{m["file"]}"></video>'
+                      f'<div class="cap"><b>{m["arm"]}</b><span class="res {okc}">{short}</span></div>'
+                      f'<div class="note">{st}{" · " if st and note else ""}{note}</div></div>')
+        if cards:
+            html += f'<div class="galgroup"><h3>{title}</h3><p>{text}</p><div class="gal">{cards}</div></div>'
+    return html
+
+
+GALLERY = [
+    ("Neighbour 5 mm · scene 9: the main story in one scene",
+     "Steering off, the open fingers descend into the gap and push the neighbour within 9 s. Risk-gated and grasp-mode guidance act on only 2–3 decisions and finish the task. Always-on guidance acts on every decision and hovers beside the target until time runs out. Best-of-8 also runs out of time here.",
+     [("vid_adj_none", 9, ""), ("vid_adj_adapt", 9, ""), ("vid_adj_gmode", 9, ""), ("vid_adj_guide", 9, ""),
+      ("vid_adj_bon", 9, "baseline, not steering: keeps the clearest of 8 draws")]),
+    ("Neighbour 5 mm · scene 3: where every steering method fails",
+     "Risk-gated guidance still knocks during the pick; grasp-mode guidance gets the first block out but knocks while placing; always-on guidance stalls. Best-of-8 succeeds, but it kept the policy's own first draw at every decision, so this success is run-to-run luck, not selection.",
+     [("vid_adj_none", 3, ""), ("vid_adj_adapt", 3, ""), ("vid_adj_gmode", 3, ""), ("vid_adj_guide", 3, ""),
+      ("vid_adj_bon", 3, "never picked a different draw")]),
+    ("Neighbour 5 mm · scene 1: a counter-example",
+     "Steering off succeeds; risk-gated guidance knocks a block on the same scene. Part of this is simulator noise (repeat runs of the same scene disagree often), which is why every number in this report is paired and averaged over 29–44 scenes.",
+     [("vid_adj_none", 1, ""), ("vid_adj_adapt", 1, ""), ("vid_adj_gmode", 1, "")]),
+    ("Tower of 3 · scene 12: guidance avoids the tower",
+     "Steering off, the carried block clips the tower while placing. Risk-gated guidance acts on 2 decisions and completes the task; best-of-8 also succeeds, switching draws on 3 decisions.",
+     [("vid_tow3_none", 12, ""), ("vid_tow3_adapt", 12, ""), ("vid_tow3_bon", 12, "baseline, not steering")]),
+    ("Tower of 3 · scene 10: too much steering stalls",
+     "Here the gate fires on 25 decisions near the tower and the arm never completes the pick. This is the dose effect from Chapter 5b in one episode.",
+     [("vid_tow3_none", 10, ""), ("vid_tow3_adapt", 10, "")]),
+    ("Tower of 3 · scene 8: guidance is not enough",
+     "Guidance acts on 5 decisions but the fingers still hit the tower: the checker is about 1 cm optimistic near stacks.",
+     [("vid_tow3_adapt", 8, "")]),
+    ("Clean scene: the reference",
+     "The released policy on unmodified scenes. In scene 0 both arms succeed and the gate never fires. Scene 3 shows the typical clean failure: the carried block knocks the stack while placing, the contact problem that clutter makes worse.",
+     [("vid_clean_none", 0, ""), ("vid_clean_adapt", 0, "gate never fired"), ("vid_clean_none", 3, "")]),
+    ("Block on the target (movable): the planner moves it first",
+     "The planner's state includes the extra block, so it plans to remove it before picking the target. Scene 1 succeeds; in scene 2 a block is knocked during the very first pick (block f), before anything is moved.",
+     [("vid_ontop_none", 1, ""), ("vid_ontop_none", 2, "")]),
+]
 
 
 def load(run):
@@ -294,6 +361,13 @@ def main():
   <p class="legend">Axis runs from −50 to +50 points; the vertical line is zero. 40 paired scenes (neighbour) and 29 (tower).</p></div>
   <div class="panel"><h3>Knocked a block: change vs steering off (lower is better)</h3><div class="fx">{fx_coll}</div></div>
   <p class="takeaway">Guidance on every step removes knocks but makes the arm stall, so success barely moves. Applying the same guidance only when the frozen chunk is predicted to collide (5–6% of decisions) keeps the knock reduction and raises success by about 17 points in both scene types, at the frozen policy's latency.</p>
+</section>
+
+<section>
+  <div class="sec-head"><div class="num">Rollout gallery · Dec 13</div>
+  <h2>What the arms look like on the same scenes</h2>
+  <p>Example rollouts of every arm on identical scenes (same layout and seed). Each clip shows the task, the policy's two cameras at 2× speed, and a timeline: <b>orange</b> where steering changed the plan, <b>red</b> where a block was knocked, white cursor = now. The outcome appears in the last seconds. Clips come from separate 10-scene recording runs and are examples, not the statistics.</p></div>
+  {gallery()}
 </section>
 
 <section>
