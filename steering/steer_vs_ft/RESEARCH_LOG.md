@@ -304,3 +304,22 @@ at all. A goal-reaching guidance cost would be the fair steering test there, bef
   passed bare names to drop depth). Fixed ft_family.sh to pass full keys and to write DONE only with 2 video keys;
   ft_train.sh now refuses any root without 2 video keys + DONE. Re-merged reach14 (videos hardlinked, no extra disk).
 - Earlier restart (23:30): failed parallel run had left DONE after empty merges; queue now strictly serial (tb-ft2).
+
+## 2026-12-16 01:20 — FT dataset audit (user request); training gated on it
+Full write-up with numbers: FT_DATA_AUDIT.md. Headlines:
+- Expert success does not imply the eval no-knock rule (no displacement check in vecgen). Replay of the eval rule:
+  6.2% of reach14 demos, 5.5% of adj5 demos knock -> dropped.
+- Physical initial scenes and perturbations are exact (<= 0.6 mm; adjacent gap 5.0 mm at the pick), but the
+  expert's symbolic readout of the scene disagrees with Val's in 13% (reach14) / 59% (adj5) of demos -> extra
+  rotate / table-to-table steps the eval oracle never commands. Kept (physically valid, correctly labelled);
+  3 demos with a goal block ending > 45 deg from Val's final pose dropped.
+- LEAKAGE FOUND AND FIXED: tower eval runs used Val up to 238, inside the FT source range (tower3 sources 206/209
+  identical to eval scenes). All problems containing any eval-served episode are excluded from FT.
+- Untouched final split frozen (splits/final_holdout.json, 80 eps; stratified because perturbation servability is
+  per problem).
+- 21-24% of expert action rows lie outside the released normalisation band (Val: 1%), and the server clips every
+  arm target to that band -> frozen policy, steering and same-stats FT share one action box. Main FT arms keep it;
+  a wider-band FT is a separate later arm.
+- MISTAKE: running the batch inspection (CPU, ~10 GB) beside the expert (17 GB RSS) OOM-killed tb-ft2 at 01:11
+  (adj5 seed 1 lost, ~15 min). Restarted as tb-ft3 with completed seeds skipped. Heavy audits now only run in the
+  gate job, after data generation.
