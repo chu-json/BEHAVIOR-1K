@@ -296,3 +296,11 @@ at all. A goal-reaching guidance cost would be the fair steering test there, bef
   torchcodec had no FFmpeg shared libs -> every frame "Corrupt frame" (loader swallows the error, training would have
   run on nothing); fixed by $TB/ffmpeg7_libs symlinks to PyAV's bundled FFmpeg 7, set in tb/ft_train.sh.
 - Two Isaac expert streams in parallel OOM'd the GPU (both reach14 seeds died 23:16-23:18); now strictly serial.
+
+## 2026-12-16 00:55 — FT data: merge silently dropped camera videos (caught, fixed)
+- ft_reach14 finished: expert solved 227 of 236 (118 scenes x 2 seeds, 96%). But merge logged "Filtered to 0 video keys":
+  merge normalises bare names `front_camera` -> `observation.images.front_camera`, while vecgen writes
+  `observation.images.camera:front_camera`. Training would have had no images (FT_RECIPE said `--cameras all`; I
+  passed bare names to drop depth). Fixed ft_family.sh to pass full keys and to write DONE only with 2 video keys;
+  ft_train.sh now refuses any root without 2 video keys + DONE. Re-merged reach14 (videos hardlinked, no extra disk).
+- Earlier restart (23:30): failed parallel run had left DONE after empty merges; queue now strictly serial (tb-ft2).

@@ -15,6 +15,9 @@ for s in $(seq 0 $((NSEEDS-1))); do
   log "seed $s successes: $(find $OUT/datasets_s$s -path '*blocks_success*' -name 'episode_*.parquet' 2>/dev/null | wc -l) parquet / dirs $(ls -d $OUT/datasets_s$s/*/blocks_success 2>/dev/null | wc -l)"
 done
 cd $REPO; log "merge"
-python scripts/datagen/merge_datasets.py --input_dirs $(ls -d $OUT/datasets_s*) --output_dir $OUT/merged_rgb \
-  --cameras front_camera gripper_camera --num_workers 6 >> $L 2>&1
-log "merged: $(grep -E 'Episodes:|Frames:' $L | tail -2 | tr '\n' ' ')"; touch $OUT/DONE
+python scripts/datagen/merge_datasets.py --input_dirs $(ls -d $OUT/datasets_s? 2>/dev/null) --output_dir $OUT/merged_rgb \
+  --cameras observation.images.camera:front_camera observation.images.camera:gripper_camera --num_workers 6 >> $L 2>&1
+N=$(python3 -c "import json;print(json.load(open('$OUT/merged_rgb/meta/info.json'))['total_episodes'])" 2>/dev/null || echo 0)
+V=$(python3 -c "import json;print(sum(v.get('dtype')=='video' for v in json.load(open('$OUT/merged_rgb/meta/info.json'))['features'].values()))" 2>/dev/null || echo 0)
+log "merged episodes: $N, video keys: $V"
+[ "$N" -gt 0 ] && [ "$V" -eq 2 ] && touch $OUT/DONE || { log "FAILED: merged episodes=$N video keys=$V (need >0 and 2)"; exit 1; }

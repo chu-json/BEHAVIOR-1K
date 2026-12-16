@@ -7,6 +7,11 @@
 # in PyAV (av.libs) under their standard sonames. Without it every frame fails and the loader logs "Corrupt frame".
 set -u
 PREFIX=$1; STEPS=$2; DBS=$3; LR=$4; WARM=$5; shift 5
+# refuse to train on roots without both RGB video streams or a DONE marker (merge once dropped all videos)
+for r in "$@"; do
+  V=$(python3 -c "import json;print(sum(v.get('dtype')=='video' for v in json.load(open('$r/meta/info.json'))['features'].values()))" 2>/dev/null || echo 0)
+  if [ "$V" -ne 2 ] || [ ! -f "$(dirname $r)/DONE" ]; then echo "$(date '+%F %T') $PREFIX REFUSED: $r video keys=$V DONE=$([ -f $(dirname $r)/DONE ] && echo y || echo n)" | tee -a /home/behavior/ext/toyblocks/runs_ft/train.log; exit 1; fi
+done
 TB=/home/behavior/ext/toyblocks; REPO=$TB/repo; PY=$REPO/.venv/bin/python
 for r in "$@"; do
   [ -f $r/meta/stats.recomputed.json ] || cp $r/meta/stats.json $r/meta/stats.recomputed.json

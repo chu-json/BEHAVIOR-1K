@@ -81,3 +81,10 @@ collision" metric, PDDL success. Fallback: LIBERO + pi05_libero. Transfer: BEHAV
   levels, steering response after FT (ceiling-adjusted).
 - [then] permission scenes with two SUCCESSFUL behaviours (move the tower vs route around it; rearrange-and-
   restore) -> compares hierarchy vs steering on identical scenes.
+
+## User note 2026-12-16 (for the FT-results report)
+- Run the fine-tuned models on exactly the scenes already used for the frozen/steering arms (the queued evals do this:
+  same families, same episodes 0-119 / clean 0-29, same seeds) **and record videos of the gallery scenes** so the
+  FT clip sits side by side with the frozen / adaptive / best-of-8 clips of the same scene.
+- Every clip in the report must say what the robot is supposed to do: the intended task (goal), the current
+  HL step / language instruction the policy is given, and relevant context (perturbation family + size, scene id).
