@@ -253,3 +253,19 @@
 - tb/make_clips.py renders 2x clips with a title band, the outcome, and a timeline (orange = steering changed the
   chunk, red = knock; frames = control steps, 25 per decision, verified 68 calls x 25 = 1699 frames). 24 clips, 8 MB,
   published with the report (videos kept out of git; index in report/clips/clips_*.json).
+
+## 2026-12-15 — reach:D, a support dial (pick target outside the training workspace)
+Why: every family so far (tower, neighbour gap) stayed where steering suffices: the frozen policy already
+produced good chunks sometimes (best-of-8 even did best at 2 mm). We need a family where support is ~0 by
+construction, to see steering fail and test whether fine-tuning is needed there.
+Design: `reach:D` (tb/steer_queue.py) moves the first pick TARGET to x = 0.387 - D. 0.387 m is the minimum x of
+any live block over Easy_Val_1k eps 0-999 (the pick-and-place data samples x in [0.387, 0.648], |y| <= 0.30).
+Other ToyBlocks tasks spawn blocks down to x = 0.25 on the same table/robot, so the scene stays reachable.
+Shifted toward the robot, not away: by the front camera's intrinsics/pose, blocks past x ~ 0.70 leave its view,
+which would confound "unseen position" with "not observable".
+Smoke (frozen, 5 scenes, D = 6 cm, with video): 5/5 success_once. The policy extrapolates at least 6 cm, so
+being outside the sampled box is not the same as zero support. Sweep widened to D in {0, 6, 10, 14} cm.
+Queue tb/queue_day9.sh: per D, none + probe (frozen x2), adaptive, bon (baseline), same 40 scenes (0-119 served).
+Prediction (stated before the results): frozen skill1 falls with D; if it falls to ~0 while bon also stays ~0,
+selection has no support to work with, and the collision-avoidance steering costs we have do not address reaching
+at all. A goal-reaching guidance cost would be the fair steering test there, before concluding FT is needed.

@@ -9,6 +9,10 @@ in-distribution and only the geometry changes. Families (each one dial):
     adjacent:G     put a distractor beside the first pick target with a G-metre gap (tight grasp; side = the
                    target's +y or -y face, chosen by the episode seed)
     ontop          stack a distractor on the first pick target (requires relocation or abstention)
+    reach:D        move the first pick TARGET D metres nearer the robot than any block in the dataset
+                   (x = PICK_X_MIN - D; the released data samples blocks in x [0.387, 0.648]). The scene stays
+                   reachable and in the front camera's view, but the pick position has no training support.
+                   Unlike the other families this moves a goal block, not a distractor.
 Every perturbed setup gets `perturb` metadata (moved blocks, poses) so analysis can recover it. Episodes where the
 perturbation cannot be placed without overlapping other blocks are skipped (logged), never silently unperturbed.
 """
@@ -98,6 +102,7 @@ def _yaw_quat(yaw: float) -> list[float]:
     return [math.cos(yaw / 2), 0.0, 0.0, math.sin(yaw / 2)]
 
 
+PICK_X_MIN = 0.387  # min x of any live block over Easy_Val_1k episodes 0-999 (measured 2026-12-15)
 LIVE_Z = -0.3  # parked (absent) blocks sit far below the table; tables vary in height per episode
 
 
@@ -219,6 +224,17 @@ def perturb(setup: dict, spec: str, rng: random.Random, permission: str = "movab
         moved[n] = [float(P[pick][0]), float(P[pick][1]), float(P[pick][2] + side + 0.001)]
         objs[n]["quaternion"] = objs[pick]["quaternion"]
         supports[n] = pick
+    elif fam == "reach":
+        D = float(arg or 0.05)
+        if P[pick][2] > table_z + side or pick in loaded:
+            return None  # only a table-level target with nothing on it can be moved
+        xy = np.array([PICK_X_MIN - D, P[pick][1]])
+        if not clear_of(xy, Y[pick], P[pick][2], {pick}, margin=0.015):
+            return None
+        if dest != "workspace_table" and dest in P and np.linalg.norm(P[dest][:2] - xy) < 2.5 * side:
+            return None
+        moved[pick] = [float(xy[0]), float(xy[1]), float(P[pick][2])]
+        supports[pick] = "workspace_table"
     else:
         raise ValueError(spec)
     for n, p in moved.items():
