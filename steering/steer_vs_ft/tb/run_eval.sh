@@ -4,6 +4,7 @@
 #   PERTURB: none | tower:H | adjacent:G | ontop        (tb/steer_queue.py)
 #   STEER_MODE: official (unmodified server+client) | none | guide | trajopt | guide+trajopt
 #   PERMISSION=movable|protected env var (protected: perturbation blocks hidden from the oracle planner).
+#   MODEL_PATH=<ckpt.safetensors> evaluates another checkpoint (fine-tuned arms); default = released model.
 #   Extra steering flags: STEER_EXTRA="--steer.guide-scale 2 ..." env var.
 # Results: /home/behavior/ext/toyblocks/runs/NAME/ (pipeline run dir + steer.jsonl + launch.log)
 set -euo pipefail
@@ -21,7 +22,7 @@ if [ "$PERTURB" != none ]; then
   [ -z "$EPS" ] && { echo "$(date '+%F %T') no servable episodes; exit 3" >> "$OUT/launch.log"; exit 0; }
 fi
 CMD=$(python scripts/launch_eval.py --policy maniflow \
-  --model-path $TB/models/maniflow-tb/checkpoints/steps_200000_model.safetensors \
+  --model-path ${MODEL_PATH:-$TB/models/maniflow-tb/checkpoints/steps_200000_model.safetensors} \
   --dataset-path $TB/data/toyblocks-data/Easy/Val/Easy_Val_1k --episode-indices "$EPS" \
   --num-envs ${NUM_ENVS:-10} --expert-timeout-scale ${TIMEOUT_SCALE:-3.0} --no-save-lerobot "$@" --dry-run 2>/dev/null | tail -1)
 CMD=${CMD/$REPO\/scripts\/eval\/run_eval_pipeline.sh/$HERE\/run_eval_pipeline_steer.sh}

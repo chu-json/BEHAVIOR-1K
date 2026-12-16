@@ -283,3 +283,16 @@ at all. A goal-reaching guidance cost would be the fair steering test there, bef
   hit the sweep's queue ("queue size: 40"). reach010_bon (started 19:11) treated as contaminated; redo queued in
   tb/queue_day9b.sh (serial, after day-9) with the video runs on POLICY_PORT/QUEUE_PORT 8100/8101. Failed video dirs
   kept as *.portclash. Rule: never run two pipelines at once unless both ports are overridden.
+
+## 2026-12-15 22:40 — fine-tune arm: pipeline built and launched (tb/queue_ft.sh)
+- Families for FT data, scenes from Val 200-999 (eval uses 0-119), perturb seed 1: reach:0.14 (117 captured),
+  adjacent:0.005 (118), tower:3 (22; 4 expert seeds), clean (150; retention). Expert = vecgen FF + cuRobo from the
+  captured scene (TAMPER). Pilot reach14: 10/14 expert successes, ~10 min; labels in training vocab; goal.position
+  NaN 4%; recorded look matches eval frames. Merge keeps RGB only (depth unused: use_ptmap/use_depth false), ~9 MB/demo.
+- Arms: FT-mix (3 families + clean) and FT-clean (clean only, same 8k steps, dbs 16, lr 3e-5, warmup 200; controls
+  for "any extra fine-tuning"). Both evaluated frozen, 2 repeats, on the steering arms' eval scenes.
+- Env fixes (ToyBlocks venv only, logged in $TB/ENV_CHANGES.txt): ml-dtypes 0.7.0 -> 0.5.1 (0.7 needs NumPy 2 and broke
+  cuRobo's cuda_core backend; install from outside the repo dir, the repo's uv override otherwise reinstalls 0.7).
+  torchcodec had no FFmpeg shared libs -> every frame "Corrupt frame" (loader swallows the error, training would have
+  run on nothing); fixed by $TB/ffmpeg7_libs symlinks to PyAV's bundled FFmpeg 7, set in tb/ft_train.sh.
+- Two Isaac expert streams in parallel OOM'd the GPU (both reach14 seeds died 23:16-23:18); now strictly serial.
