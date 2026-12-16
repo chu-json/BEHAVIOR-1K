@@ -90,7 +90,7 @@ code{font-family:var(--mono);font-size:13px}
 </style>
 <div class="wrap">
 <header>
-  <div class="eyebrow">ToyBlocks + ManiFlow-TB · Dec 11 – 12, 2026 · new project, follows "Steerable Policy Log"</div>
+  <div class="eyebrow">ToyBlocks + ManiFlow-TB · Dec 11 – 15, 2026 · new project, follows "Steerable Policy Log"</div>
   <h1>When is steering enough? First baselines on a cluttered block world</h1>
   <p>New question from the mentor proposal: for a robot policy facing a changed scene, when does an inference-time fix (steering) suffice, and when do we need to retrain it? We moved to Ai2's ToyBlocks simulator with its released ManiFlow-TB policy, built a steering stack, a perturbed-scene generator and a permission switch, and ran the first baselines. Steering results are coming in from the overnight queue and fill in below as they land.</p>
   <div class="timeline">
@@ -103,6 +103,7 @@ code{font-family:var(--mono);font-size:13px}
     <div><div class="date">Dec 12 15:05</div><div class="what">Risk-gated guidance works</div></div>
     <div><div class="date">Dec 13 08:15</div><div class="what">Difficulty sweep done</div></div>
     <div><div class="date">Dec 13 10:45</div><div class="what">Grasp-mode steering</div></div>
+    <div><div class="date">Dec 15 18:20</div><div class="what">Target outside the training workspace</div></div>
   </div>
 </header>
 
@@ -280,6 +281,33 @@ code{font-family:var(--mono);font-size:13px}
 </section>
 
 <section>
+  <div class="sec-head"><div class="num">Chapter 9 · Dec 15 16:30 – 19:15</div>
+  <h2>Looking for the edge of the policy's support</h2>
+  <p>Every family so far stayed where steering is enough: the frozen policy already produced the right motion some of the time, and steering only made it more frequent. To find where fine-tuning is needed, I built scenes where the right motion should be absent from the policy's training data. <b>reach:D</b> moves the block to pick D cm closer to the robot than any block in the training data. Across 1,000 training scenes, blocks are always 0.39–0.65 m in front of the robot (and never closer than 0.39 m to its base). Other ToyBlocks tasks put blocks down to 0.25 m on the same table, so the arm can reach them. I shifted toward the robot, not away, because past about 0.70 m the block leaves the front camera's view, which would mix "never seen there" with "can't see it".</p></div>
+  <div class="cols">
+    <div class="panel"><h3>First pick-and-place success (40 paired scenes)</h3><table><tbody>
+      <tr><td>Shift 6 cm, steering off (5-scene check)</td><td class="n">5 / 5</td></tr>
+      <tr><td>Shift 10 cm, steering off (2 runs)</td><td class="n">0.93</td></tr>
+      <tr><td>&nbsp;&nbsp;risk-gated guidance vs off</td><td class="n">+5 [0, +11], p = 0.21</td></tr>
+      <tr><td>Shift 14 cm, steering off (2 runs)</td><td class="n">0.78</td></tr>
+      <tr><td>&nbsp;&nbsp;risk-gated guidance vs off</td><td class="n">+2 [−11, +15], p = 0.86</td></tr>
+      <tr><td>&nbsp;&nbsp;best-of-8 (baseline) vs off</td><td class="n">−2 [−9, +4], p = 0.70</td></tr>
+      <tr><td>Clean scenes, steering off (reference)</td><td class="n">0.97</td></tr></tbody></table>
+      <p class="legend">Whole task at 14 cm: steering off 0.57, risk-gated guidance +12 [−1, +25] (p = 0.11), best-of-8 +2 (p = 0.85). The 10 cm best-of-8 run is being redone (see below).</p></div>
+    <div class="panel"><h3>Distance from the robot base is what matters</h3><table><thead><tr><th>Target distance from base (14 cm shift)</th><th class="n">n</th><th class="n">off</th><th class="n">guided</th><th class="n">best-of-8</th></tr></thead><tbody>
+      <tr><td>under 0.30 m (straight ahead)</td><td class="n">21</td><td class="n">0.57</td><td class="n">0.67</td><td class="n">0.52</td></tr>
+      <tr><td>0.30–0.40 m (off to the side)</td><td class="n">19</td><td class="n">1.00</td><td class="n">0.95</td><td class="n">1.00</td></tr></tbody></table>
+      <p class="legend">"off" averages the two steering-off runs. Off to the side, a shifted block is still about as far from the base as training blocks, and the policy is perfect. Straight ahead it is 0.25–0.30 m away, closer than anything in training, and success falls.</p></div>
+  </div>
+  <div class="cols">
+    <div class="panel"><h3>How it fails close to the base</h3><p>Most failures come <b>after</b> a successful pick: across the two steering-off runs, 12 of 18 failures happen during the place (10 stalls, 2 knocks), the other 6 during the pick. Picking that close folds the arm into a posture the demos never contain, and the next motion inherits it. The scene decides much of the outcome here (between-scene share 0.58, the highest of any level so far), unlike the neighbour scenes where failures were mostly run-to-run noise.</p></div>
+    <div class="panel"><h3>Reading</h3><p>This is the first region where neither inference-time arm helps: best-of-8 is no better than off (0.52 vs 0.57), and guidance gains are within noise. That fits "the needed motion is not among the policy's samples". Two caveats before calling it fine-tuning territory: 21 scenes is too few, and our steering costs only avoid collisions; they do not guide reaching or the arm's posture. A fair steering test there needs a goal or posture cost.</p></div>
+  </div>
+  <p class="takeaway warn">Moving the target outside the sampled workspace is not by itself enough to leave the policy's support: it generalises 6–10 cm, and to the side even 14 cm. Close to the base (under 0.30 m), success drops to about 0.55 and neither guidance nor best-of-8 recovers it. That is a candidate for the "fine-tuning needed" side, pending more scenes and a reaching-aware steering cost.</p>
+  <div class="panel"><h3>A mistake and its fix</h3><p>I started two small video runs alongside the sweep. The eval pipeline uses fixed network ports, so they could not start their own servers, and their client reached the sweep's scene queue. The 10 cm best-of-8 run may have lost scenes to it, so it is being redone from scratch, and the clips for this chapter are re-recorded strictly after the sweep, on separate ports. All results above finished before the clash.</p></div>
+</section>
+
+<section>
   <div class="sec-head"><div class="num">Where we are</div><h2>Status</h2></div>
   <div class="panel status"><ul>
     <li><span><span class="tag ok">done</span></span><span><b>Platform</b>: ToyBlocks + ManiFlow-TB installed in its own environment; forward kinematics checked to 4 µm.</span></li>
@@ -298,14 +326,15 @@ code{font-family:var(--mono);font-size:13px}
     <li><span><span class="tag ok">done</span></span><span><b>Second platform prepared</b>: LIBERO + pi0.5 installed and checked on CPU; GPU checks after the sweep.</span></li>
     <li><span><span class="tag ok">done</span></span><span><b>Difficulty sweep</b>: gains track headroom (0 at easy levels, up to +27 points at tower 3); best-of-8 helps most at the narrowest gap.</span></li>
     <li><span><span class="tag part">mixed</span></span><span><b>Grasp-mode guidance</b>: turns the grasp at 5–20 mm, but with repeats it is not clearly better than clearance-only guidance (+7.5 points, p = 0.25); possible benefit at 2 mm only.</span></li>
-    
+    <li><span><span class="tag part">running</span></span><span><b>Target outside the training workspace</b>: generalises 6–10 cm; below 0.30 m from the base success drops to ~0.55 and neither steering nor best-of-8 helps (21 scenes). 6 cm and 0 cm levels still running.</span></li>
     <li><span><span class="tag wait">next</span></span><span><b>Fine-tune arm</b>: capture perturbed scenes, generate expert demos, train from the released checkpoint, measure retention on clean scenes.</span></li>
   </ul></div>
   <div class="panel"><h3>What comes next</h3><ul class="plain">
-    <li>A scene family whose needed behaviour has almost no support in the policy (push aside / regrasp), the case where steering should fail and fine-tuning should be needed.</li>
+    <li>Place targets directly at 0.25 / 0.28 / 0.32 m from the base (40 scenes each, 2 repeats per arm) to firm up the near-base result.</li>
+    <li>A reaching/posture-aware steering cost, so a steering failure there is not just "wrong cost".</li>
     <li>Fine-tune on perturbed scenes and compare against the best steering arm on the same episodes, plus retention on clean ones.</li>
-    <li>Rollout clips for the next update (these runs did not record video).</li>
+    <li>Clips of near-base scenes (recording after the sweep).</li>
   </ul></div>
-  <p class="legend">Code: steering/steer_vs_ft/ on branch research/steer-vs-ft (local; not pushed yet).</p>
+  <p class="legend">Code: steering/steer_vs_ft/ on branch research/steer-vs-ft, pushed to the fork (chu-json/BEHAVIOR-1K).</p>
 </section>
 </div>

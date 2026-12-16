@@ -269,3 +269,17 @@ Queue tb/queue_day9.sh: per D, none + probe (frozen x2), adaptive, bon (baseline
 Prediction (stated before the results): frozen skill1 falls with D; if it falls to ~0 while bon also stays ~0,
 selection has no support to work with, and the collision-avoidance steering costs we have do not address reaching
 at all. A goal-reaching guidance cost would be the fair steering test there, before concluding FT is needed.
+
+### 2026-12-15 19:30 — reach:D first results (14 cm all arms; 10 cm none/probe/adapt)
+- skill1, 40 paired scenes: 10 cm frozen 0.93, adapt +5 [0,+11] p=0.21. 14 cm frozen 0.78 (ICC 0.58),
+  adapt +2 [-11,+15] p=0.86, bon -2 [-9,+4] p=0.70. Task at 14 cm: frozen 0.57, adapt +12 p=0.11, bon +2.
+- Radial distance from the base is the real support axis (training min 0.389 m). 14 cm, r < 0.30 (n=21):
+  off 0.57 (mean of 2), adapt 0.67, bon 0.52. r 0.30-0.40 (n=19): ~1.0 for all arms.
+- Near-base failures: 12/18 in the two frozen runs happen during the PLACE after a successful pick (folded posture).
+- Reading: first region where neither guidance nor selection helps -> candidate "outside support"; caveats:
+  n=21, and our costs are collision-only (no reach/posture term). Next: reach_r:R family (target at fixed radial
+  distance 0.25/0.28/0.32 m), 2 repeats per arm; a posture/goal-aware guidance cost.
+- MISTAKE: ran a video run concurrently with the queue; the pipeline uses fixed ports 8000/8001, so the video client
+  hit the sweep's queue ("queue size: 40"). reach010_bon (started 19:11) treated as contaminated; redo queued in
+  tb/queue_day9b.sh (serial, after day-9) with the video runs on POLICY_PORT/QUEUE_PORT 8100/8101. Failed video dirs
+  kept as *.portclash. Rule: never run two pipelines at once unless both ports are overridden.

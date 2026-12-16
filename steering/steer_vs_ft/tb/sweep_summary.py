@@ -15,7 +15,8 @@ import analyze as A  # noqa: E402
 from var_decomp import icc  # noqa: E402
 
 LEVELS = [("adj 2 mm", "sw_adj002"), ("adj 5 mm", "g2_adj"), ("adj 10 mm", "sw_adj01"), ("adj 20 mm", "sw_adj02"),
-          ("adj 40 mm", "sw_adj04"), ("tower 1", "sw_tow1"), ("tower 2", "g2_tow"), ("tower 3", "sw_tow3")]
+          ("adj 40 mm", "sw_adj04"), ("tower 1", "sw_tow1"), ("tower 2", "g2_tow"), ("tower 3", "sw_tow3"),
+          ("reach 0 cm", "reach00"), ("reach 6 cm", "reach006"), ("reach 10 cm", "reach010"), ("reach 14 cm", "reach014")]
 
 
 def load(run):
