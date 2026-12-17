@@ -1,0 +1,5 @@
+{"loss/total": 0.009925796650350094, "_step": 25, "loss/action_dit": 0.009925796650350094, "loss/consistency_training": 0.0020165222231298685, "time/wall_per_step": 0.5201005310798064, "loss/flow_matching": 0.007909274660050869}
+{"loss/consistency_training": 0.013864737004041672, "loss/total": 0.017000947147607803, "time/wall_per_step": 0.4201290758000687, "loss/action_dit": 0.017000947147607803, "_step": 50, "loss/flow_matching": 0.003136210609227419}
+{"loss/action_dit": 0.020428894087672234, "loss/consistency_training": 0.002656668657436967, "time/wall_per_step": 0.42210880703991277, "_step": 75, "loss/flow_matching": 0.01777222566306591, "loss/total": 0.020428894087672234}
+{"loss/flow_matching": 0.0046287160366773605, "loss/consistency_training": 0.009947208687663078, "loss/total": 0.014575924724340439, "loss/action_dit": 0.014575924724340439, "time/wall_per_step": 0.43625649719964715, "_step": 100}
+{"loss/total": 0.017688602209091187, "time/wall_per_step": 0.4276376857608557, "_step": 125, "loss/flow_matching": 0.014771169051527977, "loss/action_dit": 0.017688602209091187, "loss/consistency_training": 0.002917433390393853}

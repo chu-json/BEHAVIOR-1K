@@ -1,0 +1,108 @@
+{
+ "ftmix": {
+  "run": "ftmix-merged_rgb_merged_rgb_merged_rgb_merged_rgb_50_25_abs_token_shared_rgb_mask0.1_sigma0.8_lang_t5-small-12-16-03-14-38",
+  "steps": 8000,
+  "dbs": 16,
+  "lr": "3e-5",
+  "train_episodes": 369,
+  "train_samples": 273390,
+  "samples_seen": 128000,
+  "epochs": 0.468,
+  "loss_keys": [
+   "loss/action_dit",
+   "loss/consistency_training",
+   "loss/flow_matching",
+   "loss/total"
+  ],
+  "loss_curve": {
+   "loss/action_dit": {
+    "first_8th": 0.018717055942397566,
+    "last_8th": 0.011658800870645792,
+    "n": 320
+   },
+   "loss/consistency_training": {
+    "first_8th": 0.009260017450287705,
+    "last_8th": 0.005041950455051847,
+    "n": 320
+   },
+   "loss/flow_matching": {
+    "first_8th": 0.009457038604887202,
+    "last_8th": 0.006616850421414711,
+    "n": 320
+   },
+   "loss/total": {
+    "first_8th": 0.018717055942397566,
+    "last_8th": 0.011658800870645792,
+    "n": 320
+   }
+  }
+ },
+ "ftclean": {
+  "run": "ftclean-merged_rgb_50_25_abs_token_shared_rgb_mask0.1_sigma0.8_lang_t5-small_action_only_pause_filt_ft_filt-12-16-04-13-23",
+  "steps": 8000,
+  "dbs": 16,
+  "lr": "3e-5",
+  "train_episodes": 97,
+  "train_samples": 78884,
+  "samples_seen": 128000,
+  "epochs": 1.623,
+  "loss_keys": [
+   "loss/action_dit",
+   "loss/consistency_training",
+   "loss/flow_matching",
+   "loss/total"
+  ],
+  "loss_curve": {
+   "loss/action_dit": {
+    "first_8th": 0.014307730994187296,
+    "last_8th": 0.006530781878973357,
+    "n": 320
+   },
+   "loss/consistency_training": {
+    "first_8th": 0.005138382926816121,
+    "last_8th": 0.002375166462479683,
+    "n": 320
+   },
+   "loss/flow_matching": {
+    "first_8th": 0.009169348073191941,
+    "last_8th": 0.004155615401396062,
+    "n": 320
+   },
+   "loss/total": {
+    "first_8th": 0.014307730994187296,
+    "last_8th": 0.006530781878973357,
+    "n": 320
+   }
+  }
+ },
+ "ftadj": {
+  "run": "ftadj-merged_rgb_50_25_abs_token_shared_rgb_mask0.1_sigma0.8_lang_t5-small_action_only_pause_filt_ft_filter-12-16-17-55-01",
+  "steps": 16000,
+  "dbs": 16,
+  "lr": "3e-5",
+  "train_episodes": 121,
+  "train_samples": 82985,
+  "samples_seen": 256000,
+  "epochs": 3.085,
+  "loss_keys": [
+   "loss/action_dit",
+   "loss/consistency_training",
+   "loss/flow_matching",
+   "loss/total"
+  ],
+  "loss_curve": {}
+ },
+ "budget": {
+  "ftmix_adj_share_of_samples": 0.304,
+  "ftmix_clean_share_of_samples": 0.289,
+  "ftmix_adj_samples_seen_at_8k": 38853,
+  "ftadj_step_matching_ftmix_adj_exposure": 2428,
+  "ftadj_epochs_at": {
+   "2000": 0.39,
+   "4000": 0.77,
+   "8000": 1.54,
+   "16000": 3.08
+  },
+  "note": "ftmix ~ uniform over samples of the 4 roots (approximation: shares from single-root runs' sample counts)"
+ }
+}

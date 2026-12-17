@@ -28,7 +28,7 @@ CMD=$(CUDA_VISIBLE_DEVICES=0 WANDB_MODE=offline HF_HUB_OFFLINE=1 $PY maniflow-tb
   --num_gpus_per_node 1 --run_root_dir $TB/runs_ft --user_prefix $PREFIX --data_root_dir "$@" \
   --pretrained_checkpoint $TB/models/maniflow-tb/checkpoints/steps_200000_model.safetensors \
   --filter_config $FILTER_CFG --pause_on_attempt --filter_joint_jumps 0.5 --filter_small_rotates 10 --drop_redundant_table_moves \
-  --duration $STEPS --save_interval $(( STEPS / 4 > 0 ? STEPS / 4 : 1 )) --logging_frequency 25 --dbs $DBS \
+  --duration $STEPS --save_interval ${SAVE_INT:-$(( STEPS / 4 > 0 ? STEPS / 4 : 1 ))} --logging_frequency 25 --dbs $DBS \
   --num_workers ${WORKERS:-5} --dry_run 2>/dev/null | sed -n '/^Command:/,$p' | tail -n +2)
 RUN=$(echo "$CMD" | grep -oE -- "--run_id \S+" | awk '{print $2}')
 mkdir -p $TB/runs_ft/$RUN
