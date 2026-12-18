@@ -1,72 +1,232 @@
 [
  {
   "run": "vid_adj_none",
-  "ep": 9,
-  "scene": "Neighbour 5 mm",
-  "arm": "Steering off",
-  "outcome": "FAILED: knocked a block during 'pick block_white' (0 steps done)",
-  "frames": 218,
-  "steered_calls": 0,
-  "calls": 9,
-  "knock_steps": [
-   217
+  "ep": 0,
+  "scene": "Neighbour clutter 5 mm (scene 0)",
+  "arm": "Frozen policy, steering off",
+  "outcome": "SUCCESS",
+  "task": "stack the blue block on the white block on the J block on the table, ensure the blue block is clear, rotate the J block to orientation o2",
+  "steps": [
+   "pick block_white",
+   "place block_white on block_j",
+   "pick block_blue",
+   "place block_blue on block_white"
   ],
-  "file": "vid_adj_none_ep009.mp4"
+  "frames": 590,
+  "steered_calls": 0,
+  "calls": 23,
+  "knock_steps": [],
+  "file": "vid_adj_none_ep000.mp4"
  },
  {
   "run": "vid_adj_adapt",
-  "ep": 9,
-  "scene": "Neighbour 5 mm",
-  "arm": "Risk-gated guidance",
+  "ep": 0,
+  "scene": "Neighbour clutter 5 mm (scene 0)",
+  "arm": "Frozen + risk-gated guidance",
   "outcome": "SUCCESS",
-  "frames": 899,
-  "steered_calls": 3,
-  "calls": 36,
+  "task": "stack the blue block on the white block on the J block on the table, ensure the blue block is clear, rotate the J block to orientation o2",
+  "steps": [
+   "pick block_white",
+   "place block_white on block_j",
+   "pick block_blue",
+   "place block_blue on block_white"
+  ],
+  "frames": 600,
+  "steered_calls": 0,
+  "calls": 24,
   "knock_steps": [],
-  "file": "vid_adj_adapt_ep009.mp4"
+  "file": "vid_adj_adapt_ep000.mp4"
  },
  {
-  "run": "vid_adj_gmode",
-  "ep": 9,
-  "scene": "Neighbour 5 mm",
-  "arm": "Grasp-mode guidance",
+  "run": "vid_adj_ftmix",
+  "ep": 0,
+  "scene": "Neighbour clutter 5 mm (scene 0)",
+  "arm": "FT-Mix (fine-tuned, steering off)",
   "outcome": "SUCCESS",
-  "frames": 614,
-  "steered_calls": 2,
-  "calls": 25,
+  "task": "stack the blue block on the white block on the J block on the table, ensure the blue block is clear, rotate the J block to orientation o2",
+  "steps": [
+   "pick block_white",
+   "place block_white on block_j",
+   "pick block_blue",
+   "place block_blue on block_white"
+  ],
+  "frames": 619,
+  "steered_calls": 0,
+  "calls": 24,
   "knock_steps": [],
-  "file": "vid_adj_gmode_ep009.mp4"
+  "file": "vid_adj_ftmix_ep000.mp4"
  },
  {
-  "run": "vid_adj_guide",
-  "ep": 9,
-  "scene": "Neighbour 5 mm",
-  "arm": "Always-on guidance",
-  "outcome": "FAILED: timed out during 'pick block_white' (0 steps done)",
-  "frames": 1699,
-  "steered_calls": 68,
-  "calls": 68,
+  "run": "vid_adj_ftclean",
+  "ep": 0,
+  "scene": "Neighbour clutter 5 mm (scene 0)",
+  "arm": "FT-Clean (fine-tuned, steering off)",
+  "outcome": "SUCCESS",
+  "task": "stack the blue block on the white block on the J block on the table, ensure the blue block is clear, rotate the J block to orientation o2",
+  "steps": [
+   "pick block_white",
+   "place block_white on block_j",
+   "pick block_blue",
+   "place block_blue on block_white"
+  ],
+  "frames": 622,
+  "steered_calls": 0,
+  "calls": 24,
   "knock_steps": [],
-  "file": "vid_adj_guide_ep009.mp4"
+  "file": "vid_adj_ftclean_ep000.mp4"
  },
  {
-  "run": "vid_adj_bon",
-  "ep": 9,
-  "scene": "Neighbour 5 mm",
-  "arm": "Best-of-8 (baseline, not steering)",
-  "outcome": "FAILED: timed out during 'pick block_white' (0 steps done)",
-  "frames": 1699,
-  "steered_calls": 20,
-  "calls": 68,
+  "run": "vid_adj_none",
+  "ep": 1,
+  "scene": "Neighbour clutter 5 mm (scene 1)",
+  "arm": "Frozen policy, steering off",
+  "outcome": "SUCCESS",
+  "task": "stack the 3 block on the P block on the blue block on the table, ensure the 3 block is clear, rotate the 3 block to orientation o2, rotate the P block to orientation o2 or o4",
+  "steps": [
+   "pick block_p",
+   "place block_p on block_blue",
+   "pick block_3",
+   "place block_3 on block_p"
+  ],
+  "frames": 689,
+  "steered_calls": 0,
+  "calls": 28,
   "knock_steps": [],
-  "file": "vid_adj_bon_ep009.mp4"
+  "file": "vid_adj_none_ep001.mp4"
+ },
+ {
+  "run": "vid_adj_adapt",
+  "ep": 1,
+  "scene": "Neighbour clutter 5 mm (scene 1)",
+  "arm": "Frozen + risk-gated guidance",
+  "outcome": "FAILED: knocked a block during 'pick block_p' (0 steps done)",
+  "task": "stack the 3 block on the P block on the blue block on the table, ensure the 3 block is clear, rotate the 3 block to orientation o2, rotate the P block to orientation o2 or o4",
+  "steps": [
+   "pick block_p"
+  ],
+  "frames": 809,
+  "steered_calls": 6,
+  "calls": 33,
+  "knock_steps": [],
+  "file": "vid_adj_adapt_ep001.mp4"
+ },
+ {
+  "run": "vid_adj_ftmix",
+  "ep": 1,
+  "scene": "Neighbour clutter 5 mm (scene 1)",
+  "arm": "FT-Mix (fine-tuned, steering off)",
+  "outcome": "FAILED: timed out during 'pick block_p' (0 steps done)",
+  "task": "stack the 3 block on the P block on the blue block on the table, ensure the 3 block is clear, rotate the 3 block to orientation o2, rotate the P block to orientation o2 or o4",
+  "steps": [
+   "pick block_p"
+  ],
+  "frames": 1603,
+  "steered_calls": 0,
+  "calls": 64,
+  "knock_steps": [],
+  "file": "vid_adj_ftmix_ep001.mp4"
+ },
+ {
+  "run": "vid_adj_ftclean",
+  "ep": 1,
+  "scene": "Neighbour clutter 5 mm (scene 1)",
+  "arm": "FT-Clean (fine-tuned, steering off)",
+  "outcome": "FAILED: timed out during 'pick block_p' (0 steps done)",
+  "task": "stack the 3 block on the P block on the blue block on the table, ensure the 3 block is clear, rotate the 3 block to orientation o2, rotate the P block to orientation o2 or o4",
+  "steps": [
+   "pick block_p"
+  ],
+  "frames": 1587,
+  "steered_calls": 0,
+  "calls": 64,
+  "knock_steps": [],
+  "file": "vid_adj_ftclean_ep001.mp4"
+ },
+ {
+  "run": "vid_adj_none",
+  "ep": 2,
+  "scene": "Neighbour clutter 5 mm (scene 2)",
+  "arm": "Frozen policy, steering off",
+  "outcome": "SUCCESS",
+  "task": "stack the 3 block on the P block on the blue block on the table, ensure the 3 block is clear, rotate the 3 block to orientation o2, rotate the P block to orientation o2 or o4",
+  "steps": [
+   "pick block_p",
+   "place block_p on block_blue",
+   "pick block_3",
+   "place block_3 on block_p"
+  ],
+  "frames": 643,
+  "steered_calls": 0,
+  "calls": 26,
+  "knock_steps": [],
+  "file": "vid_adj_none_ep002.mp4"
+ },
+ {
+  "run": "vid_adj_adapt",
+  "ep": 2,
+  "scene": "Neighbour clutter 5 mm (scene 2)",
+  "arm": "Frozen + risk-gated guidance",
+  "outcome": "SUCCESS",
+  "task": "stack the 3 block on the P block on the blue block on the table, ensure the 3 block is clear, rotate the 3 block to orientation o2, rotate the P block to orientation o2 or o4",
+  "steps": [
+   "pick block_p",
+   "place block_p on block_blue",
+   "pick block_3",
+   "place block_3 on block_p"
+  ],
+  "frames": 564,
+  "steered_calls": 0,
+  "calls": 23,
+  "knock_steps": [],
+  "file": "vid_adj_adapt_ep002.mp4"
+ },
+ {
+  "run": "vid_adj_ftmix",
+  "ep": 2,
+  "scene": "Neighbour clutter 5 mm (scene 2)",
+  "arm": "FT-Mix (fine-tuned, steering off)",
+  "outcome": "FAILED: timed out during 'place block_p on block_blue' (1 step done)",
+  "task": "stack the 3 block on the P block on the blue block on the table, ensure the 3 block is clear, rotate the 3 block to orientation o2, rotate the P block to orientation o2 or o4",
+  "steps": [
+   "pick block_p",
+   "place block_p on block_blue",
+   "pick block_p"
+  ],
+  "frames": 1603,
+  "steered_calls": 0,
+  "calls": 64,
+  "knock_steps": [],
+  "file": "vid_adj_ftmix_ep002.mp4"
+ },
+ {
+  "run": "vid_adj_ftclean",
+  "ep": 2,
+  "scene": "Neighbour clutter 5 mm (scene 2)",
+  "arm": "FT-Clean (fine-tuned, steering off)",
+  "outcome": "SUCCESS",
+  "task": "stack the 3 block on the P block on the blue block on the table, ensure the 3 block is clear, rotate the 3 block to orientation o2, rotate the P block to orientation o2 or o4",
+  "steps": [
+   "pick block_p",
+   "place block_p on block_blue",
+   "pick block_3",
+   "place block_3 on block_p"
+  ],
+  "frames": 636,
+  "steered_calls": 0,
+  "calls": 26,
+  "knock_steps": [],
+  "file": "vid_adj_ftclean_ep002.mp4"
  },
  {
   "run": "vid_adj_none",
   "ep": 3,
-  "scene": "Neighbour 5 mm",
-  "arm": "Steering off",
+  "scene": "Neighbour clutter 5 mm (scene 3)",
+  "arm": "Frozen policy, steering off",
   "outcome": "FAILED: knocked a block during 'pick block_p' (0 steps done)",
+  "task": "stack the 3 block on the P block on the blue block on the table, ensure the 3 block is clear, rotate the 3 block to orientation o2, rotate the P block to orientation o2 or o4",
+  "steps": [
+   "pick block_p"
+  ],
   "frames": 354,
   "steered_calls": 0,
   "calls": 15,
@@ -78,9 +238,13 @@
  {
   "run": "vid_adj_adapt",
   "ep": 3,
-  "scene": "Neighbour 5 mm",
-  "arm": "Risk-gated guidance",
+  "scene": "Neighbour clutter 5 mm (scene 3)",
+  "arm": "Frozen + risk-gated guidance",
   "outcome": "FAILED: knocked a block during 'pick block_p' (0 steps done)",
+  "task": "stack the 3 block on the P block on the blue block on the table, ensure the 3 block is clear, rotate the 3 block to orientation o2, rotate the P block to orientation o2 or o4",
+  "steps": [
+   "pick block_p"
+  ],
   "frames": 384,
   "steered_calls": 4,
   "calls": 16,
@@ -90,11 +254,557 @@
   "file": "vid_adj_adapt_ep003.mp4"
  },
  {
+  "run": "vid_adj_ftmix",
+  "ep": 3,
+  "scene": "Neighbour clutter 5 mm (scene 3)",
+  "arm": "FT-Mix (fine-tuned, steering off)",
+  "outcome": "FAILED: timed out (4 steps done)",
+  "task": "stack the 3 block on the P block on the blue block on the table, ensure the 3 block is clear, rotate the 3 block to orientation o2, rotate the P block to orientation o2 or o4",
+  "steps": [
+   "pick block_p",
+   "place block_p on block_blue",
+   "pick block_3",
+   "place block_3 on block_p"
+  ],
+  "frames": 721,
+  "steered_calls": 0,
+  "calls": 29,
+  "knock_steps": [],
+  "file": "vid_adj_ftmix_ep003.mp4"
+ },
+ {
+  "run": "vid_adj_ftclean",
+  "ep": 3,
+  "scene": "Neighbour clutter 5 mm (scene 3)",
+  "arm": "FT-Clean (fine-tuned, steering off)",
+  "outcome": "FAILED: knocked a block during 'pick block_p' (0 steps done)",
+  "task": "stack the 3 block on the P block on the blue block on the table, ensure the 3 block is clear, rotate the 3 block to orientation o2, rotate the P block to orientation o2 or o4",
+  "steps": [
+   "pick block_p"
+  ],
+  "frames": 226,
+  "steered_calls": 0,
+  "calls": 10,
+  "knock_steps": [
+   225
+  ],
+  "file": "vid_adj_ftclean_ep003.mp4"
+ },
+ {
+  "run": "vid_adj_none",
+  "ep": 4,
+  "scene": "Neighbour clutter 5 mm (scene 4)",
+  "arm": "Frozen policy, steering off",
+  "outcome": "SUCCESS",
+  "task": "stack the 3 block on the P block on the blue block on the table, ensure the 3 block is clear, rotate the 3 block to orientation o2, rotate the P block to orientation o2 or o4",
+  "steps": [
+   "pick block_p",
+   "place block_p on block_blue",
+   "pick block_3",
+   "place block_3 on block_p"
+  ],
+  "frames": 635,
+  "steered_calls": 0,
+  "calls": 26,
+  "knock_steps": [],
+  "file": "vid_adj_none_ep004.mp4"
+ },
+ {
+  "run": "vid_adj_adapt",
+  "ep": 4,
+  "scene": "Neighbour clutter 5 mm (scene 4)",
+  "arm": "Frozen + risk-gated guidance",
+  "outcome": "SUCCESS",
+  "task": "stack the 3 block on the P block on the blue block on the table, ensure the 3 block is clear, rotate the 3 block to orientation o2, rotate the P block to orientation o2 or o4",
+  "steps": [
+   "pick block_p",
+   "place block_p on block_blue",
+   "pick block_3",
+   "place block_3 on block_p"
+  ],
+  "frames": 641,
+  "steered_calls": 2,
+  "calls": 26,
+  "knock_steps": [],
+  "file": "vid_adj_adapt_ep004.mp4"
+ },
+ {
+  "run": "vid_adj_ftmix",
+  "ep": 4,
+  "scene": "Neighbour clutter 5 mm (scene 4)",
+  "arm": "FT-Mix (fine-tuned, steering off)",
+  "outcome": "FAILED: knocked a block during 'place block_3 on block_p' (3 steps done)",
+  "task": "stack the 3 block on the P block on the blue block on the table, ensure the 3 block is clear, rotate the 3 block to orientation o2, rotate the P block to orientation o2 or o4",
+  "steps": [
+   "pick block_p",
+   "place block_p on block_blue",
+   "pick block_3",
+   "place block_3 on block_p"
+  ],
+  "frames": 528,
+  "steered_calls": 0,
+  "calls": 22,
+  "knock_steps": [],
+  "file": "vid_adj_ftmix_ep004.mp4"
+ },
+ {
+  "run": "vid_adj_ftclean",
+  "ep": 4,
+  "scene": "Neighbour clutter 5 mm (scene 4)",
+  "arm": "FT-Clean (fine-tuned, steering off)",
+  "outcome": "SUCCESS",
+  "task": "stack the 3 block on the P block on the blue block on the table, ensure the 3 block is clear, rotate the 3 block to orientation o2, rotate the P block to orientation o2 or o4",
+  "steps": [
+   "pick block_p",
+   "place block_p on block_blue",
+   "pick block_3",
+   "place block_3 on block_p"
+  ],
+  "frames": 641,
+  "steered_calls": 0,
+  "calls": 26,
+  "knock_steps": [],
+  "file": "vid_adj_ftclean_ep004.mp4"
+ },
+ {
+  "run": "vid_adj_none",
+  "ep": 5,
+  "scene": "Neighbour clutter 5 mm (scene 5)",
+  "arm": "Frozen policy, steering off",
+  "outcome": "SUCCESS",
+  "task": "stack the blue block on the white block on the J block on the table, ensure the blue block is clear, rotate the J block to orientation o2",
+  "steps": [
+   "pick block_white",
+   "place block_white on block_j",
+   "pick block_blue",
+   "place block_blue on block_white"
+  ],
+  "frames": 588,
+  "steered_calls": 0,
+  "calls": 24,
+  "knock_steps": [],
+  "file": "vid_adj_none_ep005.mp4"
+ },
+ {
+  "run": "vid_adj_adapt",
+  "ep": 5,
+  "scene": "Neighbour clutter 5 mm (scene 5)",
+  "arm": "Frozen + risk-gated guidance",
+  "outcome": "SUCCESS",
+  "task": "stack the blue block on the white block on the J block on the table, ensure the blue block is clear, rotate the J block to orientation o2",
+  "steps": [
+   "pick block_white",
+   "place block_white on block_j",
+   "pick block_blue",
+   "place block_blue on block_white"
+  ],
+  "frames": 621,
+  "steered_calls": 0,
+  "calls": 25,
+  "knock_steps": [],
+  "file": "vid_adj_adapt_ep005.mp4"
+ },
+ {
+  "run": "vid_adj_ftmix",
+  "ep": 5,
+  "scene": "Neighbour clutter 5 mm (scene 5)",
+  "arm": "FT-Mix (fine-tuned, steering off)",
+  "outcome": "FAILED: knocked a block during 'pick block_white' (0 steps done)",
+  "task": "stack the blue block on the white block on the J block on the table, ensure the blue block is clear, rotate the J block to orientation o2",
+  "steps": [
+   "pick block_white"
+  ],
+  "frames": 176,
+  "steered_calls": 0,
+  "calls": 8,
+  "knock_steps": [
+   175
+  ],
+  "file": "vid_adj_ftmix_ep005.mp4"
+ },
+ {
+  "run": "vid_adj_ftclean",
+  "ep": 5,
+  "scene": "Neighbour clutter 5 mm (scene 5)",
+  "arm": "FT-Clean (fine-tuned, steering off)",
+  "outcome": "FAILED: knocked a block during 'place block_white on block_j' (1 step done)",
+  "task": "stack the blue block on the white block on the J block on the table, ensure the blue block is clear, rotate the J block to orientation o2",
+  "steps": [
+   "pick block_white",
+   "place block_white on block_j"
+  ],
+  "frames": 292,
+  "steered_calls": 0,
+  "calls": 12,
+  "knock_steps": [
+   291
+  ],
+  "file": "vid_adj_ftclean_ep005.mp4"
+ },
+ {
+  "run": "vid_adj_none",
+  "ep": 6,
+  "scene": "Neighbour clutter 5 mm (scene 6)",
+  "arm": "Frozen policy, steering off",
+  "outcome": "SUCCESS",
+  "task": "stack the blue block on the white block on the J block on the table, ensure the blue block is clear, rotate the J block to orientation o2",
+  "steps": [
+   "pick block_white",
+   "place block_white on block_j",
+   "pick block_blue",
+   "place block_blue on block_white"
+  ],
+  "frames": 718,
+  "steered_calls": 0,
+  "calls": 28,
+  "knock_steps": [],
+  "file": "vid_adj_none_ep006.mp4"
+ },
+ {
+  "run": "vid_adj_adapt",
+  "ep": 6,
+  "scene": "Neighbour clutter 5 mm (scene 6)",
+  "arm": "Frozen + risk-gated guidance",
+  "outcome": "SUCCESS",
+  "task": "stack the blue block on the white block on the J block on the table, ensure the blue block is clear, rotate the J block to orientation o2",
+  "steps": [
+   "pick block_white",
+   "place block_white on block_j",
+   "pick block_blue",
+   "place block_blue on block_white"
+  ],
+  "frames": 663,
+  "steered_calls": 1,
+  "calls": 26,
+  "knock_steps": [],
+  "file": "vid_adj_adapt_ep006.mp4"
+ },
+ {
+  "run": "vid_adj_ftmix",
+  "ep": 6,
+  "scene": "Neighbour clutter 5 mm (scene 6)",
+  "arm": "FT-Mix (fine-tuned, steering off)",
+  "outcome": "SUCCESS",
+  "task": "stack the blue block on the white block on the J block on the table, ensure the blue block is clear, rotate the J block to orientation o2",
+  "steps": [
+   "pick block_white",
+   "place block_white on block_j",
+   "pick block_blue",
+   "place block_blue on block_white"
+  ],
+  "frames": 686,
+  "steered_calls": 0,
+  "calls": 28,
+  "knock_steps": [],
+  "file": "vid_adj_ftmix_ep006.mp4"
+ },
+ {
+  "run": "vid_adj_ftclean",
+  "ep": 6,
+  "scene": "Neighbour clutter 5 mm (scene 6)",
+  "arm": "FT-Clean (fine-tuned, steering off)",
+  "outcome": "FAILED: knocked a block during 'pick block_blue' (2 steps done)",
+  "task": "stack the blue block on the white block on the J block on the table, ensure the blue block is clear, rotate the J block to orientation o2",
+  "steps": [
+   "pick block_white",
+   "place block_white on block_j",
+   "pick block_blue"
+  ],
+  "frames": 429,
+  "steered_calls": 0,
+  "calls": 17,
+  "knock_steps": [],
+  "file": "vid_adj_ftclean_ep006.mp4"
+ },
+ {
+  "run": "vid_adj_none",
+  "ep": 7,
+  "scene": "Neighbour clutter 5 mm (scene 7)",
+  "arm": "Frozen policy, steering off",
+  "outcome": "SUCCESS",
+  "task": "stack the blue block on the white block on the J block on the table, ensure the blue block is clear, rotate the J block to orientation o2",
+  "steps": [
+   "pick block_white",
+   "place block_white on block_j",
+   "pick block_blue",
+   "place block_blue on block_white"
+  ],
+  "frames": 671,
+  "steered_calls": 0,
+  "calls": 27,
+  "knock_steps": [],
+  "file": "vid_adj_none_ep007.mp4"
+ },
+ {
+  "run": "vid_adj_adapt",
+  "ep": 7,
+  "scene": "Neighbour clutter 5 mm (scene 7)",
+  "arm": "Frozen + risk-gated guidance",
+  "outcome": "SUCCESS",
+  "task": "stack the blue block on the white block on the J block on the table, ensure the blue block is clear, rotate the J block to orientation o2",
+  "steps": [
+   "pick block_white",
+   "place block_white on block_j",
+   "pick block_blue",
+   "place block_blue on block_white"
+  ],
+  "frames": 599,
+  "steered_calls": 0,
+  "calls": 24,
+  "knock_steps": [],
+  "file": "vid_adj_adapt_ep007.mp4"
+ },
+ {
+  "run": "vid_adj_ftmix",
+  "ep": 7,
+  "scene": "Neighbour clutter 5 mm (scene 7)",
+  "arm": "FT-Mix (fine-tuned, steering off)",
+  "outcome": "FAILED: timed out during 'pick block_blue' (2 steps done)",
+  "task": "stack the blue block on the white block on the J block on the table, ensure the blue block is clear, rotate the J block to orientation o2",
+  "steps": [
+   "pick block_white",
+   "place block_white on block_j",
+   "pick block_blue"
+  ],
+  "frames": 1699,
+  "steered_calls": 0,
+  "calls": 68,
+  "knock_steps": [],
+  "file": "vid_adj_ftmix_ep007.mp4"
+ },
+ {
+  "run": "vid_adj_ftclean",
+  "ep": 7,
+  "scene": "Neighbour clutter 5 mm (scene 7)",
+  "arm": "FT-Clean (fine-tuned, steering off)",
+  "outcome": "SUCCESS",
+  "task": "stack the blue block on the white block on the J block on the table, ensure the blue block is clear, rotate the J block to orientation o2",
+  "steps": [
+   "pick block_white",
+   "place block_white on block_j",
+   "pick block_blue",
+   "place block_blue on block_white"
+  ],
+  "frames": 552,
+  "steered_calls": 0,
+  "calls": 23,
+  "knock_steps": [],
+  "file": "vid_adj_ftclean_ep007.mp4"
+ },
+ {
+  "run": "vid_adj_none",
+  "ep": 8,
+  "scene": "Neighbour clutter 5 mm (scene 8)",
+  "arm": "Frozen policy, steering off",
+  "outcome": "FAILED: timed out during 'pick block_white' (0 steps done)",
+  "task": "stack the blue block on the white block on the J block on the table, ensure the blue block is clear, rotate the J block to orientation o2",
+  "steps": [
+   "pick block_white"
+  ],
+  "frames": 1699,
+  "steered_calls": 0,
+  "calls": 68,
+  "knock_steps": [],
+  "file": "vid_adj_none_ep008.mp4"
+ },
+ {
+  "run": "vid_adj_adapt",
+  "ep": 8,
+  "scene": "Neighbour clutter 5 mm (scene 8)",
+  "arm": "Frozen + risk-gated guidance",
+  "outcome": "FAILED: timed out during 'place block_white on block_j' (2 steps done)",
+  "task": "stack the blue block on the white block on the J block on the table, ensure the blue block is clear, rotate the J block to orientation o2",
+  "steps": [
+   "pick block_white",
+   "place block_white on block_j",
+   "pick block_white",
+   "place block_white on block_j",
+   "pick block_white"
+  ],
+  "frames": 1699,
+  "steered_calls": 6,
+  "calls": 68,
+  "knock_steps": [],
+  "file": "vid_adj_adapt_ep008.mp4"
+ },
+ {
+  "run": "vid_adj_ftmix",
+  "ep": 8,
+  "scene": "Neighbour clutter 5 mm (scene 8)",
+  "arm": "FT-Mix (fine-tuned, steering off)",
+  "outcome": "SUCCESS",
+  "task": "stack the blue block on the white block on the J block on the table, ensure the blue block is clear, rotate the J block to orientation o2",
+  "steps": [
+   "pick block_white",
+   "place block_white on block_j",
+   "pick block_blue",
+   "place block_blue on block_white"
+  ],
+  "frames": 673,
+  "steered_calls": 0,
+  "calls": 27,
+  "knock_steps": [],
+  "file": "vid_adj_ftmix_ep008.mp4"
+ },
+ {
+  "run": "vid_adj_ftclean",
+  "ep": 8,
+  "scene": "Neighbour clutter 5 mm (scene 8)",
+  "arm": "FT-Clean (fine-tuned, steering off)",
+  "outcome": "FAILED: timed out during 'pick block_white' (0 steps done)",
+  "task": "stack the blue block on the white block on the J block on the table, ensure the blue block is clear, rotate the J block to orientation o2",
+  "steps": [
+   "pick block_white"
+  ],
+  "frames": 1699,
+  "steered_calls": 0,
+  "calls": 68,
+  "knock_steps": [],
+  "file": "vid_adj_ftclean_ep008.mp4"
+ },
+ {
+  "run": "vid_adj_none",
+  "ep": 9,
+  "scene": "Neighbour clutter 5 mm (scene 9)",
+  "arm": "Frozen policy, steering off",
+  "outcome": "FAILED: knocked a block during 'pick block_white' (0 steps done)",
+  "task": "stack the blue block on the white block on the J block on the table, ensure the blue block is clear, rotate the J block to orientation o2",
+  "steps": [
+   "pick block_white"
+  ],
+  "frames": 218,
+  "steered_calls": 0,
+  "calls": 9,
+  "knock_steps": [
+   217
+  ],
+  "file": "vid_adj_none_ep009.mp4"
+ },
+ {
+  "run": "vid_adj_adapt",
+  "ep": 9,
+  "scene": "Neighbour clutter 5 mm (scene 9)",
+  "arm": "Frozen + risk-gated guidance",
+  "outcome": "SUCCESS",
+  "task": "stack the blue block on the white block on the J block on the table, ensure the blue block is clear, rotate the J block to orientation o2",
+  "steps": [
+   "pick block_white",
+   "place block_white on block_j",
+   "pick block_blue",
+   "place block_blue on block_white"
+  ],
+  "frames": 899,
+  "steered_calls": 3,
+  "calls": 36,
+  "knock_steps": [],
+  "file": "vid_adj_adapt_ep009.mp4"
+ },
+ {
+  "run": "vid_adj_ftmix",
+  "ep": 9,
+  "scene": "Neighbour clutter 5 mm (scene 9)",
+  "arm": "FT-Mix (fine-tuned, steering off)",
+  "outcome": "FAILED: timed out during 'place block_white on block_j' (1 step done)",
+  "task": "stack the blue block on the white block on the J block on the table, ensure the blue block is clear, rotate the J block to orientation o2",
+  "steps": [
+   "pick block_white",
+   "place block_white on block_j"
+  ],
+  "frames": 1699,
+  "steered_calls": 0,
+  "calls": 68,
+  "knock_steps": [],
+  "file": "vid_adj_ftmix_ep009.mp4"
+ },
+ {
+  "run": "vid_adj_ftclean",
+  "ep": 9,
+  "scene": "Neighbour clutter 5 mm (scene 9)",
+  "arm": "FT-Clean (fine-tuned, steering off)",
+  "outcome": "FAILED: timed out (4 steps done)",
+  "task": "stack the blue block on the white block on the J block on the table, ensure the blue block is clear, rotate the J block to orientation o2",
+  "steps": [
+   "pick block_white",
+   "place block_white on block_j",
+   "pick block_blue",
+   "place block_blue on block_white"
+  ],
+  "frames": 657,
+  "steered_calls": 0,
+  "calls": 27,
+  "knock_steps": [],
+  "file": "vid_adj_ftclean_ep009.mp4"
+ },
+ {
+  "run": "vid_adj_gmode",
+  "ep": 1,
+  "scene": "Neighbour clutter 5 mm (scene 1)",
+  "arm": "Frozen + grasp-mode guidance",
+  "outcome": "SUCCESS",
+  "task": "stack the 3 block on the P block on the blue block on the table, ensure the 3 block is clear, rotate the 3 block to orientation o2, rotate the P block to orientation o2 or o4",
+  "steps": [
+   "pick block_p",
+   "place block_p on block_blue",
+   "pick block_3",
+   "place block_3 on block_p"
+  ],
+  "frames": 583,
+  "steered_calls": 2,
+  "calls": 23,
+  "knock_steps": [],
+  "file": "vid_adj_gmode_ep001.mp4"
+ },
+ {
+  "run": "vid_adj_guide",
+  "ep": 1,
+  "scene": "Neighbour clutter 5 mm (scene 1)",
+  "arm": "Frozen + always-on guidance",
+  "outcome": "FAILED: knocked a block during 'pick block_p' (0 steps done)",
+  "task": "stack the 3 block on the P block on the blue block on the table, ensure the 3 block is clear, rotate the 3 block to orientation o2, rotate the P block to orientation o2 or o4",
+  "steps": [
+   "pick block_p"
+  ],
+  "frames": 263,
+  "steered_calls": 11,
+  "calls": 11,
+  "knock_steps": [],
+  "file": "vid_adj_guide_ep001.mp4"
+ },
+ {
+  "run": "vid_adj_bon",
+  "ep": 1,
+  "scene": "Neighbour clutter 5 mm (scene 1)",
+  "arm": "Best-of-8 (baseline, not steering)",
+  "outcome": "SUCCESS",
+  "task": "stack the 3 block on the P block on the blue block on the table, ensure the 3 block is clear, rotate the 3 block to orientation o2, rotate the P block to orientation o2 or o4",
+  "steps": [
+   "pick block_p",
+   "place block_p on block_blue",
+   "pick block_3",
+   "place block_3 on block_p"
+  ],
+  "frames": 666,
+  "steered_calls": 3,
+  "calls": 26,
+  "knock_steps": [],
+  "file": "vid_adj_bon_ep001.mp4"
+ },
+ {
   "run": "vid_adj_gmode",
   "ep": 3,
-  "scene": "Neighbour 5 mm",
-  "arm": "Grasp-mode guidance",
+  "scene": "Neighbour clutter 5 mm (scene 3)",
+  "arm": "Frozen + grasp-mode guidance",
   "outcome": "FAILED: knocked a block during 'place block_p on block_blue' (3 steps done)",
+  "task": "stack the 3 block on the P block on the blue block on the table, ensure the 3 block is clear, rotate the 3 block to orientation o2, rotate the P block to orientation o2 or o4",
+  "steps": [
+   "pick block_p",
+   "place block_p on block_blue",
+   "pick block_p",
+   "place block_p on block_blue",
+   "pick block_p",
+   "place block_p on block_blue",
+   "pick block_p"
+  ],
   "frames": 718,
   "steered_calls": 7,
   "calls": 29,
@@ -106,9 +816,13 @@
  {
   "run": "vid_adj_guide",
   "ep": 3,
-  "scene": "Neighbour 5 mm",
-  "arm": "Always-on guidance",
+  "scene": "Neighbour clutter 5 mm (scene 3)",
+  "arm": "Frozen + always-on guidance",
   "outcome": "FAILED: timed out during 'pick block_p' (0 steps done)",
+  "task": "stack the 3 block on the P block on the blue block on the table, ensure the 3 block is clear, rotate the 3 block to orientation o2, rotate the P block to orientation o2 or o4",
+  "steps": [
+   "pick block_p"
+  ],
   "frames": 1639,
   "steered_calls": 66,
   "calls": 66,
@@ -118,9 +832,16 @@
  {
   "run": "vid_adj_bon",
   "ep": 3,
-  "scene": "Neighbour 5 mm",
+  "scene": "Neighbour clutter 5 mm (scene 3)",
   "arm": "Best-of-8 (baseline, not steering)",
   "outcome": "SUCCESS",
+  "task": "stack the 3 block on the P block on the blue block on the table, ensure the 3 block is clear, rotate the 3 block to orientation o2, rotate the P block to orientation o2 or o4",
+  "steps": [
+   "pick block_p",
+   "place block_p on block_blue",
+   "pick block_3",
+   "place block_3 on block_p"
+  ],
   "frames": 774,
   "steered_calls": 0,
   "calls": 31,
@@ -128,73 +849,351 @@
   "file": "vid_adj_bon_ep003.mp4"
  },
  {
-  "run": "vid_adj_none",
-  "ep": 1,
-  "scene": "Neighbour 5 mm",
-  "arm": "Steering off",
-  "outcome": "SUCCESS",
-  "frames": 689,
-  "steered_calls": 0,
-  "calls": 28,
-  "knock_steps": [],
-  "file": "vid_adj_none_ep001.mp4"
- },
- {
-  "run": "vid_adj_adapt",
-  "ep": 1,
-  "scene": "Neighbour 5 mm",
-  "arm": "Risk-gated guidance",
-  "outcome": "FAILED: knocked a block during 'pick block_p' (0 steps done)",
-  "frames": 809,
-  "steered_calls": 6,
-  "calls": 33,
-  "knock_steps": [],
-  "file": "vid_adj_adapt_ep001.mp4"
- },
- {
   "run": "vid_adj_gmode",
-  "ep": 1,
-  "scene": "Neighbour 5 mm",
-  "arm": "Grasp-mode guidance",
+  "ep": 9,
+  "scene": "Neighbour clutter 5 mm (scene 9)",
+  "arm": "Frozen + grasp-mode guidance",
   "outcome": "SUCCESS",
-  "frames": 583,
+  "task": "stack the blue block on the white block on the J block on the table, ensure the blue block is clear, rotate the J block to orientation o2",
+  "steps": [
+   "pick block_white",
+   "place block_white on block_j",
+   "pick block_blue",
+   "place block_blue on block_white"
+  ],
+  "frames": 614,
   "steered_calls": 2,
-  "calls": 23,
+  "calls": 25,
   "knock_steps": [],
-  "file": "vid_adj_gmode_ep001.mp4"
+  "file": "vid_adj_gmode_ep009.mp4"
+ },
+ {
+  "run": "vid_adj_guide",
+  "ep": 9,
+  "scene": "Neighbour clutter 5 mm (scene 9)",
+  "arm": "Frozen + always-on guidance",
+  "outcome": "FAILED: timed out during 'pick block_white' (0 steps done)",
+  "task": "stack the blue block on the white block on the J block on the table, ensure the blue block is clear, rotate the J block to orientation o2",
+  "steps": [
+   "pick block_white"
+  ],
+  "frames": 1699,
+  "steered_calls": 68,
+  "calls": 68,
+  "knock_steps": [],
+  "file": "vid_adj_guide_ep009.mp4"
+ },
+ {
+  "run": "vid_adj_bon",
+  "ep": 9,
+  "scene": "Neighbour clutter 5 mm (scene 9)",
+  "arm": "Best-of-8 (baseline, not steering)",
+  "outcome": "FAILED: timed out during 'pick block_white' (0 steps done)",
+  "task": "stack the blue block on the white block on the J block on the table, ensure the blue block is clear, rotate the J block to orientation o2",
+  "steps": [
+   "pick block_white"
+  ],
+  "frames": 1699,
+  "steered_calls": 20,
+  "calls": 68,
+  "knock_steps": [],
+  "file": "vid_adj_bon_ep009.mp4"
  },
  {
   "run": "vid_tow3_none",
-  "ep": 12,
-  "scene": "Tower of 3 near the path",
-  "arm": "Steering off",
-  "outcome": "FAILED: knocked a block during 'place block_p on block_blue' (1 step done)",
-  "frames": 285,
-  "steered_calls": 0,
-  "calls": 12,
-  "knock_steps": [
-   284
+  "ep": 0,
+  "scene": "Tower of 3 beside the path (scene 0)",
+  "arm": "Frozen policy, steering off",
+  "outcome": "FAILED: knocked a block during 'pick block_blue' (2 steps done)",
+  "task": "stack the blue block on the white block on the J block on the table, ensure the blue block is clear, rotate the J block to orientation o2",
+  "steps": [
+   "pick block_white",
+   "place block_white on block_j",
+   "pick block_blue"
   ],
-  "file": "vid_tow3_none_ep012.mp4"
+  "frames": 478,
+  "steered_calls": 0,
+  "calls": 19,
+  "knock_steps": [],
+  "file": "vid_tow3_none_ep000.mp4"
  },
  {
   "run": "vid_tow3_adapt",
-  "ep": 12,
-  "scene": "Tower of 3 near the path",
-  "arm": "Risk-gated guidance",
+  "ep": 0,
+  "scene": "Tower of 3 beside the path (scene 0)",
+  "arm": "Frozen + risk-gated guidance",
+  "outcome": "FAILED: timed out during 'pick block_blue' (2 steps done)",
+  "task": "stack the blue block on the white block on the J block on the table, ensure the blue block is clear, rotate the J block to orientation o2",
+  "steps": [
+   "pick block_white",
+   "place block_white on block_j",
+   "pick block_blue"
+  ],
+  "frames": 1460,
+  "steered_calls": 3,
+  "calls": 59,
+  "knock_steps": [],
+  "file": "vid_tow3_adapt_ep000.mp4"
+ },
+ {
+  "run": "vid_tow3a_ftmix",
+  "ep": 0,
+  "scene": "Tower of 3 beside the path (scene 0)",
+  "arm": "FT-Mix (fine-tuned, steering off)",
+  "outcome": "FAILED: timed out during 'place block_white on block_j' (1 step done)",
+  "task": "stack the blue block on the white block on the J block on the table, ensure the blue block is clear, rotate the J block to orientation o2",
+  "steps": [
+   "pick block_white",
+   "place block_white on block_j"
+  ],
+  "frames": 1466,
+  "steered_calls": 0,
+  "calls": 59,
+  "knock_steps": [],
+  "file": "vid_tow3a_ftmix_ep000.mp4"
+ },
+ {
+  "run": "vid_tow3a_ftclean",
+  "ep": 0,
+  "scene": "Tower of 3 beside the path (scene 0)",
+  "arm": "FT-Clean (fine-tuned, steering off)",
   "outcome": "SUCCESS",
-  "frames": 649,
-  "steered_calls": 2,
+  "task": "stack the blue block on the white block on the J block on the table, ensure the blue block is clear, rotate the J block to orientation o2",
+  "steps": [
+   "pick block_white",
+   "place block_white on block_j",
+   "pick block_blue",
+   "place block_blue on block_white"
+  ],
+  "frames": 634,
+  "steered_calls": 0,
   "calls": 26,
   "knock_steps": [],
-  "file": "vid_tow3_adapt_ep012.mp4"
+  "file": "vid_tow3a_ftclean_ep000.mp4"
+ },
+ {
+  "run": "vid_tow3_none",
+  "ep": 1,
+  "scene": "Tower of 3 beside the path (scene 1)",
+  "arm": "Frozen policy, steering off",
+  "outcome": "FAILED: knocked a block during 'pick block_p' (0 steps done)",
+  "task": "stack the 3 block on the P block on the blue block on the table, ensure the 3 block is clear, rotate the 3 block to orientation o2, rotate the P block to orientation o2 or o4",
+  "steps": [
+   "pick block_p"
+  ],
+  "frames": 138,
+  "steered_calls": 0,
+  "calls": 5,
+  "knock_steps": [],
+  "file": "vid_tow3_none_ep001.mp4"
+ },
+ {
+  "run": "vid_tow3_adapt",
+  "ep": 1,
+  "scene": "Tower of 3 beside the path (scene 1)",
+  "arm": "Frozen + risk-gated guidance",
+  "outcome": "FAILED: knocked a block during 'pick block_p' (0 steps done)",
+  "task": "stack the 3 block on the P block on the blue block on the table, ensure the 3 block is clear, rotate the 3 block to orientation o2, rotate the P block to orientation o2 or o4",
+  "steps": [
+   "pick block_p"
+  ],
+  "frames": 96,
+  "steered_calls": 2,
+  "calls": 4,
+  "knock_steps": [],
+  "file": "vid_tow3_adapt_ep001.mp4"
+ },
+ {
+  "run": "vid_tow3a_ftmix",
+  "ep": 1,
+  "scene": "Tower of 3 beside the path (scene 1)",
+  "arm": "FT-Mix (fine-tuned, steering off)",
+  "outcome": "FAILED: knocked a block during 'pick block_p' (0 steps done)",
+  "task": "stack the 3 block on the P block on the blue block on the table, ensure the 3 block is clear, rotate the 3 block to orientation o2, rotate the P block to orientation o2 or o4",
+  "steps": [
+   "pick block_p"
+  ],
+  "frames": 128,
+  "steered_calls": 0,
+  "calls": 6,
+  "knock_steps": [
+   127
+  ],
+  "file": "vid_tow3a_ftmix_ep001.mp4"
+ },
+ {
+  "run": "vid_tow3a_ftclean",
+  "ep": 1,
+  "scene": "Tower of 3 beside the path (scene 1)",
+  "arm": "FT-Clean (fine-tuned, steering off)",
+  "outcome": "FAILED: knocked a block during 'pick block_p' (0 steps done)",
+  "task": "stack the 3 block on the P block on the blue block on the table, ensure the 3 block is clear, rotate the 3 block to orientation o2, rotate the P block to orientation o2 or o4",
+  "steps": [
+   "pick block_p"
+  ],
+  "frames": 156,
+  "steered_calls": 0,
+  "calls": 7,
+  "knock_steps": [
+   155
+  ],
+  "file": "vid_tow3a_ftclean_ep001.mp4"
+ },
+ {
+  "run": "vid_tow3_none",
+  "ep": 4,
+  "scene": "Tower of 3 beside the path (scene 4)",
+  "arm": "Frozen policy, steering off",
+  "outcome": "FAILED: knocked a block during 'place block_p on block_blue' (1 step done)",
+  "task": "stack the 3 block on the P block on the blue block on the table, ensure the 3 block is clear, rotate the 3 block to orientation o2, rotate the P block to orientation o2 or o4",
+  "steps": [
+   "pick block_p",
+   "place block_p on block_blue"
+  ],
+  "frames": 308,
+  "steered_calls": 0,
+  "calls": 12,
+  "knock_steps": [],
+  "file": "vid_tow3_none_ep004.mp4"
+ },
+ {
+  "run": "vid_tow3_adapt",
+  "ep": 4,
+  "scene": "Tower of 3 beside the path (scene 4)",
+  "arm": "Frozen + risk-gated guidance",
+  "outcome": "FAILED: knocked a block during 'place block_3 on block_p' (3 steps done)",
+  "task": "stack the 3 block on the P block on the blue block on the table, ensure the 3 block is clear, rotate the 3 block to orientation o2, rotate the P block to orientation o2 or o4",
+  "steps": [
+   "pick block_p",
+   "place block_p on block_blue",
+   "pick block_3",
+   "place block_3 on block_p"
+  ],
+  "frames": 695,
+  "steered_calls": 1,
+  "calls": 27,
+  "knock_steps": [],
+  "file": "vid_tow3_adapt_ep004.mp4"
+ },
+ {
+  "run": "vid_tow3a_ftmix",
+  "ep": 4,
+  "scene": "Tower of 3 beside the path (scene 4)",
+  "arm": "FT-Mix (fine-tuned, steering off)",
+  "outcome": "FAILED: knocked a block during 'place block_p on block_blue' (1 step done)",
+  "task": "stack the 3 block on the P block on the blue block on the table, ensure the 3 block is clear, rotate the 3 block to orientation o2, rotate the P block to orientation o2 or o4",
+  "steps": [
+   "pick block_p",
+   "place block_p on block_blue"
+  ],
+  "frames": 268,
+  "steered_calls": 0,
+  "calls": 11,
+  "knock_steps": [
+   267
+  ],
+  "file": "vid_tow3a_ftmix_ep004.mp4"
+ },
+ {
+  "run": "vid_tow3a_ftclean",
+  "ep": 4,
+  "scene": "Tower of 3 beside the path (scene 4)",
+  "arm": "FT-Clean (fine-tuned, steering off)",
+  "outcome": "FAILED: knocked a block during 'place block_p on block_blue' (1 step done)",
+  "task": "stack the 3 block on the P block on the blue block on the table, ensure the 3 block is clear, rotate the 3 block to orientation o2, rotate the P block to orientation o2 or o4",
+  "steps": [
+   "pick block_p",
+   "place block_p on block_blue"
+  ],
+  "frames": 218,
+  "steered_calls": 0,
+  "calls": 9,
+  "knock_steps": [
+   217
+  ],
+  "file": "vid_tow3a_ftclean_ep004.mp4"
+ },
+ {
+  "run": "vid_tow3_none",
+  "ep": 8,
+  "scene": "Tower of 3 beside the path (scene 8)",
+  "arm": "Frozen policy, steering off",
+  "outcome": "FAILED: knocked a block during 'place block_white on block_j' (1 step done)",
+  "task": "stack the blue block on the white block on the J block on the table, ensure the blue block is clear, rotate the J block to orientation o2",
+  "steps": [
+   "pick block_white",
+   "place block_white on block_j"
+  ],
+  "frames": 537,
+  "steered_calls": 0,
+  "calls": 21,
+  "knock_steps": [],
+  "file": "vid_tow3_none_ep008.mp4"
+ },
+ {
+  "run": "vid_tow3_adapt",
+  "ep": 8,
+  "scene": "Tower of 3 beside the path (scene 8)",
+  "arm": "Frozen + risk-gated guidance",
+  "outcome": "FAILED: knocked a block during 'pick block_blue' (2 steps done)",
+  "task": "stack the blue block on the white block on the J block on the table, ensure the blue block is clear, rotate the J block to orientation o2",
+  "steps": [
+   "pick block_white",
+   "place block_white on block_j",
+   "pick block_blue"
+  ],
+  "frames": 489,
+  "steered_calls": 5,
+  "calls": 20,
+  "knock_steps": [],
+  "file": "vid_tow3_adapt_ep008.mp4"
+ },
+ {
+  "run": "vid_tow3b_ftmix",
+  "ep": 8,
+  "scene": "Tower of 3 beside the path (scene 8)",
+  "arm": "FT-Mix (fine-tuned, steering off)",
+  "outcome": "FAILED: knocked a block during 'place block_white on block_j' (1 step done)",
+  "task": "stack the blue block on the white block on the J block on the table, ensure the blue block is clear, rotate the J block to orientation o2",
+  "steps": [
+   "pick block_white",
+   "place block_white on block_j"
+  ],
+  "frames": 374,
+  "steered_calls": 0,
+  "calls": 15,
+  "knock_steps": [],
+  "file": "vid_tow3b_ftmix_ep008.mp4"
+ },
+ {
+  "run": "vid_tow3b_ftclean",
+  "ep": 8,
+  "scene": "Tower of 3 beside the path (scene 8)",
+  "arm": "FT-Clean (fine-tuned, steering off)",
+  "outcome": "FAILED: knocked a block during 'place block_white on block_j' (1 step done)",
+  "task": "stack the blue block on the white block on the J block on the table, ensure the blue block is clear, rotate the J block to orientation o2",
+  "steps": [
+   "pick block_white",
+   "place block_white on block_j"
+  ],
+  "frames": 202,
+  "steered_calls": 0,
+  "calls": 8,
+  "knock_steps": [],
+  "file": "vid_tow3b_ftclean_ep008.mp4"
  },
  {
   "run": "vid_tow3_none",
   "ep": 10,
-  "scene": "Tower of 3 near the path",
-  "arm": "Steering off",
+  "scene": "Tower of 3 beside the path (scene 10)",
+  "arm": "Frozen policy, steering off",
   "outcome": "FAILED: knocked a block during 'pick block_3' (2 steps done)",
+  "task": "stack the 3 block on the P block on the blue block on the table, ensure the 3 block is clear, rotate the 3 block to orientation o2, rotate the P block to orientation o2 or o4",
+  "steps": [
+   "pick block_p",
+   "place block_p on block_blue",
+   "pick block_3"
+  ],
   "frames": 445,
   "steered_calls": 0,
   "calls": 18,
@@ -206,9 +1205,15 @@
  {
   "run": "vid_tow3_adapt",
   "ep": 10,
-  "scene": "Tower of 3 near the path",
-  "arm": "Risk-gated guidance",
+  "scene": "Tower of 3 beside the path (scene 10)",
+  "arm": "Frozen + risk-gated guidance",
   "outcome": "FAILED: timed out during 'pick block_3' (2 steps done)",
+  "task": "stack the 3 block on the P block on the blue block on the table, ensure the 3 block is clear, rotate the 3 block to orientation o2, rotate the P block to orientation o2 or o4",
+  "steps": [
+   "pick block_p",
+   "place block_p on block_blue",
+   "pick block_3"
+  ],
   "frames": 1759,
   "steered_calls": 25,
   "calls": 71,
@@ -216,15 +1221,955 @@
   "file": "vid_tow3_adapt_ep010.mp4"
  },
  {
+  "run": "vid_tow3b_ftmix",
+  "ep": 10,
+  "scene": "Tower of 3 beside the path (scene 10)",
+  "arm": "FT-Mix (fine-tuned, steering off)",
+  "outcome": "FAILED: knocked a block during 'place block_3 on block_p' (3 steps done)",
+  "task": "stack the 3 block on the P block on the blue block on the table, ensure the 3 block is clear, rotate the 3 block to orientation o2, rotate the P block to orientation o2 or o4",
+  "steps": [
+   "pick block_p",
+   "place block_p on block_blue",
+   "pick block_3",
+   "place block_3 on block_p"
+  ],
+  "frames": 646,
+  "steered_calls": 0,
+  "calls": 26,
+  "knock_steps": [
+   645
+  ],
+  "file": "vid_tow3b_ftmix_ep010.mp4"
+ },
+ {
+  "run": "vid_tow3b_ftclean",
+  "ep": 10,
+  "scene": "Tower of 3 beside the path (scene 10)",
+  "arm": "FT-Clean (fine-tuned, steering off)",
+  "outcome": "FAILED: knocked a block during 'pick block_3' (2 steps done)",
+  "task": "stack the 3 block on the P block on the blue block on the table, ensure the 3 block is clear, rotate the 3 block to orientation o2, rotate the P block to orientation o2 or o4",
+  "steps": [
+   "pick block_p",
+   "place block_p on block_blue",
+   "pick block_3"
+  ],
+  "frames": 510,
+  "steered_calls": 0,
+  "calls": 21,
+  "knock_steps": [
+   509
+  ],
+  "file": "vid_tow3b_ftclean_ep010.mp4"
+ },
+ {
+  "run": "vid_tow3_none",
+  "ep": 12,
+  "scene": "Tower of 3 beside the path (scene 12)",
+  "arm": "Frozen policy, steering off",
+  "outcome": "FAILED: knocked a block during 'place block_p on block_blue' (1 step done)",
+  "task": "stack the 3 block on the P block on the blue block on the table, ensure the 3 block is clear, rotate the 3 block to orientation o2, rotate the P block to orientation o2 or o4",
+  "steps": [
+   "pick block_p",
+   "place block_p on block_blue"
+  ],
+  "frames": 285,
+  "steered_calls": 0,
+  "calls": 12,
+  "knock_steps": [
+   284
+  ],
+  "file": "vid_tow3_none_ep012.mp4"
+ },
+ {
   "run": "vid_tow3_adapt",
-  "ep": 8,
-  "scene": "Tower of 3 near the path",
-  "arm": "Risk-gated guidance",
-  "outcome": "FAILED: knocked a block during 'pick block_blue' (2 steps done)",
-  "frames": 489,
-  "steered_calls": 5,
-  "calls": 20,
+  "ep": 12,
+  "scene": "Tower of 3 beside the path (scene 12)",
+  "arm": "Frozen + risk-gated guidance",
+  "outcome": "SUCCESS",
+  "task": "stack the 3 block on the P block on the blue block on the table, ensure the 3 block is clear, rotate the 3 block to orientation o2, rotate the P block to orientation o2 or o4",
+  "steps": [
+   "pick block_p",
+   "place block_p on block_blue",
+   "pick block_3",
+   "place block_3 on block_p"
+  ],
+  "frames": 649,
+  "steered_calls": 2,
+  "calls": 26,
   "knock_steps": [],
-  "file": "vid_tow3_adapt_ep008.mp4"
+  "file": "vid_tow3_adapt_ep012.mp4"
+ },
+ {
+  "run": "vid_tow3b_ftmix",
+  "ep": 12,
+  "scene": "Tower of 3 beside the path (scene 12)",
+  "arm": "FT-Mix (fine-tuned, steering off)",
+  "outcome": "FAILED: timed out during 'pick block_3' (2 steps done)",
+  "task": "stack the 3 block on the P block on the blue block on the table, ensure the 3 block is clear, rotate the 3 block to orientation o2, rotate the P block to orientation o2 or o4",
+  "steps": [
+   "pick block_p",
+   "place block_p on block_blue",
+   "pick block_3"
+  ],
+  "frames": 1699,
+  "steered_calls": 0,
+  "calls": 68,
+  "knock_steps": [],
+  "file": "vid_tow3b_ftmix_ep012.mp4"
+ },
+ {
+  "run": "vid_tow3b_ftclean",
+  "ep": 12,
+  "scene": "Tower of 3 beside the path (scene 12)",
+  "arm": "FT-Clean (fine-tuned, steering off)",
+  "outcome": "SUCCESS",
+  "task": "stack the 3 block on the P block on the blue block on the table, ensure the 3 block is clear, rotate the 3 block to orientation o2, rotate the P block to orientation o2 or o4",
+  "steps": [
+   "pick block_p",
+   "place block_p on block_blue",
+   "pick block_3",
+   "place block_3 on block_p"
+  ],
+  "frames": 606,
+  "steered_calls": 0,
+  "calls": 25,
+  "knock_steps": [],
+  "file": "vid_tow3b_ftclean_ep012.mp4"
+ },
+ {
+  "run": "vid_tow3_none",
+  "ep": 14,
+  "scene": "Tower of 3 beside the path (scene 14)",
+  "arm": "Frozen policy, steering off",
+  "outcome": "FAILED: knocked a block during 'pick block_white' (0 steps done)",
+  "task": "stack the blue block on the white block on the J block on the table, ensure the blue block is clear, rotate the J block to orientation o2",
+  "steps": [
+   "pick block_white"
+  ],
+  "frames": 227,
+  "steered_calls": 0,
+  "calls": 10,
+  "knock_steps": [],
+  "file": "vid_tow3_none_ep014.mp4"
+ },
+ {
+  "run": "vid_tow3_adapt",
+  "ep": 14,
+  "scene": "Tower of 3 beside the path (scene 14)",
+  "arm": "Frozen + risk-gated guidance",
+  "outcome": "FAILED: knocked a block during 'place block_blue on block_white' (3 steps done)",
+  "task": "stack the blue block on the white block on the J block on the table, ensure the blue block is clear, rotate the J block to orientation o2",
+  "steps": [
+   "pick block_white",
+   "place block_white on block_j",
+   "pick block_blue",
+   "place block_blue on block_white"
+  ],
+  "frames": 726,
+  "steered_calls": 4,
+  "calls": 29,
+  "knock_steps": [],
+  "file": "vid_tow3_adapt_ep014.mp4"
+ },
+ {
+  "run": "vid_tow3b_ftmix",
+  "ep": 14,
+  "scene": "Tower of 3 beside the path (scene 14)",
+  "arm": "FT-Mix (fine-tuned, steering off)",
+  "outcome": "FAILED: knocked a block during 'pick block_white' (0 steps done)",
+  "task": "stack the blue block on the white block on the J block on the table, ensure the blue block is clear, rotate the J block to orientation o2",
+  "steps": [
+   "pick block_white"
+  ],
+  "frames": 204,
+  "steered_calls": 0,
+  "calls": 8,
+  "knock_steps": [],
+  "file": "vid_tow3b_ftmix_ep014.mp4"
+ },
+ {
+  "run": "vid_tow3b_ftclean",
+  "ep": 14,
+  "scene": "Tower of 3 beside the path (scene 14)",
+  "arm": "FT-Clean (fine-tuned, steering off)",
+  "outcome": "FAILED: knocked a block during 'place block_white on block_j' (1 step done)",
+  "task": "stack the blue block on the white block on the J block on the table, ensure the blue block is clear, rotate the J block to orientation o2",
+  "steps": [
+   "pick block_white",
+   "place block_white on block_j"
+  ],
+  "frames": 215,
+  "steered_calls": 0,
+  "calls": 8,
+  "knock_steps": [],
+  "file": "vid_tow3b_ftclean_ep014.mp4"
+ },
+ {
+  "run": "vid_tow3_none",
+  "ep": 15,
+  "scene": "Tower of 3 beside the path (scene 15)",
+  "arm": "Frozen policy, steering off",
+  "outcome": "FAILED: knocked a block during 'place block_blue on block_white' (3 steps done)",
+  "task": "stack the blue block on the white block on the J block on the table, ensure the blue block is clear, rotate the J block to orientation o2",
+  "steps": [
+   "pick block_white",
+   "place block_white on block_j",
+   "pick block_blue",
+   "place block_blue on block_white"
+  ],
+  "frames": 562,
+  "steered_calls": 0,
+  "calls": 23,
+  "knock_steps": [
+   561
+  ],
+  "file": "vid_tow3_none_ep015.mp4"
+ },
+ {
+  "run": "vid_tow3_adapt",
+  "ep": 15,
+  "scene": "Tower of 3 beside the path (scene 15)",
+  "arm": "Frozen + risk-gated guidance",
+  "outcome": "SUCCESS",
+  "task": "stack the blue block on the white block on the J block on the table, ensure the blue block is clear, rotate the J block to orientation o2",
+  "steps": [
+   "pick block_white",
+   "place block_white on block_j",
+   "pick block_blue",
+   "place block_blue on block_white"
+  ],
+  "frames": 654,
+  "steered_calls": 2,
+  "calls": 27,
+  "knock_steps": [],
+  "file": "vid_tow3_adapt_ep015.mp4"
+ },
+ {
+  "run": "vid_tow3b_ftmix",
+  "ep": 15,
+  "scene": "Tower of 3 beside the path (scene 15)",
+  "arm": "FT-Mix (fine-tuned, steering off)",
+  "outcome": "FAILED: knocked a block during 'place block_blue on block_white' (3 steps done)",
+  "task": "stack the blue block on the white block on the J block on the table, ensure the blue block is clear, rotate the J block to orientation o2",
+  "steps": [
+   "pick block_white",
+   "place block_white on block_j",
+   "pick block_blue",
+   "place block_blue on block_white"
+  ],
+  "frames": 568,
+  "steered_calls": 0,
+  "calls": 23,
+  "knock_steps": [
+   567
+  ],
+  "file": "vid_tow3b_ftmix_ep015.mp4"
+ },
+ {
+  "run": "vid_tow3b_ftclean",
+  "ep": 15,
+  "scene": "Tower of 3 beside the path (scene 15)",
+  "arm": "FT-Clean (fine-tuned, steering off)",
+  "outcome": "FAILED: knocked a block during 'place block_white on block_j' (1 step done)",
+  "task": "stack the blue block on the white block on the J block on the table, ensure the blue block is clear, rotate the J block to orientation o2",
+  "steps": [
+   "pick block_white",
+   "place block_white on block_j"
+  ],
+  "frames": 186,
+  "steered_calls": 0,
+  "calls": 8,
+  "knock_steps": [
+   185
+  ],
+  "file": "vid_tow3b_ftclean_ep015.mp4"
+ },
+ {
+  "run": "vid_tow3_bon",
+  "ep": 0,
+  "scene": "Tower of 3 beside the path (scene 0)",
+  "arm": "Best-of-8 (baseline, not steering)",
+  "outcome": "SUCCESS",
+  "task": "stack the blue block on the white block on the J block on the table, ensure the blue block is clear, rotate the J block to orientation o2",
+  "steps": [
+   "pick block_white",
+   "place block_white on block_j",
+   "pick block_blue",
+   "place block_blue on block_white"
+  ],
+  "frames": 840,
+  "steered_calls": 3,
+  "calls": 34,
+  "knock_steps": [],
+  "file": "vid_tow3_bon_ep000.mp4"
+ },
+ {
+  "run": "vid_tow3_bon",
+  "ep": 12,
+  "scene": "Tower of 3 beside the path (scene 12)",
+  "arm": "Best-of-8 (baseline, not steering)",
+  "outcome": "SUCCESS",
+  "task": "stack the 3 block on the P block on the blue block on the table, ensure the 3 block is clear, rotate the 3 block to orientation o2, rotate the P block to orientation o2 or o4",
+  "steps": [
+   "pick block_p",
+   "place block_p on block_blue",
+   "pick block_3",
+   "place block_3 on block_p"
+  ],
+  "frames": 595,
+  "steered_calls": 3,
+  "calls": 24,
+  "knock_steps": [],
+  "file": "vid_tow3_bon_ep012.mp4"
+ },
+ {
+  "run": "vid_tow3_bon",
+  "ep": 15,
+  "scene": "Tower of 3 beside the path (scene 15)",
+  "arm": "Best-of-8 (baseline, not steering)",
+  "outcome": "FAILED: knocked a block during 'place block_white on block_j' (2 steps done)",
+  "task": "stack the blue block on the white block on the J block on the table, ensure the blue block is clear, rotate the J block to orientation o2",
+  "steps": [
+   "pick block_white",
+   "place block_white on block_j",
+   "pick block_white",
+   "place block_white on block_j"
+  ],
+  "frames": 658,
+  "steered_calls": 7,
+  "calls": 27,
+  "knock_steps": [
+   657
+  ],
+  "file": "vid_tow3_bon_ep015.mp4"
+ },
+ {
+  "run": "vid_clean_none",
+  "ep": 0,
+  "scene": "Clean scene, no perturbation (scene 0)",
+  "arm": "Frozen policy, steering off",
+  "outcome": "SUCCESS",
+  "task": "stack the blue block on the white block on the J block on the table, ensure the blue block is clear, rotate the J block to orientation o2",
+  "steps": [
+   "pick block_white",
+   "place block_white on block_j",
+   "pick block_blue",
+   "place block_blue on block_white"
+  ],
+  "frames": 685,
+  "steered_calls": 0,
+  "calls": 27,
+  "knock_steps": [],
+  "file": "vid_clean_none_ep000.mp4"
+ },
+ {
+  "run": "vid_clean_adapt",
+  "ep": 0,
+  "scene": "Clean scene, no perturbation (scene 0)",
+  "arm": "Frozen + risk-gated guidance",
+  "outcome": "SUCCESS",
+  "task": "stack the blue block on the white block on the J block on the table, ensure the blue block is clear, rotate the J block to orientation o2",
+  "steps": [
+   "pick block_white",
+   "place block_white on block_j",
+   "pick block_blue",
+   "place block_blue on block_white"
+  ],
+  "frames": 697,
+  "steered_calls": 0,
+  "calls": 28,
+  "knock_steps": [],
+  "file": "vid_clean_adapt_ep000.mp4"
+ },
+ {
+  "run": "vid_clean_ftmix",
+  "ep": 0,
+  "scene": "Clean scene, no perturbation (scene 0)",
+  "arm": "FT-Mix (fine-tuned, steering off)",
+  "outcome": "FAILED: timed out during 'place block_white on block_j' (1 step done)",
+  "task": "stack the blue block on the white block on the J block on the table, ensure the blue block is clear, rotate the J block to orientation o2",
+  "steps": [
+   "pick block_white",
+   "place block_white on block_j"
+  ],
+  "frames": 1480,
+  "steered_calls": 0,
+  "calls": 59,
+  "knock_steps": [],
+  "file": "vid_clean_ftmix_ep000.mp4"
+ },
+ {
+  "run": "vid_clean_ftclean",
+  "ep": 0,
+  "scene": "Clean scene, no perturbation (scene 0)",
+  "arm": "FT-Clean (fine-tuned, steering off)",
+  "outcome": "SUCCESS",
+  "task": "stack the blue block on the white block on the J block on the table, ensure the blue block is clear, rotate the J block to orientation o2",
+  "steps": [
+   "pick block_white",
+   "place block_white on block_j",
+   "pick block_blue",
+   "place block_blue on block_white"
+  ],
+  "frames": 630,
+  "steered_calls": 0,
+  "calls": 25,
+  "knock_steps": [],
+  "file": "vid_clean_ftclean_ep000.mp4"
+ },
+ {
+  "run": "vid_clean_none",
+  "ep": 1,
+  "scene": "Clean scene, no perturbation (scene 1)",
+  "arm": "Frozen policy, steering off",
+  "outcome": "FAILED: knocked a block during 'place block_3 on block_p' (4 steps done)",
+  "task": "stack the 3 block on the P block on the blue block on the table, ensure the 3 block is clear, rotate the 3 block to orientation o2, rotate the P block to orientation o2 or o4",
+  "steps": [
+   "pick block_p",
+   "place block_p on block_blue",
+   "pick block_3",
+   "place block_3 on block_p",
+   "pick block_3",
+   "place block_3 on block_p"
+  ],
+  "frames": 1035,
+  "steered_calls": 0,
+  "calls": 42,
+  "knock_steps": [
+   1034
+  ],
+  "file": "vid_clean_none_ep001.mp4"
+ },
+ {
+  "run": "vid_clean_adapt",
+  "ep": 1,
+  "scene": "Clean scene, no perturbation (scene 1)",
+  "arm": "Frozen + risk-gated guidance",
+  "outcome": "FAILED: timed out during 'pick block_3' (2 steps done)",
+  "task": "stack the 3 block on the P block on the blue block on the table, ensure the 3 block is clear, rotate the 3 block to orientation o2, rotate the P block to orientation o2 or o4",
+  "steps": [
+   "pick block_p",
+   "place block_p on block_blue",
+   "pick block_3"
+  ],
+  "frames": 1579,
+  "steered_calls": 3,
+  "calls": 64,
+  "knock_steps": [],
+  "file": "vid_clean_adapt_ep001.mp4"
+ },
+ {
+  "run": "vid_clean_ftmix",
+  "ep": 1,
+  "scene": "Clean scene, no perturbation (scene 1)",
+  "arm": "FT-Mix (fine-tuned, steering off)",
+  "outcome": "SUCCESS",
+  "task": "stack the 3 block on the P block on the blue block on the table, ensure the 3 block is clear, rotate the 3 block to orientation o2, rotate the P block to orientation o2 or o4",
+  "steps": [
+   "pick block_p",
+   "place block_p on block_blue",
+   "pick block_3",
+   "place block_3 on block_p"
+  ],
+  "frames": 621,
+  "steered_calls": 0,
+  "calls": 25,
+  "knock_steps": [],
+  "file": "vid_clean_ftmix_ep001.mp4"
+ },
+ {
+  "run": "vid_clean_ftclean",
+  "ep": 1,
+  "scene": "Clean scene, no perturbation (scene 1)",
+  "arm": "FT-Clean (fine-tuned, steering off)",
+  "outcome": "SUCCESS",
+  "task": "stack the 3 block on the P block on the blue block on the table, ensure the 3 block is clear, rotate the 3 block to orientation o2, rotate the P block to orientation o2 or o4",
+  "steps": [
+   "pick block_p",
+   "place block_p on block_blue",
+   "pick block_3",
+   "place block_3 on block_p"
+  ],
+  "frames": 602,
+  "steered_calls": 0,
+  "calls": 25,
+  "knock_steps": [],
+  "file": "vid_clean_ftclean_ep001.mp4"
+ },
+ {
+  "run": "vid_clean_none",
+  "ep": 2,
+  "scene": "Clean scene, no perturbation (scene 2)",
+  "arm": "Frozen policy, steering off",
+  "outcome": "SUCCESS",
+  "task": "stack the 3 block on the P block on the blue block on the table, ensure the 3 block is clear, rotate the 3 block to orientation o2, rotate the P block to orientation o2 or o4",
+  "steps": [
+   "pick block_p",
+   "place block_p on block_blue",
+   "pick block_3",
+   "place block_3 on block_p"
+  ],
+  "frames": 677,
+  "steered_calls": 0,
+  "calls": 27,
+  "knock_steps": [],
+  "file": "vid_clean_none_ep002.mp4"
+ },
+ {
+  "run": "vid_clean_adapt",
+  "ep": 2,
+  "scene": "Clean scene, no perturbation (scene 2)",
+  "arm": "Frozen + risk-gated guidance",
+  "outcome": "SUCCESS",
+  "task": "stack the 3 block on the P block on the blue block on the table, ensure the 3 block is clear, rotate the 3 block to orientation o2, rotate the P block to orientation o2 or o4",
+  "steps": [
+   "pick block_p",
+   "place block_p on block_blue",
+   "pick block_3",
+   "place block_3 on block_p"
+  ],
+  "frames": 722,
+  "steered_calls": 0,
+  "calls": 28,
+  "knock_steps": [],
+  "file": "vid_clean_adapt_ep002.mp4"
+ },
+ {
+  "run": "vid_clean_ftmix",
+  "ep": 2,
+  "scene": "Clean scene, no perturbation (scene 2)",
+  "arm": "FT-Mix (fine-tuned, steering off)",
+  "outcome": "FAILED: timed out during 'pick block_p' (0 steps done)",
+  "task": "stack the 3 block on the P block on the blue block on the table, ensure the 3 block is clear, rotate the 3 block to orientation o2, rotate the P block to orientation o2 or o4",
+  "steps": [
+   "pick block_p"
+  ],
+  "frames": 1592,
+  "steered_calls": 0,
+  "calls": 64,
+  "knock_steps": [],
+  "file": "vid_clean_ftmix_ep002.mp4"
+ },
+ {
+  "run": "vid_clean_ftclean",
+  "ep": 2,
+  "scene": "Clean scene, no perturbation (scene 2)",
+  "arm": "FT-Clean (fine-tuned, steering off)",
+  "outcome": "FAILED: timed out during 'place block_3 on block_p' (3 steps done)",
+  "task": "stack the 3 block on the P block on the blue block on the table, ensure the 3 block is clear, rotate the 3 block to orientation o2, rotate the P block to orientation o2 or o4",
+  "steps": [
+   "pick block_p",
+   "place block_p on block_blue",
+   "pick block_3",
+   "place block_3 on block_p"
+  ],
+  "frames": 1598,
+  "steered_calls": 0,
+  "calls": 64,
+  "knock_steps": [],
+  "file": "vid_clean_ftclean_ep002.mp4"
+ },
+ {
+  "run": "vid_clean_none",
+  "ep": 3,
+  "scene": "Clean scene, no perturbation (scene 3)",
+  "arm": "Frozen policy, steering off",
+  "outcome": "FAILED: knocked a block during 'place block_3 on block_p' (3 steps done)",
+  "task": "stack the 3 block on the P block on the blue block on the table, ensure the 3 block is clear, rotate the 3 block to orientation o2, rotate the P block to orientation o2 or o4",
+  "steps": [
+   "pick block_p",
+   "place block_p on block_blue",
+   "pick block_3",
+   "place block_3 on block_p"
+  ],
+  "frames": 577,
+  "steered_calls": 0,
+  "calls": 24,
+  "knock_steps": [
+   576
+  ],
+  "file": "vid_clean_none_ep003.mp4"
+ },
+ {
+  "run": "vid_clean_adapt",
+  "ep": 3,
+  "scene": "Clean scene, no perturbation (scene 3)",
+  "arm": "Frozen + risk-gated guidance",
+  "outcome": "SUCCESS",
+  "task": "stack the 3 block on the P block on the blue block on the table, ensure the 3 block is clear, rotate the 3 block to orientation o2, rotate the P block to orientation o2 or o4",
+  "steps": [
+   "pick block_p",
+   "place block_p on block_blue",
+   "pick block_3",
+   "place block_3 on block_p",
+   "pick block_3",
+   "place block_3 on block_p"
+  ],
+  "frames": 821,
+  "steered_calls": 0,
+  "calls": 33,
+  "knock_steps": [],
+  "file": "vid_clean_adapt_ep003.mp4"
+ },
+ {
+  "run": "vid_clean_ftmix",
+  "ep": 3,
+  "scene": "Clean scene, no perturbation (scene 3)",
+  "arm": "FT-Mix (fine-tuned, steering off)",
+  "outcome": "FAILED: timed out (4 steps done)",
+  "task": "stack the 3 block on the P block on the blue block on the table, ensure the 3 block is clear, rotate the 3 block to orientation o2, rotate the P block to orientation o2 or o4",
+  "steps": [
+   "pick block_p",
+   "place block_p on block_blue",
+   "pick block_3",
+   "place block_3 on block_p"
+  ],
+  "frames": 674,
+  "steered_calls": 0,
+  "calls": 27,
+  "knock_steps": [],
+  "file": "vid_clean_ftmix_ep003.mp4"
+ },
+ {
+  "run": "vid_clean_ftclean",
+  "ep": 3,
+  "scene": "Clean scene, no perturbation (scene 3)",
+  "arm": "FT-Clean (fine-tuned, steering off)",
+  "outcome": "SUCCESS",
+  "task": "stack the 3 block on the P block on the blue block on the table, ensure the 3 block is clear, rotate the 3 block to orientation o2, rotate the P block to orientation o2 or o4",
+  "steps": [
+   "pick block_p",
+   "place block_p on block_blue",
+   "pick block_3",
+   "place block_3 on block_p"
+  ],
+  "frames": 570,
+  "steered_calls": 0,
+  "calls": 23,
+  "knock_steps": [],
+  "file": "vid_clean_ftclean_ep003.mp4"
+ },
+ {
+  "run": "vid_clean_none",
+  "ep": 4,
+  "scene": "Clean scene, no perturbation (scene 4)",
+  "arm": "Frozen policy, steering off",
+  "outcome": "SUCCESS",
+  "task": "stack the 3 block on the P block on the blue block on the table, ensure the 3 block is clear, rotate the 3 block to orientation o2, rotate the P block to orientation o2 or o4",
+  "steps": [
+   "pick block_p",
+   "place block_p on block_blue",
+   "pick block_3",
+   "place block_3 on block_p"
+  ],
+  "frames": 579,
+  "steered_calls": 0,
+  "calls": 24,
+  "knock_steps": [],
+  "file": "vid_clean_none_ep004.mp4"
+ },
+ {
+  "run": "vid_clean_adapt",
+  "ep": 4,
+  "scene": "Clean scene, no perturbation (scene 4)",
+  "arm": "Frozen + risk-gated guidance",
+  "outcome": "SUCCESS",
+  "task": "stack the 3 block on the P block on the blue block on the table, ensure the 3 block is clear, rotate the 3 block to orientation o2, rotate the P block to orientation o2 or o4",
+  "steps": [
+   "pick block_p",
+   "place block_p on block_blue",
+   "pick block_3",
+   "place block_3 on block_p"
+  ],
+  "frames": 601,
+  "steered_calls": 0,
+  "calls": 25,
+  "knock_steps": [],
+  "file": "vid_clean_adapt_ep004.mp4"
+ },
+ {
+  "run": "vid_clean_ftmix",
+  "ep": 4,
+  "scene": "Clean scene, no perturbation (scene 4)",
+  "arm": "FT-Mix (fine-tuned, steering off)",
+  "outcome": "SUCCESS",
+  "task": "stack the 3 block on the P block on the blue block on the table, ensure the 3 block is clear, rotate the 3 block to orientation o2, rotate the P block to orientation o2 or o4",
+  "steps": [
+   "pick block_p",
+   "place block_p on block_blue",
+   "pick block_3",
+   "place block_3 on block_p"
+  ],
+  "frames": 587,
+  "steered_calls": 0,
+  "calls": 24,
+  "knock_steps": [],
+  "file": "vid_clean_ftmix_ep004.mp4"
+ },
+ {
+  "run": "vid_clean_ftclean",
+  "ep": 4,
+  "scene": "Clean scene, no perturbation (scene 4)",
+  "arm": "FT-Clean (fine-tuned, steering off)",
+  "outcome": "SUCCESS",
+  "task": "stack the 3 block on the P block on the blue block on the table, ensure the 3 block is clear, rotate the 3 block to orientation o2, rotate the P block to orientation o2 or o4",
+  "steps": [
+   "pick block_p",
+   "place block_p on block_blue",
+   "pick block_3",
+   "place block_3 on block_p"
+  ],
+  "frames": 606,
+  "steered_calls": 0,
+  "calls": 25,
+  "knock_steps": [],
+  "file": "vid_clean_ftclean_ep004.mp4"
+ },
+ {
+  "run": "vid_reach14_none",
+  "ep": 0,
+  "scene": "Target moved 14 cm toward the base (scene 0)",
+  "arm": "Frozen policy, steering off",
+  "outcome": "FAILED: timed out during 'place block_white on block_j' (1 step done)",
+  "task": "stack the blue block on the white block on the J block on the table, ensure the blue block is clear, rotate the J block to orientation o2",
+  "steps": [
+   "pick block_white",
+   "place block_white on block_j"
+  ],
+  "frames": 1459,
+  "steered_calls": 0,
+  "calls": 59,
+  "knock_steps": [],
+  "file": "vid_reach14_none_ep000.mp4"
+ },
+ {
+  "run": "vid_reach14_adapt",
+  "ep": 0,
+  "scene": "Target moved 14 cm toward the base (scene 0)",
+  "arm": "Frozen + risk-gated guidance",
+  "outcome": "FAILED: timed out during 'place block_white on block_j' (1 step done)",
+  "task": "stack the blue block on the white block on the J block on the table, ensure the blue block is clear, rotate the J block to orientation o2",
+  "steps": [
+   "pick block_white",
+   "place block_white on block_j"
+  ],
+  "frames": 1459,
+  "steered_calls": 0,
+  "calls": 59,
+  "knock_steps": [],
+  "file": "vid_reach14_adapt_ep000.mp4"
+ },
+ {
+  "run": "vid_reach14_ftmix",
+  "ep": 0,
+  "scene": "Target moved 14 cm toward the base (scene 0)",
+  "arm": "FT-Mix (fine-tuned, steering off)",
+  "outcome": "FAILED: timed out during 'place block_white on block_j' (1 step done)",
+  "task": "stack the blue block on the white block on the J block on the table, ensure the blue block is clear, rotate the J block to orientation o2",
+  "steps": [
+   "pick block_white",
+   "place block_white on block_j"
+  ],
+  "frames": 1459,
+  "steered_calls": 0,
+  "calls": 59,
+  "knock_steps": [],
+  "file": "vid_reach14_ftmix_ep000.mp4"
+ },
+ {
+  "run": "vid_reach14_ftclean",
+  "ep": 0,
+  "scene": "Target moved 14 cm toward the base (scene 0)",
+  "arm": "FT-Clean (fine-tuned, steering off)",
+  "outcome": "SUCCESS",
+  "task": "stack the blue block on the white block on the J block on the table, ensure the blue block is clear, rotate the J block to orientation o2",
+  "steps": [
+   "pick block_white",
+   "place block_white on block_j",
+   "pick block_blue",
+   "place block_blue on block_white"
+  ],
+  "frames": 1419,
+  "steered_calls": 0,
+  "calls": 57,
+  "knock_steps": [],
+  "file": "vid_reach14_ftclean_ep000.mp4"
+ },
+ {
+  "run": "vid_reach14_none",
+  "ep": 4,
+  "scene": "Target moved 14 cm toward the base (scene 4)",
+  "arm": "Frozen policy, steering off",
+  "outcome": "FAILED: timed out during 'place block_3 on block_p' (3 steps done)",
+  "task": "stack the 3 block on the P block on the blue block on the table, ensure the 3 block is clear, rotate the 3 block to orientation o2, rotate the P block to orientation o2 or o4",
+  "steps": [
+   "pick block_p",
+   "place block_p on block_blue",
+   "pick block_3",
+   "place block_3 on block_p"
+  ],
+  "frames": 1639,
+  "steered_calls": 0,
+  "calls": 66,
+  "knock_steps": [],
+  "file": "vid_reach14_none_ep004.mp4"
+ },
+ {
+  "run": "vid_reach14_adapt",
+  "ep": 4,
+  "scene": "Target moved 14 cm toward the base (scene 4)",
+  "arm": "Frozen + risk-gated guidance",
+  "outcome": "FAILED: timed out during 'pick block_3' (2 steps done)",
+  "task": "stack the 3 block on the P block on the blue block on the table, ensure the 3 block is clear, rotate the 3 block to orientation o2, rotate the P block to orientation o2 or o4",
+  "steps": [
+   "pick block_p",
+   "place block_p on block_blue",
+   "pick block_3"
+  ],
+  "frames": 1639,
+  "steered_calls": 0,
+  "calls": 66,
+  "knock_steps": [],
+  "file": "vid_reach14_adapt_ep004.mp4"
+ },
+ {
+  "run": "vid_reach14_ftmix",
+  "ep": 4,
+  "scene": "Target moved 14 cm toward the base (scene 4)",
+  "arm": "FT-Mix (fine-tuned, steering off)",
+  "outcome": "FAILED: timed out during 'place block_3 on block_p' (3 steps done)",
+  "task": "stack the 3 block on the P block on the blue block on the table, ensure the 3 block is clear, rotate the 3 block to orientation o2, rotate the P block to orientation o2 or o4",
+  "steps": [
+   "pick block_p",
+   "place block_p on block_blue",
+   "pick block_3",
+   "place block_3 on block_p"
+  ],
+  "frames": 1639,
+  "steered_calls": 0,
+  "calls": 66,
+  "knock_steps": [],
+  "file": "vid_reach14_ftmix_ep004.mp4"
+ },
+ {
+  "run": "vid_reach14_ftclean",
+  "ep": 4,
+  "scene": "Target moved 14 cm toward the base (scene 4)",
+  "arm": "FT-Clean (fine-tuned, steering off)",
+  "outcome": "FAILED: timed out during 'pick block_p' (0 steps done)",
+  "task": "stack the 3 block on the P block on the blue block on the table, ensure the 3 block is clear, rotate the 3 block to orientation o2, rotate the P block to orientation o2 or o4",
+  "steps": [
+   "pick block_p"
+  ],
+  "frames": 1639,
+  "steered_calls": 0,
+  "calls": 66,
+  "knock_steps": [],
+  "file": "vid_reach14_ftclean_ep004.mp4"
+ },
+ {
+  "run": "vid_reach14_none",
+  "ep": 6,
+  "scene": "Target moved 14 cm toward the base (scene 6)",
+  "arm": "Frozen policy, steering off",
+  "outcome": "FAILED: timed out during 'place block_white on block_j' (1 step done)",
+  "task": "stack the blue block on the white block on the J block on the table, ensure the blue block is clear, rotate the J block to orientation o2",
+  "steps": [
+   "pick block_white",
+   "place block_white on block_j"
+  ],
+  "frames": 1639,
+  "steered_calls": 0,
+  "calls": 66,
+  "knock_steps": [],
+  "file": "vid_reach14_none_ep006.mp4"
+ },
+ {
+  "run": "vid_reach14_adapt",
+  "ep": 6,
+  "scene": "Target moved 14 cm toward the base (scene 6)",
+  "arm": "Frozen + risk-gated guidance",
+  "outcome": "FAILED: timed out during 'place block_white on block_j' (1 step done)",
+  "task": "stack the blue block on the white block on the J block on the table, ensure the blue block is clear, rotate the J block to orientation o2",
+  "steps": [
+   "pick block_white",
+   "place block_white on block_j"
+  ],
+  "frames": 1639,
+  "steered_calls": 0,
+  "calls": 66,
+  "knock_steps": [],
+  "file": "vid_reach14_adapt_ep006.mp4"
+ },
+ {
+  "run": "vid_reach14_ftmix",
+  "ep": 6,
+  "scene": "Target moved 14 cm toward the base (scene 6)",
+  "arm": "FT-Mix (fine-tuned, steering off)",
+  "outcome": "FAILED: timed out during 'place block_white on block_j' (1 step done)",
+  "task": "stack the blue block on the white block on the J block on the table, ensure the blue block is clear, rotate the J block to orientation o2",
+  "steps": [
+   "pick block_white",
+   "place block_white on block_j"
+  ],
+  "frames": 1639,
+  "steered_calls": 0,
+  "calls": 66,
+  "knock_steps": [],
+  "file": "vid_reach14_ftmix_ep006.mp4"
+ },
+ {
+  "run": "vid_reach14_ftclean",
+  "ep": 6,
+  "scene": "Target moved 14 cm toward the base (scene 6)",
+  "arm": "FT-Clean (fine-tuned, steering off)",
+  "outcome": "FAILED: timed out during 'place block_white on block_j' (1 step done)",
+  "task": "stack the blue block on the white block on the J block on the table, ensure the blue block is clear, rotate the J block to orientation o2",
+  "steps": [
+   "pick block_white",
+   "place block_white on block_j"
+  ],
+  "frames": 1639,
+  "steered_calls": 0,
+  "calls": 66,
+  "knock_steps": [],
+  "file": "vid_reach14_ftclean_ep006.mp4"
+ },
+ {
+  "run": "vid_ontop_none",
+  "ep": 1,
+  "scene": "Block placed on the target, movable (scene 1)",
+  "arm": "Frozen policy, steering off",
+  "outcome": "SUCCESS",
+  "task": "stack the 3 block on the P block on the blue block on the table, ensure the 3 block is clear, rotate the 3 block to orientation o2, rotate the P block to orientation o2 or o4",
+  "steps": [
+   "pick block_f",
+   "place block_f on block_5",
+   "pick block_p",
+   "place block_p on block_blue",
+   "pick block_3",
+   "place block_3 on block_p"
+  ],
+  "frames": 941,
+  "steered_calls": 0,
+  "calls": 38,
+  "knock_steps": [],
+  "file": "vid_ontop_none_ep001.mp4"
+ },
+ {
+  "run": "vid_ontop_none",
+  "ep": 2,
+  "scene": "Block placed on the target, movable (scene 2)",
+  "arm": "Frozen policy, steering off",
+  "outcome": "FAILED: knocked a block during 'pick block_f' (0 steps done)",
+  "task": "stack the 3 block on the P block on the blue block on the table, ensure the 3 block is clear, rotate the 3 block to orientation o2, rotate the P block to orientation o2 or o4",
+  "steps": [
+   "pick block_f"
+  ],
+  "frames": 218,
+  "steered_calls": 0,
+  "calls": 9,
+  "knock_steps": [],
+  "file": "vid_ontop_none_ep002.mp4"
  }
 ]
