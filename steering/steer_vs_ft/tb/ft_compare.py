@@ -12,7 +12,7 @@ sys.path.insert(0, str(Path(__file__).parent))
 import analyze as A  # noqa: E402
 
 FAM = [  # name, frozen runs, steering/baseline runs, FT prefixes
-    ("clean", ["v2_clean_none"], {"guide": ["v2_clean_guide"], "adapt": ["clean_adaptsa"], "bon": ["clean_bon"]}, "clean"),
+    ("clean", ["gateA_none", "gateA_none_r2", "gateA_none_r3"], {"guide": ["clean_guide"], "adapt": ["clean_adaptsa"], "bon": ["clean_bon"]}, "clean"),
     ("reach 14 cm", ["reach014_none", "reach014_probe"], {"adapt": ["reach014_adapt"], "bon": ["reach014_bon"]}, "reach14"),
     ("adj 5 mm", ["g2_adj_none", "g2_adj_probe"],
      {"adapt": ["g2_adj_adapt", "g2_adj_adapt_r2"], "gmode": ["g2_adj_gmode", "g2_adj_gmode_r2"], "guide": ["g2_adj_guide"],

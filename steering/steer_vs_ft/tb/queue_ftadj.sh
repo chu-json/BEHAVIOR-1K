@@ -7,8 +7,12 @@
 set -u
 H=/home/behavior/BEHAVIOR-1K/steering/steer_vs_ft/tb; TB=/home/behavior/ext/toyblocks; S=$TB/spec; L=$TB/runs/queue_ftadj.log
 log() { echo "$(date '+%F %T') $*" | tee -a $L; }
-ev() { log "start $1"; MODEL_PATH=$CK $H/run_eval.sh "$@"; log "done $1: $(tail -1 $TB/runs/$1/launch.log)"; }
-fz() { log "start $1"; $H/run_eval.sh "$@"; log "done $1: $(tail -1 $TB/runs/$1/launch.log)"; }
+# GPU guard (Dec 16 17:59 the GPU fell off the bus; every later step "finished" in seconds with no episodes)
+gpu() { nvidia-smi -L >/dev/null 2>&1 || { log "ABORT: GPU not available (nvidia-smi failed)"; exit 2; }; }
+chk() { [ -n "$(find $TB/runs/$1 -name eval_episodes.json 2>/dev/null | head -1)" ] || { log "ABORT: $1 produced no episodes"; gpu; exit 3; }; }
+ev() { gpu; [ -n "$(find $TB/runs/$1 -name eval_episodes.json 2>/dev/null | head -1)" ] && { log "skip $1 (exists)"; return; }
+       log "start $1"; MODEL_PATH=$CK $H/run_eval.sh "$@"; log "done $1: $(tail -1 $TB/runs/$1/launch.log)"; chk $1; }
+fz() { CK=$TB/models/maniflow-tb/checkpoints/steps_200000_model.safetensors ev "$@"; }
 ck() { ls $(ls -td $TB/runs_ft/$1-* | head -1)/checkpoints/steps_$2_model.safetensors 2>/dev/null; }
 allfam() {  # $1 = run prefix, $2 = rep suffix
   ev $1_adj5_none$2 0-119 adjacent:0.005 none
@@ -18,7 +22,9 @@ allfam() {  # $1 = run prefix, $2 = rep suffix
   ev $1_tow3x_none$2 120-209 tower:3 none
 }
 log "queue_ftadj start"
+gpu
 [ -n "$(ck ftadj 16000)" ] || SAVE_INT=2000 $H/ft_train.sh ftadj 16000 16 3e-5 200 $S/ft_adj5/merged_rgb
+[ -n "$(ck ftadj 16000)" ] || { log "ABORT: ftadj training produced no 16k checkpoint"; gpu; exit 4; }
 # 1. frozen fills so clean retention and tower 120-209 have >=20 paired scenes (clean frozen had only 10)
 fz fz_clean_none 0-59 none none; fz fz_clean_none_r2 0-59 none none
 fz fz_tow3x_none 120-209 tower:3 none; fz fz_tow3x_none_r2 120-209 tower:3 none

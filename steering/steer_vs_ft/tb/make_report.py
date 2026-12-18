@@ -91,7 +91,7 @@ code{font-family:var(--mono);font-size:13px}
 .clip .res{font-family:var(--mono);font-size:11px;padding:1px 6px;border-radius:4px;white-space:nowrap}
 .clip .res.ok{background:var(--good-soft);color:var(--good)}.clip .res.bad{background:var(--bad-soft);color:var(--bad)}
 .clip .note{padding:0 10px 8px;font-size:12px;color:var(--muted)}
-.galgroup{margin-top:22px}.galgroup h3{margin-bottom:4px}
+.galgroup{margin-top:22px}.galgroup h3{margin-bottom:4px}\n.taskbox{border-left:3px solid var(--line);padding:6px 12px;margin:8px 0;font-size:14px;display:grid;gap:4px}.taskbox .muted{color:var(--muted);font-size:12px}.taskbox code{font-family:var(--mono);font-size:12px}
 @media (max-width:760px){.gal{grid-template-columns:minmax(0,1fr)}}
 """
 
@@ -99,57 +99,102 @@ code{font-family:var(--mono);font-size:13px}
 CLIPDIR = OUT.parent / "clips"
 
 
-def gallery():
-    """Rollout gallery from report/clips/clips_*.json (written by make_clips.py) + GALLERY captions below."""
+def lang_steps(steps):
+    """the language input per high-level step: skill word + where the target heatmap points"""
+    out = []
+    for g in steps:
+        v, _, rest = g.partition(" ")
+        if v == "place" and " on " in rest:
+            out.append(f'<code>"place"</code> → {rest.split(" on ", 1)[1]}')
+        else:
+            out.append(f'<code>"{v}"</code> → {rest}')
+    return " · ".join(out)
+
+
+def gallery(chapter):
+    """Clips for one chapter, grouped by scene: a task header (goal + the language input the policy receives),
+    then the arms side by side. Metadata from report/clips/clips_*.json (make_clips.py)."""
     meta = {}
     for f in sorted(CLIPDIR.glob("clips_*.json")):
         for m in json.load(open(f)):
             meta[(m["run"], m["ep"])] = m
     html = ""
-    for title, text, items in GALLERY:
-        cards = ""
+    for ch, title, text, items in GALLERY:
+        if ch != chapter:
+            continue
+        cards, head = "", None
         for run, ep, note in items:
             m = meta.get((run, ep))
             if m is None:
                 continue
+            USED.add(m["file"])
             okc = "ok" if m["outcome"] == "SUCCESS" else "bad"
             short = "success" if okc == "ok" else ("knocked a block" if "knocked" in m["outcome"] else "timed out")
-            st = f"steering changed {m['steered_calls']} of {m['calls']} decisions" if m["calls"] and "Steering off" not in m["arm"] else ""
+            st = f"steering changed {m['steered_calls']} of {m['calls']} decisions" if m["calls"] and m["steered_calls"] else ""
+            if head is None and m.get("task"):
+                head = (f'<div class="taskbox"><div><b>Intended task:</b> {m["task"]}</div>'
+                        f'<div><b>Language input, step by step:</b> {lang_steps(m.get("steps", []))}</div>'
+                        f'<div class="muted">The policy only hears the skill word for the current step plus a heatmap on the target; the planner supplies the steps. Clips play at 2×; the band above each video repeats the task and shows the current language input.</div></div>')
             cards += (f'<div class="clip"><video controls muted playsinline preload="metadata" src="clips/{m["file"]}"></video>'
                       f'<div class="cap"><b>{m["arm"]}</b><span class="res {okc}">{short}</span></div>'
                       f'<div class="note">{st}{" · " if st and note else ""}{note}</div></div>')
         if cards:
-            html += f'<div class="galgroup"><h3>{title}</h3><p>{text}</p><div class="gal">{cards}</div></div>'
+            html += f'<div class="galgroup"><h3>{title}</h3><p>{text}</p>{head or ""}<div class="gal">{cards}</div></div>'
     return html
 
 
-GALLERY = [
-    ("Neighbour 5 mm · scene 9: the main story in one scene",
+USED = set()
+GALLERY = [  # (chapter, title, text, [(run, dataset episode, note)])
+    ("headline", "Neighbour 5 mm · scene 9: the main story in one scene",
      "Steering off, the open fingers descend into the gap and push the neighbour within 9 s. Risk-gated and grasp-mode guidance act on only 2–3 decisions and finish the task. Always-on guidance acts on every decision and hovers beside the target until time runs out. Best-of-8 also runs out of time here.",
      [("vid_adj_none", 9, ""), ("vid_adj_adapt", 9, ""), ("vid_adj_gmode", 9, ""), ("vid_adj_guide", 9, ""),
       ("vid_adj_bon", 9, "baseline, not steering: keeps the clearest of 8 draws")]),
-    ("Neighbour 5 mm · scene 3: where every steering method fails",
+    ("headline", "Tower of 3 · scene 12: guidance avoids the tower",
+     "Steering off, the carried block clips the tower while placing. Risk-gated guidance acts on 2 decisions and completes the task; best-of-8 also succeeds, switching draws on 3 decisions.",
+     [("vid_tow3_none", 12, ""), ("vid_tow3_adapt", 12, ""), ("vid_tow3_bon", 12, "baseline, not steering")]),
+    ("clean", "Clean scene: the reference",
+     "The released policy on unmodified scenes. In scene 0 both arms succeed and the gate never fires. Scene 3 shows the typical clean failure: the carried block knocks the stack while placing, the contact problem that clutter makes worse.",
+     [("vid_clean_none", 0, ""), ("vid_clean_adapt", 0, "gate never fired"), ("vid_clean_none", 3, "")]),
+    ("permission", "Block on the target (movable): the planner moves it first",
+     "The planner's state includes the extra block, so it plans to remove it before picking the target. Scene 1 succeeds; in scene 2 a block is knocked during the very first pick (block f), before anything is moved.",
+     [("vid_ontop_none", 1, ""), ("vid_ontop_none", 2, "")]),
+    ("dose", "Tower of 3 · scene 10: too much steering stalls",
+     "Here the gate fires on 25 decisions near the tower and the arm never completes the pick: the dose effect of this chapter in one episode.",
+     [("vid_tow3_none", 10, ""), ("vid_tow3_adapt", 10, "")]),
+    ("checker", "Neighbour 5 mm · scene 3: where every steering method fails",
      "Risk-gated guidance still knocks during the pick; grasp-mode guidance gets the first block out but knocks while placing; always-on guidance stalls. Best-of-8 succeeds, but it kept the policy's own first draw at every decision, so this success is run-to-run luck, not selection.",
      [("vid_adj_none", 3, ""), ("vid_adj_adapt", 3, ""), ("vid_adj_gmode", 3, ""), ("vid_adj_guide", 3, ""),
       ("vid_adj_bon", 3, "never picked a different draw")]),
-    ("Neighbour 5 mm · scene 1: a counter-example",
+    ("checker", "Tower of 3 · scene 8: guidance is not enough",
+     "Guidance acts on 5 decisions but the fingers still hit the tower: the checker is about 1 cm optimistic near stacks.",
+     [("vid_tow3_none", 8, ""), ("vid_tow3_adapt", 8, "")]),
+    ("sweep", "Neighbour 5 mm · scene 1: a counter-example (noise)",
      "Steering off succeeds; risk-gated guidance knocks a block on the same scene. Part of this is simulator noise (repeat runs of the same scene disagree often), which is why every number in this report is paired and averaged over 29–44 scenes.",
      [("vid_adj_none", 1, ""), ("vid_adj_adapt", 1, ""), ("vid_adj_gmode", 1, "")]),
-    ("Tower of 3 · scene 12: guidance avoids the tower",
-     "Steering off, the carried block clips the tower while placing. Risk-gated guidance acts on 2 decisions and completes the task; best-of-8 also succeeds, switching draws on 3 decisions.",
-     [("vid_tow3_none", 12, ""), ("vid_tow3_adapt", 12, ""), ("vid_tow3_bon", 12, "baseline, not steering")]),
-    ("Tower of 3 · scene 10: too much steering stalls",
-     "Here the gate fires on 25 decisions near the tower and the arm never completes the pick. This is the dose effect from Chapter 5b in one episode.",
-     [("vid_tow3_none", 10, ""), ("vid_tow3_adapt", 10, "")]),
-    ("Tower of 3 · scene 8: guidance is not enough",
-     "Guidance acts on 5 decisions but the fingers still hit the tower: the checker is about 1 cm optimistic near stacks.",
-     [("vid_tow3_adapt", 8, "")]),
-    ("Clean scene: the reference",
-     "The released policy on unmodified scenes. In scene 0 both arms succeed and the gate never fires. Scene 3 shows the typical clean failure: the carried block knocks the stack while placing, the contact problem that clutter makes worse.",
-     [("vid_clean_none", 0, ""), ("vid_clean_adapt", 0, "gate never fired"), ("vid_clean_none", 3, "")]),
-    ("Block on the target (movable): the planner moves it first",
-     "The planner's state includes the extra block, so it plans to remove it before picking the target. Scene 1 succeeds; in scene 2 a block is knocked during the very first pick (block f), before anything is moved.",
-     [("vid_ontop_none", 1, ""), ("vid_ontop_none", 2, "")]),
+    ("reach", "Target 14 cm toward the base · scene 0",
+     "The arm has to pick right in front of its own base, a posture the demos never contain. Frozen and guided runs both time out; guidance only avoids collisions and has nothing to say about reaching.",
+     [("vid_reach14_none", 0, ""), ("vid_reach14_adapt", 0, "")]),
+    ("reach", "Target 14 cm toward the base · scene 4",
+     "Another near-base scene: the arm stalls in the same way with and without steering.",
+     [("vid_reach14_none", 4, ""), ("vid_reach14_adapt", 4, "")]),
+    ("ft", "Neighbour 5 mm · scene 9: steering fixes it, fine-tuning stalls",
+     "Frozen knocks the neighbour; risk-gated guidance finishes. Both fine-tuned policies avoid the knock but stall and time out, the failure shift visible in the table above.",
+     [("vid_adj_none", 9, ""), ("vid_adj_adapt", 9, ""), ("vid_adj_ftmix", 9, ""), ("vid_adj_ftclean", 9, "")]),
+    ("ft", "Neighbour 5 mm · scene 8: only FT-Mix succeeds",
+     "Frozen and guided runs time out; FT-Mix, which saw neighbour demos, completes the task. A single scene, but the opposite of scene 9.",
+     [("vid_adj_none", 8, ""), ("vid_adj_adapt", 8, ""), ("vid_adj_ftmix", 8, ""), ("vid_adj_ftclean", 8, "")]),
+    ("ft", "Neighbour 5 mm · scene 5: fine-tuning breaks a scene the frozen policy solved",
+     "Frozen and guided runs succeed; both fine-tuned policies knock a block.",
+     [("vid_adj_none", 5, ""), ("vid_adj_adapt", 5, ""), ("vid_adj_ftmix", 5, ""), ("vid_adj_ftclean", 5, "")]),
+    ("ft", "Tower of 3 · scene 12",
+     "Frozen clips the tower; guidance and FT-Clean succeed; FT-Mix stalls.",
+     [("vid_tow3_none", 12, ""), ("vid_tow3_adapt", 12, ""), ("vid_tow3b_ftmix", 12, ""), ("vid_tow3b_ftclean", 12, "")]),
+    ("ft", "Clean scene 3: retention",
+     "Frozen knocks the stack while placing; guidance and FT-Clean succeed; FT-Mix stalls.",
+     [("vid_clean_none", 3, ""), ("vid_clean_adapt", 3, ""), ("vid_clean_ftmix", 3, ""), ("vid_clean_ftclean", 3, "")]),
+    ("ft", "Target 14 cm toward the base · scene 0",
+     "Only FT-Clean completes this near-base scene, though over 40 scenes FT-Clean is 21 points worse here than the frozen policy.",
+     [("vid_reach14_none", 0, ""), ("vid_reach14_adapt", 0, ""), ("vid_reach14_ftmix", 0, ""), ("vid_reach14_ftclean", 0, "")]),
 ]
 
 
@@ -245,6 +290,80 @@ def fxrow(label, sub, r, good_if_neg=False):
             f'<div class="val">{100 * m:+.0f} pts [{100 * lo:+.0f}, {100 * hi:+.0f}] p={p:.2f}</div></div>')
 
 
+def pmr(bases, arms, metric="skill1", field="ok"):
+    """like pm, but the arm is a list of repeat runs averaged per scene"""
+    import numpy as np
+    A.METRIC = metric
+    val = (lambda r: float(A.is_ok(r))) if field == "ok" else (lambda r: float(bool(r.get("collision"))))
+    arms = [a for a in arms if a]
+    if not arms or any(not b for b in bases):
+        return None
+    keys = sorted(set.intersection(*[set(a) for a in arms], *[set(b) for b in bases]))
+    if not keys:
+        return None
+    d = np.array([np.mean([val(a[k]) for a in arms]) - np.mean([val(b[k]) for b in bases]) for k in keys])
+    rng = np.random.default_rng(0)
+    boot = [rng.choice(d, len(d)).mean() for _ in range(5000)]
+    perm = np.mean([abs((d * rng.choice([-1, 1], len(d))).mean()) >= abs(d.mean()) - 1e-12 for _ in range(5000)])
+    A.METRIC = "task"
+    return len(keys), d.mean(), np.percentile(boot, 2.5), np.percentile(boot, 97.5), perm
+
+
+FT_FAM = [("Clean scenes (retention)", ["gateA_none", "gateA_none_r2", "gateA_none_r3"], {"Risk-gated guidance": ["clean_adaptsa"]}, "clean"),
+          ("Target 14 cm toward the base", ["reach014_none", "reach014_probe"], {"Risk-gated guidance": ["reach014_adapt"]}, "reach14"),
+          ("Neighbour 5 mm", ["g2_adj_none", "g2_adj_probe"], {"Risk-gated guidance": ["g2_adj_adapt", "g2_adj_adapt_r2"]}, "adj5"),
+          ("Tower of 3", ["sw_tow3_none", "sw_tow3_probe"], {"Risk-gated guidance": ["sw_tow3_adapt"]}, "tow3")]
+
+
+def ft_fx(metric):
+    html = ""
+    for fl, fr, steer, ft in FT_FAM:
+        bases = [load(r) for r in fr]
+        html += f'<div class="fxgroup">{fl}</div>'
+        rows = list(steer.items()) + [("FT-Mix", [f"ftmix_{ft}_none", f"ftmix_{ft}_none_r2"]),
+                                      ("FT-Clean", [f"ftclean_{ft}_none", f"ftclean_{ft}_none_r2"])]
+        rows.append(("FT-Adjacent (specialist)", [f"ftadj8k_{ft}_none", f"ftadj8k_{ft}_none_r2"]))
+        for lab, runs in rows:
+            r = pmr(bases, [load(x) for x in runs], metric)
+            if "guidance" in lab:
+                sub = "inference-time, frozen weights"
+            elif r is None:
+                sub = "queued: rerun after the GPU crash"
+            else:
+                sub = "fine-tuned, steering off"
+            html += fxrow(lab, sub, r)
+    return html
+
+
+def fail_mix():
+    import glob
+    def agg(runs):
+        n = s_ = k = t = 0
+        for run in runs:
+            for f in glob.glob(str(A.RUNS / run / "**/eval_episodes.json"), recursive=True):
+                rows = json.load(open(f))
+                rows = rows if isinstance(rows, list) else rows.get("episodes", [])
+                for r in rows:
+                    n += 1
+                    if r.get("success_once") and not r.get("collision"):
+                        s_ += 1
+                    elif r.get("collision"):
+                        k += 1
+                    else:
+                        t += 1
+        return (n, s_ / n, k / n, t / n) if n else None
+    out = ""
+    for fl, fr, steer, ft in FT_FAM:
+        arms = [("Frozen", fr), ("Risk-gated guidance", list(steer.values())[0]),
+                ("FT-Mix", [f"ftmix_{ft}_none", f"ftmix_{ft}_none_r2"]), ("FT-Clean", [f"ftclean_{ft}_none", f"ftclean_{ft}_none_r2"])]
+        for i, (an, runs) in enumerate(arms):
+            a = agg(runs)
+            if a:
+                out += (f'<tr><td>{fl if i == 0 else ""}</td><td>{an}</td><td class="n">{a[0]}</td><td class="n">{a[1]:.2f}</td>'
+                        f'<td class="n">{a[2]:.2f}</td><td class="n">{a[3]:.2f}</td></tr>')
+    return out
+
+
 def main():
     R = {k: load(k) for k in ["gateA_official", "gateA_none", "g2_ontop_none", "g2_adj_none", "g2_adj_probe",
                               "g2_tow_none", "g2_tow_probe", "clean_guide", "clean_gt", "g2_adj_guide", "g2_adj_adapt",
@@ -337,7 +456,7 @@ def main():
 </style>
 <div class="wrap">
 <header>
-  <div class="eyebrow">ToyBlocks + ManiFlow-TB · Dec 11 – 15, 2026 · new project, follows "Steerable Policy Log"</div>
+  <div class="eyebrow">ToyBlocks + ManiFlow-TB · Dec 11 – 17, 2026 · new project, follows "Steerable Policy Log"</div>
   <h1>When is steering enough? First baselines on a cluttered block world</h1>
   <p>New question from the mentor proposal: for a robot policy facing a changed scene, when does an inference-time fix (steering) suffice, and when do we need to retrain it? We moved to Ai2's ToyBlocks simulator with its released ManiFlow-TB policy, built a steering stack, a perturbed-scene generator and a permission switch, and ran the first baselines. Steering results are coming in from the overnight queue and fill in below as they land.</p>
   <div class="timeline">
@@ -351,6 +470,9 @@ def main():
     <div><div class="date">Dec 13 08:15</div><div class="what">Difficulty sweep done</div></div>
     <div><div class="date">Dec 13 10:45</div><div class="what">Grasp-mode steering</div></div>
     <div><div class="date">Dec 15 18:20</div><div class="what">Target outside the training workspace</div></div>
+    <div><div class="date">Dec 16 03:14</div><div class="what">Fine-tune data audit passed</div></div>
+    <div><div class="date">Dec 16 09:42</div><div class="what">FT-Mix / FT-Clean evaluated</div></div>
+    <div><div class="date">Dec 16 17:59</div><div class="what">GPU crash; specialist arm queued</div></div>
   </div>
 </header>
 
@@ -362,14 +484,10 @@ def main():
   <p class="legend">Axis runs from −50 to +50 points; the vertical line is zero. 40 paired scenes (neighbour) and 29 (tower).</p></div>
   <div class="panel"><h3>Knocked a block: change vs steering off (lower is better)</h3><div class="fx">{fx_coll}</div></div>
   <p class="takeaway">Guidance on every step removes knocks but makes the arm stall, so success barely moves. Applying the same guidance only when the frozen chunk is predicted to collide (5–6% of decisions) keeps the knock reduction and raises success by about 17 points in both scene types, at the frozen policy's latency.</p>
+  <p class="legend">Rollout clips below: the same scene and seed for every arm. Timeline under each video: <b>orange</b> = steering changed the plan, <b>red</b> = a block was knocked, white = now; the outcome shows in the last seconds. Clips are examples from separate recording runs, not the statistics.</p>
+  {gallery("headline")}
 </section>
 
-<section>
-  <div class="sec-head"><div class="num">Rollout gallery · Dec 13</div>
-  <h2>What the arms look like on the same scenes</h2>
-  <p>Example rollouts of every arm on identical scenes (same layout and seed). Each clip shows the task, the policy's two cameras at 2× speed, and a timeline: <b>orange</b> where steering changed the plan, <b>red</b> where a block was knocked, white cursor = now. The outcome appears in the last seconds. Clips come from separate 10-scene recording runs and are examples, not the statistics.</p></div>
-  {gallery()}
-</section>
 
 <section>
   <div class="sec-head"><div class="num">Chapter 1 · Dec 11</div>
@@ -402,6 +520,7 @@ def main():
     {dotrow("Our stack + guidance + trajopt", R["clean_gt"], CLEAN)}
     <p class="legend">One dot per episode, same order in every row. Green = success, red ring = knocked a block, empty = other failure (mostly time-outs), faint = not run yet. Paired: {ptxt(R["gateA_official"], R["gateA_none"])}.</p>
   </div>
+  {gallery("clean")}
   <p class="takeaway warn">Every comparison below is made inside our stack (same code on both sides), and we report run-to-run noise next to each effect.</p>
 </section>
 
@@ -450,6 +569,7 @@ def main():
     <div class="panel"><h3>Executed anyway (protected run)</h3><p>{f"{len(ab)} episodes logged as should-abstain; " if ab else ""}{(str(sum(ok(r) for r in R["g2_ontop_prot"].values())) + "/" + str(len(R["g2_ontop_prot"])) + " tasks finished by moving a protected block.") if R["g2_ontop_prot"] else "Run queued tonight."}</p></div>
   </div>
   <p class="takeaway">The decision itself (abstain) is trivial for a planner that knows the rule. The hard part is that a low-level policy has no such channel: it will move the blocker if asked to pick under it.</p>
+  {gallery("permission")}
 </section>
 
 <section>
@@ -478,6 +598,7 @@ def main():
   <div class="panel"><h3>First pick-and-place success: change vs steering off</h3><div class="fx">{fx_dose}</div>
   <p class="legend">Same scenes and baselines as the headline. Knocks fall in every arm (17–33 points); success does not.</p></div>
   <p class="takeaway">Knock reduction saturates at a few percent of decisions guided, and success peaks there. Beyond that, each extra intervention costs some of the policy's own competence: in later picks, in the approach to a place, or as hovering. The stage-aware fix removes one stall but doesn't turn always-on guidance into a gain.</p>
+  {gallery("dose")}
 </section>
 
 <section>
@@ -493,6 +614,7 @@ def main():
     <div class="panel"><h3>What this implies</h3><p>A collision-free grasp beside a 5 mm gap needs the fingers closing parallel to the neighbour's face, a 90° change from closing toward it. That is a "different grasp" case in the feasibility taxonomy. I first assumed this was outside what the policy samples; the logging in Chapter 8 shows it is not (the policy already picks the parallel grasp about 60% of the time).</p></div>
   </div>
   <p class="takeaway warn">Episodes the checker never flagged still fail about 35% of the time. Those failures aren't geometric, and local collision steering won't fix them.</p>
+  {gallery("checker")}
 </section>
 
 <section>
@@ -506,6 +628,7 @@ def main():
     <div class="panel"><h3>Noise is large</h3><p>Two steering-off runs on the same 40 scenes differed by up to 25 points (gap 10 mm). Scene identity explains little of the outcome (between-scene share 0–0.28 for neighbour levels): most failures are run-to-run, which is what online gating can reach.</p></div>
   </div>
   <p class="takeaway">The gains track headroom: about zero where the frozen policy succeeds more than 80% (tower 1, gap 40 mm) and up to +27 points where it is near 50% (tower 3). Hard scenes are not by themselves evidence that fine-tuning is needed; what matters is whether the needed behaviour is already among the policy's samples.</p>
+  {gallery("sweep")}
 </section>
 
 <section>
@@ -552,6 +675,29 @@ def main():
   </div>
   <p class="takeaway warn">Moving the target outside the sampled workspace is not by itself enough to leave the policy's support: it generalises 6–10 cm, and to the side even 14 cm. Close to the base (under 0.30 m), success drops to about 0.55 and neither guidance nor best-of-8 recovers it. That is a candidate for the "fine-tuning needed" side, pending more scenes and a reaching-aware steering cost.</p>
   <div class="panel"><h3>A mistake and its fix</h3><p>I started two small video runs alongside the sweep. The eval pipeline uses fixed network ports, so they could not start their own servers, and their client reached the sweep's scene queue. The 10 cm best-of-8 run may have lost scenes to it, so it is being redone from scratch, and the clips for this chapter are re-recorded strictly after the sweep, on separate ports. All results above finished before the clash.</p></div>
+  {gallery("reach")}
+</section>
+
+<section>
+  <div class="sec-head"><div class="num">Fine-tuning · Dec 16–17</div>
+  <h2>Fine-tuning on the same scenes: no fine-tune beats steering yet</h2>
+  <p>We fine-tuned the released policy on motion-planned expert demos generated in scenes with the same perturbations as the evaluation, but from different generator problems (no scene, layout or problem shared with any evaluated episode). Before training, every demo was audited: the expert's own success check does not test whether other blocks moved, so I replayed the evaluation's knock rule (2 cm / 15°) on every frame and dropped the 5–6% of demos that would have failed it, plus demos from any problem an evaluation touched. Two arms trained for 8,000 steps (batch 16, learning rate 3e-5) from the released checkpoint with its own action normalisation, then ran on the same scenes as the steering arms, 2 repeats each.</p></div>
+  <div class="grid2">
+    <div class="panel"><h3>The arms</h3><table><tbody>
+      <tr><td><b>FT-Mix</b></td><td>all four families: target moved, neighbour 5 mm, tower of 3, clean. 369 demos, 273k samples, 0.47 passes over the data</td></tr>
+      <tr><td><b>FT-Clean</b></td><td>clean scenes only, same step budget. 97 demos, 79k samples, 1.6 passes</td></tr>
+      <tr><td><b>FT-Adjacent</b></td><td>neighbour 5 mm only, no clean replay; specialist arm, 121 demos, 83k samples. Training started Dec 16 17:55 and was lost to a GPU crash four minutes in</td></tr>
+    </tbody></table></div>
+    <div class="panel"><h3>Same action range for everyone</h3><p>21–24% of the expert's motions fall outside the joint range the released policy was normalised to (1% for the released data). The policy server clips every command to that range, so frozen, steered and fine-tuned arms all act in the same box. A fine-tune with a wider range is a separate, later experiment.</p></div>
+  </div>
+  <div class="panel"><h3>First pick-and-place success: change vs the frozen policy</h3><div class="fx">{ft_fx("skill1")}</div>
+  <p class="legend">Paired by scene against the mean of the frozen repeats; FT arms are the mean of their 2 repeats. 30 clean, 40 near-base, 40 neighbour and 23–31 tower scenes. Dot = change in points, line = 95% bootstrap interval.</p></div>
+  <div class="panel"><h3>Whole task success: change vs the frozen policy</h3><div class="fx">{ft_fx("task")}</div></div>
+  <div class="panel"><h3>How each arm fails</h3><table><thead><tr><th>Scenes</th><th>Arm</th><th class="n">episodes</th><th class="n">success</th><th class="n">knocked a block</th><th class="n">timed out</th></tr></thead><tbody>{fail_mix()}</tbody></table>
+  <p class="legend">Whole-task outcome over all runs of each arm. Steering removes knocks; FT-Mix trades knocks for stalls (it times out more), and FT-Clean stalls near the base.</p></div>
+  <p class="takeaway">At this budget neither fine-tune beats the frozen policy on the perturbed families, while risk-gated steering adds 18–27 points on neighbour and tower scenes. FT-Clean improves clean scenes (+11 points first pick-and-place, p = 0.005) but loses 21 points when the target is close to the base. This is one short recipe (under half a pass over the mixed data), not proof that fine-tuning can't work: the specialist arm, a training curve and steering on top of fine-tuned checkpoints come next.</p>
+  {gallery("ft")}
+  <div class="panel"><h3>A mistake and its fix</h3><p>On Dec 16 at 17:59 the GPU fell off the bus during FT-Adjacent training (kernel error Xid 79, reboot required). My queue did not notice: each later evaluation "finished" in seconds with no episodes, and nothing ran for a day. The queue now checks the GPU before every step and refuses to continue when a run produces no episodes, and it resumes itself after the reboot.</p></div>
 </section>
 
 <section>
@@ -574,13 +720,16 @@ def main():
     <li><span><span class="tag ok">done</span></span><span><b>Difficulty sweep</b>: gains track headroom (0 at easy levels, up to +27 points at tower 3); best-of-8 helps most at the narrowest gap.</span></li>
     <li><span><span class="tag part">mixed</span></span><span><b>Grasp-mode guidance</b>: turns the grasp at 5–20 mm, but with repeats it is not clearly better than clearance-only guidance (+7.5 points, p = 0.25); possible benefit at 2 mm only.</span></li>
     <li><span><span class="tag part">running</span></span><span><b>Target outside the training workspace</b>: generalises 6–10 cm; below 0.30 m from the base success drops to ~0.55 and neither steering nor best-of-8 helps (21 scenes). 6 cm and 0 cm levels still running.</span></li>
-    <li><span><span class="tag wait">next</span></span><span><b>Fine-tune arm</b>: capture perturbed scenes, generate expert demos, train from the released checkpoint, measure retention on clean scenes.</span></li>
+    <li><span><span class="tag ok">done</span></span><span><b>Fine-tune data audit</b>: expert success ≠ no knock (5–6% of demos knock, dropped); perturbations verified to 0.6 mm; tower leakage found and fixed; untouched final hold-out of 80 scenes frozen.</span></li>
+    <li><span><span class="tag part">mixed</span></span><span><b>FT-Mix and FT-Clean</b>: neither beats the frozen policy on perturbed families; FT-Clean +11 points on clean, −21 near the base. Steering stays ahead on neighbour and tower.</span></li>
+    <li><span><span class="tag no">blocked</span></span><span><b>FT-Adjacent specialist</b>: training lost to a GPU crash (Dec 16 17:59); restarts automatically after the reboot.</span></li>
+    <li><span><span class="tag wait">queued</span></span><span><b>Specialisation vs generalisation</b>: FT-Adjacent at 2k / 4k / 8k / 16k steps on every family and 60 clean scenes; steering on top of fine-tuned checkpoints (steerability vs ceiling).</span></li>
   </ul></div>
   <div class="panel"><h3>What comes next</h3><ul class="plain">
-    <li>Place targets directly at 0.25 / 0.28 / 0.32 m from the base (40 scenes each, 2 repeats per arm) to firm up the near-base result.</li>
-    <li>A reaching/posture-aware steering cost, so a steering failure there is not just "wrong cost".</li>
-    <li>Fine-tune on perturbed scenes and compare against the best steering arm on the same episodes, plus retention on clean ones.</li>
-    <li>Clips of near-base scenes (recording after the sweep).</li>
+    <li>FT-Adjacent (specialist, no clean replay): does it gain on neighbour scenes, and does it lose clean, tower or near-base? Compared with FT-Mix at equal steps and at equal neighbour-sample exposure (its 2k checkpoint ≈ FT-Mix's neighbour exposure at 8k).</li>
+    <li>Steering on fine-tuned checkpoints, reporting how often steering finds a clear alternative (independent of how high success already is) next to the gain as a share of the remaining headroom.</li>
+    <li>Depending on that: neighbour + clean replay, a LoRA variant, a wider action range, and an unseen combined perturbation (neighbour clutter plus a moved target).</li>
+    <li>A reaching/posture-aware steering cost for the near-base scenes.</li>
   </ul></div>
   <p class="legend">Code: steering/steer_vs_ft/ on branch research/steer-vs-ft, pushed to the fork (chu-json/BEHAVIOR-1K).</p>
 </section>
