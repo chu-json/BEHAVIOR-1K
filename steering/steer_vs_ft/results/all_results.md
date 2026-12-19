@@ -1,0 +1,32 @@
+## skill1
+| Scene condition | n | Frozen | Risk-gated guidance | Always-on guidance | Grasp-mode guidance | Best-of-8 (baseline) | FT-Mix | FT-Clean |
+|---|---|---|---|---|---|---|---|---|
+| Clean (no perturbation) | 30 | 89 | 90 (+1) | 73 (-16) | — | 90 (+1) | 78 (-11) | 100 (+11*) |
+| Neighbour gap 2 mm | 40 | 40 | 49 (+9) | — | 62 (+22*) | 65 (+25*) | — | — |
+| Neighbour gap 5 mm | 40 | 42 | 60 (+18*) | 48 (+5) | 61 (+19*) | 57 (+15) | 41 (-1) | 49 (+6) |
+| Neighbour gap 10 mm | 40 | 60 | 60 (+0) | — | 68 (+8) | 70 (+10) | — | — |
+| Neighbour gap 20 mm | 40 | 61 | 68 (+6) | — | 80 (+19*) | 62 (+1) | — | — |
+| Neighbour gap 40 mm | 40 | 71 | 80 (+9) | — | — | 60 (-11) | — | — |
+| Tower of 1 beside path | 44 | 85 | 84 (-1) | — | — | 82 (-3) | — | — |
+| Tower of 2 beside path | 29 | 66 | 83 (+17*) | 72 (+7) | — | 76 (+10) | — | — |
+| Tower of 3 beside path | 31 | 50 | 77 (+27*) | — | — | 74 (+24*) | 46 (-4, n=23) | 57 (+7, n=23) |
+| Target moved 0 cm (control) | 26 | 90 | 85 (-6) | — | — | 96 (+6) | — | — |
+| Target moved 6 cm toward base | 39 | 88 | 87 (-1) | — | — | 90 (+1) | — | — |
+| Target moved 10 cm toward base | 40 | 92 | 98 (+5) | — | — | 92 (+0) | — | — |
+| Target moved 14 cm toward base | 40 | 78 | 80 (+2) | — | — | 75 (-2) | 71 (-6) | 56 (-21*) |
+## task
+| Scene condition | n | Frozen | Risk-gated guidance | Always-on guidance | Grasp-mode guidance | Best-of-8 (baseline) | FT-Mix | FT-Clean |
+|---|---|---|---|---|---|---|---|---|
+| Clean (no perturbation) | 30 | 68 | 57 (-11) | 60 (-8) | — | 70 (+2) | 58 (-9) | 75 (+7) |
+| Neighbour gap 2 mm | 40 | 30 | 46 (+16*) | — | 50 (+20*) | 52 (+22*) | — | — |
+| Neighbour gap 5 mm | 40 | 34 | 52 (+19*) | 30 (-4) | 44 (+10) | 50 (+16*) | 30 (-4) | 42 (+9) |
+| Neighbour gap 10 mm | 40 | 48 | 52 (+5) | — | 45 (-2) | 45 (-2) | — | — |
+| Neighbour gap 20 mm | 40 | 42 | 48 (+5) | — | 65 (+22*) | 52 (+10) | — | — |
+| Neighbour gap 40 mm | 40 | 49 | 65 (+16) | — | — | 50 (+1) | — | — |
+| Tower of 1 beside path | 44 | 61 | 68 (+7) | — | — | 66 (+5) | — | — |
+| Tower of 2 beside path | 29 | 47 | 59 (+12) | 45 (-2) | — | 69 (+22*) | — | — |
+| Tower of 3 beside path | 31 | 24 | 52 (+27*) | — | — | 45 (+21*) | 28 (+4, n=23) | 35 (+11, n=23) |
+| Target moved 0 cm (control) | 26 | 77 | 77 (+0) | — | — | 85 (+8) | — | — |
+| Target moved 6 cm toward base | 39 | 69 | 77 (+8) | — | — | 77 (+8) | — | — |
+| Target moved 10 cm toward base | 40 | 76 | 85 (+9) | — | — | 68 (-9) | — | — |
+| Target moved 14 cm toward base | 40 | 57 | 70 (+12) | — | — | 60 (+2) | 51 (-6) | 51 (-6) |

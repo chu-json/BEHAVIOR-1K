@@ -91,6 +91,7 @@ code{font-family:var(--mono);font-size:13px}
 .clip .res{font-family:var(--mono);font-size:11px;padding:1px 6px;border-radius:4px;white-space:nowrap}
 .clip .res.ok{background:var(--good-soft);color:var(--good)}.clip .res.bad{background:var(--bad-soft);color:var(--bad)}
 .clip .note{padding:0 10px 8px;font-size:12px;color:var(--muted)}
+.tscroll{overflow-x:auto}.alltab{font-size:13px;min-width:720px}.alltab td,.alltab th{padding:5px 6px}.alltab small{font-family:var(--mono);font-size:11px}
 .galgroup{margin-top:22px}.galgroup h3{margin-bottom:4px}\n.taskbox{border-left:3px solid var(--line);padding:6px 12px;margin:8px 0;font-size:14px;display:grid;gap:4px}.taskbox .muted{color:var(--muted);font-size:12px}.taskbox code{font-family:var(--mono);font-size:12px}
 @media (max-width:760px){.gal{grid-template-columns:minmax(0,1fr)}}
 """
@@ -362,6 +363,24 @@ def fail_mix():
                 out += (f'<tr><td>{fl if i == 0 else ""}</td><td>{an}</td><td class="n">{a[0]}</td><td class="n">{a[1]:.2f}</td>'
                         f'<td class="n">{a[2]:.2f}</td><td class="n">{a[3]:.2f}</td></tr>')
     return out
+
+
+def all_table(metric):
+    import all_results as AR
+    head = "".join(f'<th class="n">{a}</th>' for a in AR.ARMS)
+    body = ""
+    for name, n, cells in AR.table(metric):
+        tds = f'<td class="n"><b>{cells[0][0]:.0f}</b></td>'
+        for c in cells[1:]:
+            if c is None:
+                tds += '<td class="n muted">—</td>'
+                continue
+            col = ("color:var(--good)" if c[1] > 0 else "color:var(--bad)") if c[2] else "color:var(--muted)"
+            nn = f'<br><small>n={c[3]}</small>' if c[3] else ""
+            tds += f'<td class="n">{c[0]:.0f} <small style="{col}">{c[1]:+.0f}{"*" if c[2] else ""}</small>{nn}</td>'
+        body += f'<tr><td>{name}</td><td class="n">{n}</td>{tds}</tr>'
+    return (f'<div class="tscroll"><table class="alltab"><thead><tr><th>Scene condition</th><th class="n">scenes</th>{head}</tr></thead>'
+            f'<tbody>{body}</tbody></table></div>')
 
 
 def main():
@@ -732,6 +751,13 @@ def main():
     <li>A reaching/posture-aware steering cost for the near-base scenes.</li>
   </ul></div>
   <p class="legend">Code: steering/steer_vs_ft/ on branch research/steer-vs-ft, pushed to the fork (chu-json/BEHAVIOR-1K).</p>
+</section>
+
+<section>
+  <div class="sec-head"><div class="num">All results</div><h2>Every condition and arm in one table</h2>
+  <p>Success rate in percent for each scene condition and arm. Small number = change vs the frozen policy on the same scenes, in points; <b>*</b> and colour = the 95% bootstrap interval excludes zero (green better, red worse); grey = within noise. Repeats are averaged per scene; frozen is the mean of its steering-off repeats. "—" = not run. Best-of-8 is a selection baseline, not steering. FT-Adjacent is missing because its training was lost to the GPU crash.</p></div>
+  <div class="panel"><h3>First pick-and-place success (%)</h3>{all_table("skill1")}</div>
+  <div class="panel"><h3>Whole-task success (%)</h3>{all_table("task")}</div>
 </section>
 </div>
 """
