@@ -3,6 +3,7 @@
 **Running:** user unit `tb-ftfill` (tb/queue_ftfill.sh, started Dec 31 11:36, roughly a day in total). Phases A (FT-Adj 16k
 repeats + steering), B (clips), C (steering on the other fine-tunes), D (FT-Adj+Clean training + evaluation).
 Log: ext/toyblocks/runs/queue_ftfill.log; phase markers queue_ftfill.{A,B,C,D}. Resumes by itself after a reboot (tb-resume.service).
+`tb-interp` (tb/queue_interp.sh, weight blends) is waiting for phase D; relaunch it by hand after a reboot.
 Do NOT edit queue_ftfill.sh while it runs, or start a second eval pipeline (fixed ports 8000/8001).
 **Done:** clean gate, noise floor, perturbed families, permission switch, gap / tower / reach sweeps, grasp-mode
 repeats, FT data audit, FT-Mix, FT-Clean, FT-Adjacent (2k/4k/8k/16k), steering on fine-tuned checkpoints.

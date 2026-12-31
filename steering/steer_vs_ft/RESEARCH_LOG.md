@@ -354,3 +354,10 @@ Predictions, written before any result:
 3. Clean replay fixes the clean-scene loss but NOT the moved-target loss, because the clean demos contain no near-base targets
    (FT-Clean itself loses 21 there). If replay does fix moved targets, "missing coverage" is the wrong explanation.
 Limit: one training seed per arm, so repeats measure evaluation noise only.
+
+## 2026-12-31 12:05 — first repeat + weight interpolation prepared
+- FT-Adj 16k on its own family, run 2: skill1 0.50 (run 1 0.55; frozen 0.40-0.45), whole task 0.30 (run 1 0.35; frozen 0.33-0.35).
+- tb/interp_ckpt.py wrote blends of the frozen policy and FT-Adj 16k at a = 0.25 / 0.5 / 0.75 (runs_ft/interp_ftadj_a*). tb/queue_interp.sh
+  (unit tb-interp) waits for queue_ftfill phase D, then runs every family once per a, plus steering on neighbour + tower.
+  It does not restart by itself after a reboot; relaunch it by hand.
+- Prediction: a = 0.5 recovers most of the moved-target loss (>= 0.65 vs 0.50 for the specialist) with little own-family gain left.
