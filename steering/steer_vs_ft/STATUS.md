@@ -1,7 +1,7 @@
 # STATUS (updated 2026-12-31)
 
-**Running:** nothing. The GPU is unusable until a reboot: an unattended driver update (580.196.07 -> 580.196.11) no
-longer matches the loaded kernel module. No queue restarts at boot (tb-ftadj is done, its resume marker is gone).
+**Running:** nothing. The PC was rebooted Dec 31 11:25; the GPU works again (driver 580.196.11, CUDA checked in the ToyBlocks
+venv). No queue restarts at boot (tb-ftadj is done, its resume marker is gone).
 **Done:** clean gate, noise floor, perturbed families, permission switch, gap / tower / reach sweeps, grasp-mode
 repeats, FT data audit, FT-Mix, FT-Clean, FT-Adjacent (2k/4k/8k/16k), steering on fine-tuned checkpoints.
 **Latest result (Dec 20 queue, analysed Dec 31):** results/ft_adj_v1.md, results/all_results.md. The specialist has
