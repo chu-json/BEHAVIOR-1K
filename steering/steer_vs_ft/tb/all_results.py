@@ -10,23 +10,27 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).parent))
 import analyze as A  # noqa: E402
+import check_run as C  # noqa: E402
 
 ARMS = ["Frozen", "Risk-gated guidance", "Always-on guidance", "Grasp-mode guidance", "Best-of-8 (baseline)", "FT-Mix", "FT-Clean",
-        "FT-Adjacent 8k", "FT-Adjacent 16k"]
+        "FT-Adjacent 8k", "FT-Adjacent 16k", "FT-Adj+Clean 16k"]
 
 
 def FT(f):
     # tower: join the 0-119 and 120-209 scene ranges, as the frozen/steering tower runs already do
     x = (lambda p, r: f"{p}_{f}_none{r}+{p}_tow3x_none{r}") if f == "tow3" else (lambda p, r: f"{p}_{f}_none{r}")
     return {"FT-Mix": [x("ftmix", ""), x("ftmix", "_r2")], "FT-Clean": [x("ftclean", ""), x("ftclean", "_r2")],
-            "FT-Adjacent 8k": [x("ftadj8k", ""), x("ftadj8k", "_r2")], "FT-Adjacent 16k": [x("ftadj16k", "")]}
+            "FT-Adjacent 8k": [x("ftadj8k", ""), x("ftadj8k", "_r2")], "FT-Adjacent 16k": [x("ftadj16k", ""), x("ftadj16k", "_r2")],
+            "FT-Adj+Clean 16k": [x("ftadjcl16k", ""), x("ftadjcl16k", "_r2")]}
 
 
 ROWS = [
     ("Clean, first 30 scenes", ["gateA_none", "gateA_none_r2", "gateA_none_r3"],
      {"Risk-gated guidance": ["clean_adaptsa"], "Always-on guidance": ["clean_guide"], "Best-of-8 (baseline)": ["clean_bon"], **FT("clean")}),
     ("Clean, 60 scenes (new frozen runs)", ["fz_clean_none", "fz_clean_none_r2"],
-     {**FT("clean"), "FT-Mix": ["ftmix_clean_none+ftmix_clean2_none"], "FT-Clean": ["ftclean_clean_none+ftclean_clean2_none"]}),
+     {**FT("clean"), "Risk-gated guidance": ["fz_clean_adapt"],
+      "FT-Mix": ["ftmix_clean_none+ftmix_clean2_none", "ftmix_clean_none_r2+ftmix_clean2_none_r2"],
+      "FT-Clean": ["ftclean_clean_none+ftclean_clean2_none", "ftclean_clean_none_r2+ftclean_clean2_none_r2"]}),
     ("Neighbour gap 2 mm", ["sw_adj002_none", "sw_adj002_probe"],
      {"Risk-gated guidance": ["sw_adj002_adapt", "sw_adj002_adapt_r2"], "Grasp-mode guidance": ["sw_adj002_gmode", "sw_adj002_gmode_r2"],
       "Best-of-8 (baseline)": ["sw_adj002_bon"]}),
@@ -44,7 +48,7 @@ ROWS = [
     ("Tower of 2 beside path", ["g2_tow_none", "g2_tow_probe"],
      {"Risk-gated guidance": ["g2_tow_adapt"], "Always-on guidance": ["g2_tow_guide"], "Best-of-8 (baseline)": ["g2_tow_bon"]}),
     ("Tower of 3 beside path", ["sw_tow3_none", "sw_tow3_probe"],
-     {"Risk-gated guidance": ["sw_tow3_adapt"], "Best-of-8 (baseline)": ["sw_tow3_bon"], **FT("tow3")}),
+     {"Risk-gated guidance": ["sw_tow3_adapt", "sw_tow3_adapt_r2"], "Best-of-8 (baseline)": ["sw_tow3_bon"], **FT("tow3")}),
     ("Target moved 0 cm (control)", ["reach00_none", "reach00_probe"],
      {"Risk-gated guidance": ["reach00_adapt"], "Best-of-8 (baseline)": ["reach00_bon"]}),
     ("Target moved 6 cm toward base", ["reach006_none", "reach006_probe"],
@@ -52,7 +56,7 @@ ROWS = [
     ("Target moved 10 cm toward base", ["reach010_none", "reach010_probe"],
      {"Risk-gated guidance": ["reach010_adapt"], "Best-of-8 (baseline)": ["reach010_bon_r"]}),
     ("Target moved 14 cm toward base", ["reach014_none", "reach014_probe"],
-     {"Risk-gated guidance": ["reach014_adapt"], "Best-of-8 (baseline)": ["reach014_bon"], **FT("reach14")}),
+     {"Risk-gated guidance": ["reach014_adapt", "reach014_adapt_r2"], "Best-of-8 (baseline)": ["reach014_bon"], **FT("reach14")}),
 ]
 
 
@@ -64,7 +68,7 @@ def load(r):
 
 
 def per_scene(runs, val):
-    R = [x for x in map(load, runs) if x]
+    R = [x for x in map(load, C.done(runs)) if x]  # never a half-finished run
     if not R:
         return {}
     ks = set.intersection(*[set(x) for x in R])

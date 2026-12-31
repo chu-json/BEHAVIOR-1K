@@ -340,3 +340,17 @@ skill1, paired vs frozen, p uncorrected; 8k = 2 runs, 2k / 4k / 16k = single run
   both ranges for the FT arms (n=31, was 23).
 - FT-Clean on 60 clean scenes: 0.93 vs 0.82, +11 [+2,+20], p=0.03 (single run per scene).
 - Also: nobody read these results for 11 days, and the GPU is down again (driver / library mismatch after an unattended upgrade).
+
+## 2026-12-31 11:40 — queue tb-ftfill: complete the fine-tuning evaluation, then clean replay (tb/queue_ftfill.sh)
+Why: the main specialist claim (16k: +12 on its own family, -28 on moved targets) rests on single runs; steering on fine-tuned
+models was tested on few families, never on FT-Clean, and its tower runs covered 23 of 31 scenes.
+- A: FT-Adj 16k second unsteered run on all families; steering on all families (2 runs on neighbour + tower).
+- B: FT-Adj 16k clips on the report's gallery scenes. C: steering on FT-Clean / FT-Mix / FT-Adj 8k, second clean runs, frozen
+  steering repeats. D: FT-Adj+Clean (neighbour + clean demos, 16k steps), 2 runs per family, steering on neighbour + tower.
+- Every run is checked for its full episode count, retried once, and analysis only reads complete runs (tb/check_run.py).
+Predictions, written before any result:
+1. FT-Adj 16k repeat: moved-target loss stays (<= -15 points, two-run mean); own-family gain stays below steering's +18.
+2. Steering on FT-Clean gives about the same neighbour / tower gain as on the frozen policy (+10 to +25).
+3. Clean replay fixes the clean-scene loss but NOT the moved-target loss, because the clean demos contain no near-base targets
+   (FT-Clean itself loses 21 there). If replay does fix moved targets, "missing coverage" is the wrong explanation.
+Limit: one training seed per arm, so repeats measure evaluation noise only.

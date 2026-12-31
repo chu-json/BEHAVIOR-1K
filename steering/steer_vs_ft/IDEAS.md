@@ -133,3 +133,22 @@ the sample spread. Three regimes: (a) the frozen draw is clear already (no inter
 (selection suffices -> best-of-N baseline should match guidance), (c) none clear but guidance finds a clear chunk
 (elicitation beyond the sampled support) or fails (needs re-planning / training). The fraction of (b) vs (c) per
 scene family is a direct test of "steering only reweights the support".
+
+## 4. After the FT evaluation (2026-12-31, proposed)
+
+### 4.1 Interpolate the weights: how much of the specialist do we need? (next, no training)
+theta = (1-a) * frozen + a * FT-Adj 16k, a in {0.25, 0.5, 0.75}, on all families. RETAIN (see RESEARCH_PROPOSAL prior work) reports that
+interpolation keeps old skills. Question for us: is there an a that keeps moved-target success while gaining on neighbour scenes, and does
+interpolation + steering beat either alone? Cheap (about 1.7 GPU-hours per a and run) and it is the fair "best fine-tune" baseline
+before claiming that specialisation costs generalisation. Choose a on dev scenes, confirm once on splits/final_holdout.json.
+
+### 4.2 Steer-then-distil: fine-tune on the policy's own steered successes (extends 1.6)
+Hypothesis: fine-tuning costs competence partly because expert demos are off the policy's own distribution (21-24% of expert action rows
+leave the released action band vs 1% for Val, audit section 4). Successful STEERED rollouts stay near it. Train FT-Self on them (Val 200-999
+sources, same drop list, same number of demos / steps as FT-Adj) and compare with FT-Adj: own-family gain, moved-target loss, clean loss.
+Prediction: smaller generalisation loss at equal own-family gain. If the loss is the same, narrow scene coverage is the cause, not the
+action source. Either answer is informative; needs no expert demos, which is the practical appeal. Check first: rollout recording
+(--save-lerobot) with the perturbed queue, and that recorded labels are the executed (steered) actions.
+
+### 4.3 Unseen combination: neighbour clutter + moved target
+No fine-tuned arm saw both together. Tests whether steering composes (constraint added at run time) where specialists need new data.
