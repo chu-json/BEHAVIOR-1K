@@ -1,13 +1,12 @@
-# STATUS (updated 2026-12-12 11:50)
+# STATUS (updated 2026-12-31)
 
-**Running:** tb-day3: rerun of all perturbed conditions with the fixed generator v2 (adjacent 40 eps, tower 29,
-ontop 30; frozen x2, guide, guide+trajopt, protected; videos on 4 runs). ~3-4 h.
-**Done:** clean gate 24/30; noise floor (stack == official); clean steering n.s.; checker predicts clean knocks
-(AUC 0.8-0.97). Perturbed results from v1 generator INVALID (spawn artifacts) -> archived, rerunning.
-**Next:** analyze day 3; watch videos of pick-phase knocks; decide whether geometric steering can help at all
-(if adjacent knocks are physical contact during the grasp, the fix is a different intervention: gripper yaw /
-grasp choice, or fine-tuning); start the fine-tune arm (FT_RECIPE.md).
-**Blockers / decisions for the user:**
-- GPU priority: I deferred the old Franka queue (franka-rest: boxtf / Stage B / cfg sweep) in favour of this study.
-- Pushing: AGENTS.local.md says push to the fork often; the new brief says "do not push externally without
-  permission". I am committing locally on `research/steer-vs-ft` and NOT pushing until you confirm.
+**Running:** nothing. The GPU is unusable until a reboot: an unattended driver update (580.196.07 -> 580.196.11) no
+longer matches the loaded kernel module. No queue restarts at boot (tb-ftadj is done, its resume marker is gone).
+**Done:** clean gate, noise floor, perturbed families, permission switch, gap / tower / reach sweeps, grasp-mode
+repeats, FT data audit, FT-Mix, FT-Clean, FT-Adjacent (2k/4k/8k/16k), steering on fine-tuned checkpoints.
+**Latest result (Dec 20 queue, analysed Dec 31):** results/ft_adj_v1.md, results/all_results.md. The specialist has
+no significant gain on its own family and loses 28 points on moved-target scenes at 16k; steering still helps on
+top of fine-tuned models.
+**Next:** repeat FT-Adjacent 16k (off + steering); neighbour + clean replay; longer specialist training; then LoRA /
+wider action band / unseen combined perturbation. FT-Adjacent clips for the report are not recorded yet.
+**Report:** local source report/steer_vs_ft_log.html is up to date; the published artifact is still v11 (Dec 18).

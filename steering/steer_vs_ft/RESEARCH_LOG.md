@@ -323,3 +323,20 @@ Full write-up with numbers: FT_DATA_AUDIT.md. Headlines:
 - MISTAKE: running the batch inspection (CPU, ~10 GB) beside the expert (17 GB RSS) OOM-killed tb-ft2 at 01:11
   (adj5 seed 1 lost, ~15 min). Restarted as tb-ft3 with completed seeds skipped. Heavy audits now only run in the
   gate job, after data generation.
+
+## 2026-12-31 — FT-Adjacent results (queue tb-ftadj, ran Dec 19 15:03 - Dec 20 08:24 after the reboot)
+Tables: results/ft_adj_v1.md (tb/ft_adj_summary.py), results/all_results.md. Loss history: results/ft_diag/.
+skill1, paired vs frozen, p uncorrected; 8k = 2 runs, 2k / 4k / 16k = single runs.
+- Own family (neighbour 5 mm, n=40): frozen 0.42; 2k 0.20 (p=0.008), 4k 0.33, 8k 0.34, 16k 0.55 (+12 [-5,+29], p=0.20).
+  No significant gain; frozen + steering is 0.60.
+- Clean (n=60): frozen 0.82; 2k 0.52, 4k 0.75, 8k 0.62 (p=0.006), 16k 0.77 (n.s.). Whole task 0.65 -> 0.12 / 0.13 / 0.35 / 0.60.
+- Target moved 14 cm (n=40): frozen 0.78; 0.30 / 0.38 / 0.46 / 0.50, all significant. The lasting cost of specialisation.
+- Early dip at 2k-4k is also in FT-Mix (reach14 -22 at 2k and 4k, -6 at 8k), so part of it is a short-fine-tune transient,
+  not specialisation as such. Budget-matched comparisons at small step counts are therefore hard to interpret.
+- Steering on top: neighbour FT-Adj 8k +15 (p=0.059), 16k +15 (n.s., 1 run), FT-Mix +14 (p=0.045); tower FT-Adj 8k +26
+  (p=0.056), FT-Mix 0.46 -> 0.87 (p=0.001, n=23, 1 run); reach14 FT-Adj no gain. Share of risky chunks that steering clears on
+  neighbour scenes: frozen ~0.9, FT-Adj ~0.8 -> at most a small loss of steerability.
+- Tower 120-209 serves only 8 scenes, so the extra range brings tower to 31 paired scenes, not more. all_results.md now joins
+  both ranges for the FT arms (n=31, was 23).
+- FT-Clean on 60 clean scenes: 0.93 vs 0.82, +11 [+2,+20], p=0.03 (single run per scene).
+- Also: nobody read these results for 11 days, and the GPU is down again (driver / library mismatch after an unattended upgrade).

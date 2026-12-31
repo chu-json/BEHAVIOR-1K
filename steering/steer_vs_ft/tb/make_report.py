@@ -321,42 +321,94 @@ def ft_fx(metric):
     for fl, fr, steer, ft in FT_FAM:
         bases = [load(r) for r in fr]
         html += f'<div class="fxgroup">{fl}</div>'
-        rows = list(steer.items()) + [("FT-Mix", [f"ftmix_{ft}_none", f"ftmix_{ft}_none_r2"]),
-                                      ("FT-Clean", [f"ftclean_{ft}_none", f"ftclean_{ft}_none_r2"])]
-        rows.append(("FT-Adjacent (specialist)", [f"ftadj8k_{ft}_none", f"ftadj8k_{ft}_none_r2"]))
+        import all_results as AR
+        arms = AR.FT(ft)
+        rows = list(steer.items()) + [("FT-Mix", arms["FT-Mix"]), ("FT-Clean", arms["FT-Clean"]),
+                                      ("FT-Adjacent, 8k steps", arms["FT-Adjacent 8k"]),
+                                      ("FT-Adjacent, 16k steps", arms["FT-Adjacent 16k"])]
         for lab, runs in rows:
             r = pmr(bases, [load(x) for x in runs], metric)
             if "guidance" in lab:
                 sub = "inference-time, frozen weights"
             elif r is None:
-                sub = "queued: rerun after the GPU crash"
+                sub = "not run"
             else:
                 sub = "fine-tuned, steering off"
             html += fxrow(lab, sub, r)
     return html
 
 
+def ft_curve():
+    import all_results as AR
+    import numpy as np
+    fz = {"clean": ("Clean (60 scenes)", ["fz_clean_none", "fz_clean_none_r2"]), "adj5": ("Neighbour 5 mm (40)", ["g2_adj_none", "g2_adj_probe"]),
+          "reach14": ("Target 14 cm toward the base (40)", ["reach014_none", "reach014_probe"]), "tow3": ("Tower of 3 (31)", ["sw_tow3_none", "sw_tow3_probe"])}
+    A.METRIC = "skill1"
+    out = ""
+    for f, (name, fr) in fz.items():
+        base = AR.per_scene(fr, lambda r: float(A.is_ok(r)))
+        out += f'<tr><td>{name}</td><td class="n"><b>{100 * np.mean(list(base.values())):.0f}</b></td>'
+        for k in ("2k", "4k", "8k", "16k"):
+            out += ft_cell(base, [r.replace("ftadj8k", f"ftadj{k}") for r in AR.FT(f)["FT-Adjacent 8k"][:2 if k == "8k" else 1]])[0]
+        out += "</tr>"
+    A.METRIC = "task"
+    return out
+
+
+def ft_cell(base, runs):
+    import all_results as AR
+    import numpy as np
+    x = AR.per_scene(runs, lambda r: float(A.is_ok(r)))
+    ks = sorted(set(x) & set(base))
+    d = np.array([x[k] - base[k] for k in ks])
+    rng = np.random.default_rng(0)
+    lo, hi = np.percentile([rng.choice(d, len(d)).mean() for _ in range(3000)], [2.5, 97.5])
+    sig = lo > 0 or hi < 0
+    col = ("color:var(--good)" if d.mean() > 0 else "color:var(--bad)") if sig else "color:var(--muted)"
+    dt = f'<small style="{col}">{100 * d.mean():+.0f}{"*" if sig else ""}</small>'
+    return f'<td class="n">{100 * np.mean([x[k] for k in ks]):.0f} {dt}</td>', len(ks), 100 * np.mean([base[k] for k in ks]), \
+        100 * np.mean([x[k] for k in ks]), dt
+
+
+def ft_steer():
+    import all_results as AR
+    A.METRIC = "skill1"
+    out = ""
+    for fam, model, off, on in [
+        ("Neighbour 5 mm", "Frozen", ["g2_adj_none", "g2_adj_probe"], ["g2_adj_adapt", "g2_adj_adapt_r2"]),
+        ("", "FT-Mix 8k", ["ftmix_adj5_none", "ftmix_adj5_none_r2"], ["ftmix_adj5_adapt"]),
+        ("", "FT-Adjacent 8k", ["ftadj8k_adj5_none", "ftadj8k_adj5_none_r2"], ["ftadj8k_adj5_adapt", "ftadj8k_adj5_adapt_r2"]),
+        ("", "FT-Adjacent 16k", ["ftadj16k_adj5_none"], ["ftadj16k_adj5_adapt"]),
+        ("Tower of 3", "Frozen", ["sw_tow3_none", "sw_tow3_probe"], ["sw_tow3_adapt"]),
+        ("", "FT-Mix 8k", ["ftmix_tow3_none", "ftmix_tow3_none_r2"], ["ftmix_tow3_adapt"]),
+        ("", "FT-Adjacent 8k", ["ftadj8k_tow3_none", "ftadj8k_tow3_none_r2"], ["ftadj8k_tow3_adapt"]),
+        ("Target 14 cm toward the base", "Frozen", ["reach014_none", "reach014_probe"], ["reach014_adapt"]),
+        ("", "FT-Adjacent 8k", ["ftadj8k_reach14_none", "ftadj8k_reach14_none_r2"], ["ftadj8k_reach14_adapt"])]:
+        _, n, b, x, dt = ft_cell(AR.per_scene(off, lambda r: float(A.is_ok(r))), on)
+        out += (f'<tr><td>{fam}</td><td>{model}</td><td class="n">{n}</td><td class="n">{b:.0f}</td><td class="n">{x:.0f}</td>'
+                f'<td class="n">{dt}</td></tr>')
+    A.METRIC = "task"
+    return out
+
+
 def fail_mix():
-    import glob
     def agg(runs):
         n = s_ = k = t = 0
         for run in runs:
-            for f in glob.glob(str(A.RUNS / run / "**/eval_episodes.json"), recursive=True):
-                rows = json.load(open(f))
-                rows = rows if isinstance(rows, list) else rows.get("episodes", [])
-                for r in rows:
-                    n += 1
-                    if r.get("success_once") and not r.get("collision"):
-                        s_ += 1
-                    elif r.get("collision"):
-                        k += 1
-                    else:
-                        t += 1
+            for r in load(run).values():  # load() reads the merged file once (the glob counted shards + merged)
+                n += 1
+                if r.get("success_once") and not r.get("collision"):
+                    s_ += 1
+                elif r.get("collision"):
+                    k += 1
+                else:
+                    t += 1
         return (n, s_ / n, k / n, t / n) if n else None
     out = ""
     for fl, fr, steer, ft in FT_FAM:
         arms = [("Frozen", fr), ("Risk-gated guidance", list(steer.values())[0]),
-                ("FT-Mix", [f"ftmix_{ft}_none", f"ftmix_{ft}_none_r2"]), ("FT-Clean", [f"ftclean_{ft}_none", f"ftclean_{ft}_none_r2"])]
+                ("FT-Mix", [f"ftmix_{ft}_none", f"ftmix_{ft}_none_r2"]), ("FT-Clean", [f"ftclean_{ft}_none", f"ftclean_{ft}_none_r2"]),
+                ("FT-Adjacent 8k", [f"ftadj8k_{ft}_none", f"ftadj8k_{ft}_none_r2"]), ("FT-Adjacent 16k", [f"ftadj16k_{ft}_none"])]
         for i, (an, runs) in enumerate(arms):
             a = agg(runs)
             if a:
@@ -492,6 +544,7 @@ def main():
     <div><div class="date">Dec 16 03:14</div><div class="what">Fine-tune data audit passed</div></div>
     <div><div class="date">Dec 16 09:42</div><div class="what">FT-Mix / FT-Clean evaluated</div></div>
     <div><div class="date">Dec 16 17:59</div><div class="what">GPU crash; specialist arm queued</div></div>
+    <div><div class="date">Dec 20 08:24</div><div class="what">Specialist, training curve and steering-on-FT done</div></div>
   </div>
 </header>
 
@@ -698,23 +751,29 @@ def main():
 </section>
 
 <section>
-  <div class="sec-head"><div class="num">Fine-tuning · Dec 16–17</div>
+  <div class="sec-head"><div class="num">Fine-tuning · Dec 16–20</div>
   <h2>Fine-tuning on the same scenes: no fine-tune beats steering yet</h2>
-  <p>We fine-tuned the released policy on motion-planned expert demos generated in scenes with the same perturbations as the evaluation, but from different generator problems (no scene, layout or problem shared with any evaluated episode). Before training, every demo was audited: the expert's own success check does not test whether other blocks moved, so I replayed the evaluation's knock rule (2 cm / 15°) on every frame and dropped the 5–6% of demos that would have failed it, plus demos from any problem an evaluation touched. Two arms trained for 8,000 steps (batch 16, learning rate 3e-5) from the released checkpoint with its own action normalisation, then ran on the same scenes as the steering arms, 2 repeats each.</p></div>
+  <p>We fine-tuned the released policy on motion-planned expert demos generated in scenes with the same perturbations as the evaluation, but from different generator problems (no scene, layout or problem shared with any evaluated episode). Before training, every demo was audited: the expert's own success check does not test whether other blocks moved, so I replayed the evaluation's knock rule (2 cm / 15°) on every frame and dropped the 5–6% of demos that would have failed it, plus demos from any problem an evaluation touched. FT-Mix and FT-Clean trained for 8,000 steps (batch 16, learning rate 3e-5) from the released checkpoint with its own action normalisation, then ran on the same scenes as the steering arms, 2 repeats each.</p></div>
   <div class="grid2">
     <div class="panel"><h3>The arms</h3><table><tbody>
       <tr><td><b>FT-Mix</b></td><td>all four families: target moved, neighbour 5 mm, tower of 3, clean. 369 demos, 273k samples, 0.47 passes over the data</td></tr>
       <tr><td><b>FT-Clean</b></td><td>clean scenes only, same step budget. 97 demos, 79k samples, 1.6 passes</td></tr>
-      <tr><td><b>FT-Adjacent</b></td><td>neighbour 5 mm only, no clean replay; specialist arm, 121 demos, 83k samples. Training started Dec 16 17:55 and was lost to a GPU crash four minutes in</td></tr>
+      <tr><td><b>FT-Adjacent</b></td><td>neighbour 5 mm only, no clean replay; specialist arm, 121 demos, 83k samples, 16,000 steps (3.1 passes), evaluated at 2k / 4k / 8k / 16k</td></tr>
     </tbody></table></div>
     <div class="panel"><h3>Same action range for everyone</h3><p>21–24% of the expert's motions fall outside the joint range the released policy was normalised to (1% for the released data). The policy server clips every command to that range, so frozen, steered and fine-tuned arms all act in the same box. A fine-tune with a wider range is a separate, later experiment.</p></div>
   </div>
   <div class="panel"><h3>First pick-and-place success: change vs the frozen policy</h3><div class="fx">{ft_fx("skill1")}</div>
-  <p class="legend">Paired by scene against the mean of the frozen repeats; FT arms are the mean of their 2 repeats. 30 clean, 40 near-base, 40 neighbour and 23–31 tower scenes. Dot = change in points, line = 95% bootstrap interval.</p></div>
+  <p class="legend">Paired by scene against the mean of the frozen repeats; FT arms are the mean of 2 repeats, except FT-Adjacent 16k (1 run). 30 clean, 40 near-base, 40 neighbour and 31 tower scenes. Dot = change in points, line = 95% bootstrap interval.</p></div>
   <div class="panel"><h3>Whole task success: change vs the frozen policy</h3><div class="fx">{ft_fx("task")}</div></div>
   <div class="panel"><h3>How each arm fails</h3><table><thead><tr><th>Scenes</th><th>Arm</th><th class="n">episodes</th><th class="n">success</th><th class="n">knocked a block</th><th class="n">timed out</th></tr></thead><tbody>{fail_mix()}</tbody></table>
   <p class="legend">Whole-task outcome over all runs of each arm. Steering removes knocks; FT-Mix trades knocks for stalls (it times out more), and FT-Clean stalls near the base.</p></div>
-  <p class="takeaway">At this budget neither fine-tune beats the frozen policy on the perturbed families, while risk-gated steering adds 18–27 points on neighbour and tower scenes. FT-Clean improves clean scenes (+11 points first pick-and-place, p = 0.005) but loses 21 points when the target is close to the base. This is one short recipe (under half a pass over the mixed data), not proof that fine-tuning can't work: the specialist arm, a training curve and steering on top of fine-tuned checkpoints come next.</p>
+  <div class="panel"><h3>The specialist while it trains: first pick-and-place success (%)</h3>
+  <div class="tscroll"><table><thead><tr><th>Scenes</th><th class="n">Frozen</th><th class="n">2k steps</th><th class="n">4k</th><th class="n">8k</th><th class="n">16k</th></tr></thead><tbody>{ft_curve()}</tbody></table></div>
+  <p class="legend">FT-Adjacent, steering off, paired by scene with the frozen policy. * = 95% interval of the change excludes zero (not corrected for multiple tests). 8k is the mean of 2 runs, the other checkpoints are single runs.</p></div>
+  <div class="panel"><h3>Steering on top of fine-tuned models: first pick-and-place success (%)</h3>
+  <div class="tscroll"><table><thead><tr><th>Scenes</th><th>Model</th><th class="n">scenes</th><th class="n">steering off</th><th class="n">steering on</th><th class="n">change</th></tr></thead><tbody>{ft_steer()}</tbody></table></div>
+  <p class="legend">Same checkpoint with and without risk-gated guidance. * as above.</p></div>
+  <p class="takeaway">Training only on neighbour scenes cost generalisation: with the target moved 14 cm the specialist stays 28 points below the frozen policy even at 16k steps. Clean scenes dropped early and mostly recovered by 16k. On its own neighbour scenes the 16k gain (+12 points) is within noise, and no fine-tune significantly beats the frozen policy on a perturbed family, while steering the frozen policy adds 18–27 points on neighbour and tower scenes. Fine-tuned models still respond to steering on neighbour and tower scenes. These are single training runs, and the specialist was still improving at 16k.</p>
   {gallery("ft")}
   <div class="panel"><h3>A mistake and its fix</h3><p>On Dec 16 at 17:59 the GPU fell off the bus during FT-Adjacent training (kernel error Xid 79, reboot required). My queue did not notice: each later evaluation "finished" in seconds with no episodes, and nothing ran for a day. The queue now checks the GPU before every step and refuses to continue when a run produces no episodes, and it resumes itself after the reboot.</p></div>
 </section>
@@ -741,13 +800,13 @@ def main():
     <li><span><span class="tag part">running</span></span><span><b>Target outside the training workspace</b>: generalises 6–10 cm; below 0.30 m from the base success drops to ~0.55 and neither steering nor best-of-8 helps (21 scenes). 6 cm and 0 cm levels still running.</span></li>
     <li><span><span class="tag ok">done</span></span><span><b>Fine-tune data audit</b>: expert success ≠ no knock (5–6% of demos knock, dropped); perturbations verified to 0.6 mm; tower leakage found and fixed; untouched final hold-out of 80 scenes frozen.</span></li>
     <li><span><span class="tag part">mixed</span></span><span><b>FT-Mix and FT-Clean</b>: neither beats the frozen policy on perturbed families; FT-Clean +11 points on clean, −21 near the base. Steering stays ahead on neighbour and tower.</span></li>
-    <li><span><span class="tag no">blocked</span></span><span><b>FT-Adjacent specialist</b>: training lost to a GPU crash (Dec 16 17:59); restarts automatically after the reboot.</span></li>
-    <li><span><span class="tag wait">queued</span></span><span><b>Specialisation vs generalisation</b>: FT-Adjacent at 2k / 4k / 8k / 16k steps on every family and 60 clean scenes; steering on top of fine-tuned checkpoints (steerability vs ceiling).</span></li>
+    <li><span><span class="tag part">mixed</span></span><span><b>FT-Adjacent specialist</b>: trained to 16k steps after the Dec 19 reboot; no significant gain on its own neighbour scenes, −28 points with the target moved 14 cm.</span></li>
+    <li><span><span class="tag ok">done</span></span><span><b>Specialisation vs generalisation, first pass</b>: 2k / 4k / 8k / 16k checkpoints on every family; steering still helps on top of fine-tuned models. The 2k, 4k and 16k checkpoints need repeats.</span></li>
   </ul></div>
   <div class="panel"><h3>What comes next</h3><ul class="plain">
-    <li>FT-Adjacent (specialist, no clean replay): does it gain on neighbour scenes, and does it lose clean, tower or near-base? Compared with FT-Mix at equal steps and at equal neighbour-sample exposure (its 2k checkpoint ≈ FT-Mix's neighbour exposure at 8k).</li>
-    <li>Steering on fine-tuned checkpoints, reporting how often steering finds a clear alternative (independent of how high success already is) next to the gain as a share of the remaining headroom.</li>
-    <li>Depending on that: neighbour + clean replay, a LoRA variant, a wider action range, and an unseen combined perturbation (neighbour clutter plus a moved target).</li>
+    <li>Repeat FT-Adjacent at 16k steps (steering off and on), and train longer: it was still improving.</li>
+    <li>Neighbour + clean replay: does replay prevent the losses on clean and moved-target scenes?</li>
+    <li>Then a LoRA variant, a wider action range, and an unseen combined perturbation (neighbour clutter plus a moved target).</li>
     <li>A reaching/posture-aware steering cost for the near-base scenes.</li>
   </ul></div>
   <p class="legend">Code: steering/steer_vs_ft/ on branch research/steer-vs-ft, pushed to the fork (chu-json/BEHAVIOR-1K).</p>
@@ -755,7 +814,7 @@ def main():
 
 <section>
   <div class="sec-head"><div class="num">All results</div><h2>Every condition and arm in one table</h2>
-  <p>Success rate in percent for each scene condition and arm. Small number = change vs the frozen policy on the same scenes, in points; <b>*</b> and colour = the 95% bootstrap interval excludes zero (green better, red worse); grey = within noise. Repeats are averaged per scene; frozen is the mean of its steering-off repeats. "—" = not run. Best-of-8 is a selection baseline, not steering. FT-Adjacent is missing because its training was lost to the GPU crash.</p></div>
+  <p>Success rate in percent for each scene condition and arm. Small number = change vs the frozen policy on the same scenes, in points; <b>*</b> and colour = the 95% bootstrap interval excludes zero (green better, red worse); grey = within noise. Repeats are averaged per scene; frozen is the mean of its steering-off repeats. "—" = not run. Best-of-8 is a selection baseline, not steering. FT-Adjacent 16k and the 60-scene FT-Mix / FT-Clean cells are single runs.</p></div>
   <div class="panel"><h3>First pick-and-place success (%)</h3>{all_table("skill1")}</div>
   <div class="panel"><h3>Whole-task success (%)</h3>{all_table("task")}</div>
 </section>

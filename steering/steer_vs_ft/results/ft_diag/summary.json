@@ -76,7 +76,7 @@
   }
  },
  "ftadj": {
-  "run": "ftadj-merged_rgb_50_25_abs_token_shared_rgb_mask0.1_sigma0.8_lang_t5-small_action_only_pause_filt_ft_filter-12-16-17-55-01",
+  "run": "ftadj-merged_rgb_50_25_abs_token_shared_rgb_mask0.1_sigma0.8_lang_t5-small_action_only_pause_filt_ft_filter-12-19-15-03-56",
   "steps": 16000,
   "dbs": 16,
   "lr": "3e-5",
@@ -90,7 +90,28 @@
    "loss/flow_matching",
    "loss/total"
   ],
-  "loss_curve": {}
+  "loss_curve": {
+   "loss/action_dit": {
+    "first_8th": 0.017613823764258997,
+    "last_8th": 0.005290513440559153,
+    "n": 640
+   },
+   "loss/consistency_training": {
+    "first_8th": 0.0076333974582667,
+    "last_8th": 0.0018135332046767872,
+    "n": 640
+   },
+   "loss/flow_matching": {
+    "first_8th": 0.009980426338734106,
+    "last_8th": 0.0034769802517985227,
+    "n": 640
+   },
+   "loss/total": {
+    "first_8th": 0.017613823764258997,
+    "last_8th": 0.005290513440559153,
+    "n": 640
+   }
+  }
  },
  "budget": {
   "ftmix_adj_share_of_samples": 0.304,

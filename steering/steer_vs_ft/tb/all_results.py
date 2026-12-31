@@ -11,11 +11,22 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).parent))
 import analyze as A  # noqa: E402
 
-ARMS = ["Frozen", "Risk-gated guidance", "Always-on guidance", "Grasp-mode guidance", "Best-of-8 (baseline)", "FT-Mix", "FT-Clean"]
-FT = lambda f: {"FT-Mix": [f"ftmix_{f}_none", f"ftmix_{f}_none_r2"], "FT-Clean": [f"ftclean_{f}_none", f"ftclean_{f}_none_r2"]}  # noqa: E731
+ARMS = ["Frozen", "Risk-gated guidance", "Always-on guidance", "Grasp-mode guidance", "Best-of-8 (baseline)", "FT-Mix", "FT-Clean",
+        "FT-Adjacent 8k", "FT-Adjacent 16k"]
+
+
+def FT(f):
+    # tower: join the 0-119 and 120-209 scene ranges, as the frozen/steering tower runs already do
+    x = (lambda p, r: f"{p}_{f}_none{r}+{p}_tow3x_none{r}") if f == "tow3" else (lambda p, r: f"{p}_{f}_none{r}")
+    return {"FT-Mix": [x("ftmix", ""), x("ftmix", "_r2")], "FT-Clean": [x("ftclean", ""), x("ftclean", "_r2")],
+            "FT-Adjacent 8k": [x("ftadj8k", ""), x("ftadj8k", "_r2")], "FT-Adjacent 16k": [x("ftadj16k", "")]}
+
+
 ROWS = [
-    ("Clean (no perturbation)", ["gateA_none", "gateA_none_r2", "gateA_none_r3"],
+    ("Clean, first 30 scenes", ["gateA_none", "gateA_none_r2", "gateA_none_r3"],
      {"Risk-gated guidance": ["clean_adaptsa"], "Always-on guidance": ["clean_guide"], "Best-of-8 (baseline)": ["clean_bon"], **FT("clean")}),
+    ("Clean, 60 scenes (new frozen runs)", ["fz_clean_none", "fz_clean_none_r2"],
+     {**FT("clean"), "FT-Mix": ["ftmix_clean_none+ftmix_clean2_none"], "FT-Clean": ["ftclean_clean_none+ftclean_clean2_none"]}),
     ("Neighbour gap 2 mm", ["sw_adj002_none", "sw_adj002_probe"],
      {"Risk-gated guidance": ["sw_adj002_adapt", "sw_adj002_adapt_r2"], "Grasp-mode guidance": ["sw_adj002_gmode", "sw_adj002_gmode_r2"],
       "Best-of-8 (baseline)": ["sw_adj002_bon"]}),
