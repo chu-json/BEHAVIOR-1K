@@ -371,3 +371,17 @@ Limit: one training seed per arm, so repeats measure evaluation noise only.
   un-annealed weights. Block-weight distance raw vs EMA: 3.5 at 2k, 3.1 at 8k, 0.25 at 16k (distance from frozen: 13 / 21 / 22).
   The final checkpoints (FT-Adj 16k, FT-Mix 8k, FT-Clean 8k) are all annealed, so the 16k conclusion is not affected.
 - Test: FT-Adj 8k with EMA weights on every family (runs ftadj8kema_*), added at the end of tb-interp. The same caveat applies to FT-Adj+Clean 8k.
+
+## 2026-12-31 16:00 — phase A done: FT-Adj 16k fully evaluated (all 11 parts complete)
+Tables: results/ft_adj_v1.md; head to head with steering: results/ft_adj_direct.md (tb/direct_compare.py). Paired, p uncorrected.
+- Unsteered, mean of 2 runs vs frozen, skill1: neighbour 0.42 -> 0.53 (+10 [-5,+25], p=0.28); clean 0.82 -> 0.75 (-8, n.s.);
+  target moved 0.78 -> 0.49 (-29 [-44,-15], p=0.001); tower 0.50 -> 0.60 (+10, n.s.). Whole task: -1 / -6 / -16 (p=0.049) / +6.
+- Prediction 1 HELD on the point estimates: moved-target loss -29 (<= -15), own-family gain +10 (< +18). The own-family CI still includes +18.
+- Specialist vs frozen + steering: neighbour skill1 -8 (n.s.), whole task -20 [-38,-4] p=0.037; target moved -31 (p=0.001);
+  tower -18 (n.s.). No comparison favours the unsteered specialist. No steered frozen run exists yet on the 60 clean scenes (phase C).
+- Steering ON the specialist vs the specialist alone: tower skill1 +18 [+3,+32] p=0.043, task +21 p=0.014; neighbour +14 / +11 (n.s.);
+  target moved -1 / +1; clean -7 / -11 (n.s., 1 run, but the wrong direction: check frozen + steering on clean in phase C).
+- Specialist + steering vs frozen + steering: neighbour +6 / -9, tower 0 / 0, target moved -32 / -28. So once steering is on, this
+  specialist adds no measurable benefit and keeps its moved-target cost.
+- Steering finds a predicted-clear motion for 75% of risky chunks on the specialist vs 89% on frozen (neighbour), 94% vs 91% (tower).
+Limits: one training run, n = 31-60 scenes, steered target-moved and clean cells are single runs, many comparisons.
