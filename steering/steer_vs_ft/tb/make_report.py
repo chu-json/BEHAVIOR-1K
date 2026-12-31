@@ -8,6 +8,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
 import analyze as A  # noqa: E402
+import check_run as C  # noqa: E402
 
 OUT = Path(__file__).resolve().parent.parent / "report" / "steer_vs_ft_log.html"
 CLEAN = [f"ep_{i:06d}" for i in range(30)]
@@ -325,9 +326,10 @@ def ft_fx(metric):
         arms = AR.FT(ft)
         rows = list(steer.items()) + [("FT-Mix", arms["FT-Mix"]), ("FT-Clean", arms["FT-Clean"]),
                                       ("FT-Adjacent, 8k steps", arms["FT-Adjacent 8k"]),
-                                      ("FT-Adjacent, 16k steps", arms["FT-Adjacent 16k"])]
+                                      ("FT-Adjacent, 16k steps", arms["FT-Adjacent 16k"]),
+                                      ("FT-Adj+Clean, 16k steps", arms["FT-Adj+Clean 16k"])]
         for lab, runs in rows:
-            r = pmr(bases, [load(x) for x in runs], metric)
+            r = pmr(bases, [load(x) for x in C.done(runs)], metric)
             if "guidance" in lab:
                 sub = "inference-time, frozen weights"
             elif r is None:
@@ -349,7 +351,7 @@ def ft_curve():
         base = AR.per_scene(fr, lambda r: float(A.is_ok(r)))
         out += f'<tr><td>{name}</td><td class="n"><b>{100 * np.mean(list(base.values())):.0f}</b></td>'
         for k in ("2k", "4k", "8k", "16k"):
-            out += ft_cell(base, [r.replace("ftadj8k", f"ftadj{k}") for r in AR.FT(f)["FT-Adjacent 8k"][:2 if k == "8k" else 1]])[0]
+            out += ft_cell(base, [r.replace("ftadj8k", f"ftadj{k}") for r in AR.FT(f)["FT-Adjacent 8k"]])[0]
         out += "</tr>"
     A.METRIC = "task"
     return out
@@ -374,16 +376,14 @@ def ft_steer():
     import all_results as AR
     A.METRIC = "skill1"
     out = ""
-    for fam, model, off, on in [
-        ("Neighbour 5 mm", "Frozen", ["g2_adj_none", "g2_adj_probe"], ["g2_adj_adapt", "g2_adj_adapt_r2"]),
-        ("", "FT-Mix 8k", ["ftmix_adj5_none", "ftmix_adj5_none_r2"], ["ftmix_adj5_adapt"]),
-        ("", "FT-Adjacent 8k", ["ftadj8k_adj5_none", "ftadj8k_adj5_none_r2"], ["ftadj8k_adj5_adapt", "ftadj8k_adj5_adapt_r2"]),
-        ("", "FT-Adjacent 16k", ["ftadj16k_adj5_none"], ["ftadj16k_adj5_adapt"]),
-        ("Tower of 3", "Frozen", ["sw_tow3_none", "sw_tow3_probe"], ["sw_tow3_adapt"]),
-        ("", "FT-Mix 8k", ["ftmix_tow3_none", "ftmix_tow3_none_r2"], ["ftmix_tow3_adapt"]),
-        ("", "FT-Adjacent 8k", ["ftadj8k_tow3_none", "ftadj8k_tow3_none_r2"], ["ftadj8k_tow3_adapt"]),
-        ("Target 14 cm toward the base", "Frozen", ["reach014_none", "reach014_probe"], ["reach014_adapt"]),
-        ("", "FT-Adjacent 8k", ["ftadj8k_reach14_none", "ftadj8k_reach14_none_r2"], ["ftadj8k_reach14_adapt"])]:
+    import ft_adj_summary as S
+    rows = []
+    for f, fam in (("adj5", "Neighbour 5 mm"), ("tow3", "Tower of 3"), ("reach14", "Target 14 cm toward the base"), ("clean", "Clean")):
+        models = [("Frozen", S.BASE[f], C.done(S.FROZEN_STEER[f]))] + [
+            (lab.replace("FT-Adj ", "FT-Adjacent "), S.ft(p, f), S.ft(p, f, "adapt")) for lab, p in S.MODELS]
+        models = [m for m in models if m[1] and m[2]]
+        rows += [(fam if i == 0 else "", *m) for i, m in enumerate(models)]
+    for fam, model, off, on in rows:
         _, n, b, x, dt = ft_cell(AR.per_scene(off, lambda r: float(A.is_ok(r))), on)
         out += (f'<tr><td>{fam}</td><td>{model}</td><td class="n">{n}</td><td class="n">{b:.0f}</td><td class="n">{x:.0f}</td>'
                 f'<td class="n">{dt}</td></tr>')
@@ -408,9 +408,10 @@ def fail_mix():
     for fl, fr, steer, ft in FT_FAM:
         arms = [("Frozen", fr), ("Risk-gated guidance", list(steer.values())[0]),
                 ("FT-Mix", [f"ftmix_{ft}_none", f"ftmix_{ft}_none_r2"]), ("FT-Clean", [f"ftclean_{ft}_none", f"ftclean_{ft}_none_r2"]),
-                ("FT-Adjacent 8k", [f"ftadj8k_{ft}_none", f"ftadj8k_{ft}_none_r2"]), ("FT-Adjacent 16k", [f"ftadj16k_{ft}_none"])]
+                ("FT-Adjacent 8k", [f"ftadj8k_{ft}_none", f"ftadj8k_{ft}_none_r2"]), ("FT-Adjacent 16k", [f"ftadj16k_{ft}_none", f"ftadj16k_{ft}_none_r2"]),
+                ("FT-Adj+Clean 16k", [f"ftadjcl16k_{ft}_none", f"ftadjcl16k_{ft}_none_r2"])]
         for i, (an, runs) in enumerate(arms):
-            a = agg(runs)
+            a = agg(C.done(runs))
             if a:
                 out += (f'<tr><td>{fl if i == 0 else ""}</td><td>{an}</td><td class="n">{a[0]}</td><td class="n">{a[1]:.2f}</td>'
                         f'<td class="n">{a[2]:.2f}</td><td class="n">{a[3]:.2f}</td></tr>')
