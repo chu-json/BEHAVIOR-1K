@@ -17,7 +17,7 @@ BASE = {"clean": ["fz_clean_none", "fz_clean_none_r2"], "adj5": ["g2_adj_none", 
 NAME = {"clean": "clean 0-59", "adj5": "neighbour 5 mm", "reach14": "target moved 14 cm", "tow3": "tower of 3"}
 
 
-MODELS = [("FT-Adj 2k", "ftadj2k"), ("FT-Adj 4k", "ftadj4k"), ("FT-Adj 8k", "ftadj8k"), ("FT-Adj 16k", "ftadj16k"),
+MODELS = [("FT-Adj 2k", "ftadj2k"), ("FT-Adj 4k", "ftadj4k"), ("FT-Adj 8k", "ftadj8k"), ("FT-Adj 8k, averaged weights", "ftadj8kema"), ("FT-Adj 16k", "ftadj16k"),
           ("FT-Mix 2k", "ftmix2k"), ("FT-Mix 4k", "ftmix4k"), ("FT-Mix 8k", "ftmix"), ("FT-Clean 8k", "ftclean"),
           ("FT-Adj+Clean 8k", "ftadjcl8k"), ("FT-Adj+Clean 16k", "ftadjcl16k"),
           ("blend 25% FT-Adj 16k", "interp25"), ("blend 50% FT-Adj 16k", "interp50"), ("blend 75% FT-Adj 16k", "interp75")]

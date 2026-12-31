@@ -361,3 +361,13 @@ Limit: one training seed per arm, so repeats measure evaluation noise only.
   (unit tb-interp) waits for queue_ftfill phase D, then runs every family once per a, plus steering on neighbour + tower.
   It does not restart by itself after a reboot; relaunch it by hand.
 - Prediction: a = 0.5 recovers most of the moved-target loss (>= 0.65 vs 0.50 for the specialist) with little own-family gain left.
+
+### 12:15 — checkpoint checks: weights did move; the 8k specialist comparison has a schedule confound
+- FT-Adj 16k changed ~95% of the trainable policy weights, by 5.6% (transformer blocks) and 4.3% (image encoder) in relative norm; FT-Mix /
+  FT-Clean 8k by ~4% and ~3%. bf16 saving did not swallow the updates (the text encoder is frozen by design).
+- The policy server loads the raw (not EMA) weights by default; all our runs, frozen included, use that default.
+- CONFOUND: the lr schedule is cosine over the full run. FT-Mix / FT-Clean at 8k are fully annealed; FT-Adj at 2k / 4k / 8k is
+  mid-schedule (8k: ~half the peak lr). So "FT-Adj 8k vs FT-Mix 8k at equal steps" is not a clean comparison, and part of the early dip may be
+  un-annealed weights. Block-weight distance raw vs EMA: 3.5 at 2k, 3.1 at 8k, 0.25 at 16k (distance from frozen: 13 / 21 / 22).
+  The final checkpoints (FT-Adj 16k, FT-Mix 8k, FT-Clean 8k) are all annealed, so the 16k conclusion is not affected.
+- Test: FT-Adj 8k with EMA weights on every family (runs ftadj8kema_*), added at the end of tb-interp. The same caveat applies to FT-Adj+Clean 8k.

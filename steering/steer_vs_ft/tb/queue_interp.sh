@@ -43,4 +43,7 @@ done
 for a in 50 25 75; do
   CK=$TB/runs_ft/interp_ftadj_a$a/checkpoints/steps_16000_model.safetensors; fam interp$a adaptive "" adj5 tow3
 done
+# FT-Adj 8k with EMA weights: its raw 8k weights are mid cosine schedule (half the peak lr) while FT-Mix / FT-Clean 8k are fully annealed.
+# Does the 8k "dip" survive averaging? (server default = raw weights, used for every other arm)
+CK=$TB/runs_ft/ftadj8k_ema/checkpoints/steps_8000_model.safetensors; fam ftadj8kema none "" adj5 reach14 clean tow3
 touch $R/queue_interp.DONE; log "queue_interp done"
