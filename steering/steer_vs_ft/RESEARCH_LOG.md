@@ -393,3 +393,16 @@ Limits: one training run, n = 31-60 scenes, steered target-moved and clean cells
   neighbour 1 / 6. Descriptive only (selected on outcome), but it shows the same trade: better on its own scenes, worse elsewhere.
 - tb/queue_vid2.sh (unit tb-vid2, waits for tb-interp; relaunch by hand after a reboot) records frozen, steered and specialist on moved-target
   scenes 7, 13, 16, 45, 51 (losses) and 62 (the one win). The report must say these were picked because the outcomes differ.
+
+## 2026-12-31 23:30 — phase C done: steering on every fine-tuned model
+Tables: results/ft_adj_v1.md, results/ft_adj_direct.md (now all models), results/all_results.md. Paired, p uncorrected, skill1 unless noted.
+- Prediction 2 HELD: steering on FT-Clean gives +18 [+7,+29] p=0.009 on neighbour and +18 [+0,+35] p=0.064 on tower (predicted +10 to +25);
+  frozen gets +18 and +26 (tower now 2 runs). Tower whole task FT-Clean 0.35 -> 0.63 (+27, p=0.019).
+- Frozen + steering on 60 clean scenes: 0.87 vs 0.82 (+4, n.s., 1 run): no sign of harm. Moved target, 2 runs: +1 (task +9, n.s.).
+- No fine-tune + steering beats frozen + steering on any family. Closest: FT-Clean + steering, clean +5, neighbour +6, tower +3 (all n.s.),
+  but moved target -19 (p=0.009). FT-Mix + steering: neighbour task -18 (p=0.021).
+- The steered specialist is worse than frozen + steering on clean too: -18 (p=0.023), task -20 (p=0.040), 1 run each.
+- CORRECTION: steering FT-Mix on neighbour was +14 (p=0.045) from one run; with two runs +6 [-4,+16], n.s. Its tower gain, +41 on 23 scenes
+  from one run, is +24 (p=0.007) on 31 scenes with two runs. FT-Adj 8k tower: +26 -> +11 (n.s.).
+- Report: ft charts now use the same 60 clean scenes for every arm (FT-Mix / FT-Clean rows used 30) and all repeats. The Dec 18 artifact cannot
+  be opened by this login, so the report is a new private page (link in ../REPORTS.md).
