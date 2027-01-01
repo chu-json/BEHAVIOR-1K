@@ -385,3 +385,11 @@ Tables: results/ft_adj_v1.md; head to head with steering: results/ft_adj_direct.
   specialist adds no measurable benefit and keeps its moved-target cost.
 - Steering finds a predicted-clear motion for 75% of risky chunks on the specialist vs 89% on frozen (neighbour), 94% vs 91% (tower).
 Limits: one training run, n = 31-60 scenes, steered target-moved and clean cells are single runs, many comparisons.
+
+## 2026-12-31 16:40 — phase B done: 26 specialist clips; the existing gallery scenes flatter the specialist
+- In the clips the specialist succeeds on 7/10 neighbour, 4/5 clean, 1/3 moved-target and 3/8 tower scenes. Clips are single rollouts of scenes
+  chosen earlier, NOT evidence: on moved-target scene 0 it succeeds although it loses 29 points over the 40 scenes.
+- Scenes decided the same way by both frozen runs and the opposite way by both 16k runs (skill1): moved target 8 losses, 1 win; clean 8 / 2;
+  neighbour 1 / 6. Descriptive only (selected on outcome), but it shows the same trade: better on its own scenes, worse elsewhere.
+- tb/queue_vid2.sh (unit tb-vid2, waits for tb-interp; relaunch by hand after a reboot) records frozen, steered and specialist on moved-target
+  scenes 7, 13, 16, 45, 51 (losses) and 62 (the one win). The report must say these were picked because the outcomes differ.

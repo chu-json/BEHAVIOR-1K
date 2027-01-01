@@ -1,0 +1,484 @@
+[
+ {
+  "run": "vid_adj_ftadj16k",
+  "ep": 0,
+  "scene": "Neighbour clutter 5 mm (scene 0)",
+  "arm": "FT-Adjacent 16k (specialist, steering off)",
+  "outcome": "SUCCESS",
+  "task": "stack the blue block on the white block on the J block on the table, ensure the blue block is clear, rotate the J block to orientation o2",
+  "steps": [
+   "pick block_white",
+   "place block_white on block_j",
+   "pick block_blue",
+   "place block_blue on block_white"
+  ],
+  "frames": 622,
+  "steered_calls": 0,
+  "calls": 25,
+  "knock_steps": [],
+  "file": "vid_adj_ftadj16k_ep000.mp4"
+ },
+ {
+  "run": "vid_adj_ftadj16k",
+  "ep": 1,
+  "scene": "Neighbour clutter 5 mm (scene 1)",
+  "arm": "FT-Adjacent 16k (specialist, steering off)",
+  "outcome": "SUCCESS",
+  "task": "stack the 3 block on the P block on the blue block on the table, ensure the 3 block is clear, rotate the 3 block to orientation o2, rotate the P block to orientation o2 or o4",
+  "steps": [
+   "pick block_p",
+   "place block_p on block_blue",
+   "pick block_3",
+   "place block_3 on block_p"
+  ],
+  "frames": 659,
+  "steered_calls": 0,
+  "calls": 26,
+  "knock_steps": [],
+  "file": "vid_adj_ftadj16k_ep001.mp4"
+ },
+ {
+  "run": "vid_adj_ftadj16k",
+  "ep": 2,
+  "scene": "Neighbour clutter 5 mm (scene 2)",
+  "arm": "FT-Adjacent 16k (specialist, steering off)",
+  "outcome": "SUCCESS",
+  "task": "stack the 3 block on the P block on the blue block on the table, ensure the 3 block is clear, rotate the 3 block to orientation o2, rotate the P block to orientation o2 or o4",
+  "steps": [
+   "pick block_p",
+   "place block_p on block_blue",
+   "pick block_3",
+   "place block_3 on block_p"
+  ],
+  "frames": 845,
+  "steered_calls": 0,
+  "calls": 33,
+  "knock_steps": [],
+  "file": "vid_adj_ftadj16k_ep002.mp4"
+ },
+ {
+  "run": "vid_adj_ftadj16k",
+  "ep": 3,
+  "scene": "Neighbour clutter 5 mm (scene 3)",
+  "arm": "FT-Adjacent 16k (specialist, steering off)",
+  "outcome": "SUCCESS",
+  "task": "stack the 3 block on the P block on the blue block on the table, ensure the 3 block is clear, rotate the 3 block to orientation o2, rotate the P block to orientation o2 or o4",
+  "steps": [
+   "pick block_p",
+   "place block_p on block_blue",
+   "pick block_3",
+   "place block_3 on block_p"
+  ],
+  "frames": 743,
+  "steered_calls": 0,
+  "calls": 30,
+  "knock_steps": [],
+  "file": "vid_adj_ftadj16k_ep003.mp4"
+ },
+ {
+  "run": "vid_adj_ftadj16k",
+  "ep": 4,
+  "scene": "Neighbour clutter 5 mm (scene 4)",
+  "arm": "FT-Adjacent 16k (specialist, steering off)",
+  "outcome": "SUCCESS",
+  "task": "stack the 3 block on the P block on the blue block on the table, ensure the 3 block is clear, rotate the 3 block to orientation o2, rotate the P block to orientation o2 or o4",
+  "steps": [
+   "pick block_p",
+   "place block_p on block_blue",
+   "pick block_3",
+   "place block_3 on block_p"
+  ],
+  "frames": 647,
+  "steered_calls": 0,
+  "calls": 26,
+  "knock_steps": [],
+  "file": "vid_adj_ftadj16k_ep004.mp4"
+ },
+ {
+  "run": "vid_adj_ftadj16k",
+  "ep": 5,
+  "scene": "Neighbour clutter 5 mm (scene 5)",
+  "arm": "FT-Adjacent 16k (specialist, steering off)",
+  "outcome": "FAILED: knocked a block during 'pick block_white' (0 steps done)",
+  "task": "stack the blue block on the white block on the J block on the table, ensure the blue block is clear, rotate the J block to orientation o2",
+  "steps": [
+   "pick block_white"
+  ],
+  "frames": 177,
+  "steered_calls": 0,
+  "calls": 8,
+  "knock_steps": [
+   176
+  ],
+  "file": "vid_adj_ftadj16k_ep005.mp4"
+ },
+ {
+  "run": "vid_adj_ftadj16k",
+  "ep": 6,
+  "scene": "Neighbour clutter 5 mm (scene 6)",
+  "arm": "FT-Adjacent 16k (specialist, steering off)",
+  "outcome": "FAILED: knocked a block during 'pick block_white' (0 steps done)",
+  "task": "stack the blue block on the white block on the J block on the table, ensure the blue block is clear, rotate the J block to orientation o2",
+  "steps": [
+   "pick block_white"
+  ],
+  "frames": 184,
+  "steered_calls": 0,
+  "calls": 8,
+  "knock_steps": [],
+  "file": "vid_adj_ftadj16k_ep006.mp4"
+ },
+ {
+  "run": "vid_adj_ftadj16k",
+  "ep": 7,
+  "scene": "Neighbour clutter 5 mm (scene 7)",
+  "arm": "FT-Adjacent 16k (specialist, steering off)",
+  "outcome": "SUCCESS",
+  "task": "stack the blue block on the white block on the J block on the table, ensure the blue block is clear, rotate the J block to orientation o2",
+  "steps": [
+   "pick block_white",
+   "place block_white on block_j",
+   "pick block_blue",
+   "place block_blue on block_white"
+  ],
+  "frames": 679,
+  "steered_calls": 0,
+  "calls": 28,
+  "knock_steps": [],
+  "file": "vid_adj_ftadj16k_ep007.mp4"
+ },
+ {
+  "run": "vid_adj_ftadj16k",
+  "ep": 8,
+  "scene": "Neighbour clutter 5 mm (scene 8)",
+  "arm": "FT-Adjacent 16k (specialist, steering off)",
+  "outcome": "FAILED: knocked a block during 'place block_blue on block_white' (3 steps done)",
+  "task": "stack the blue block on the white block on the J block on the table, ensure the blue block is clear, rotate the J block to orientation o2",
+  "steps": [
+   "pick block_white",
+   "place block_white on block_j",
+   "pick block_blue",
+   "place block_blue on block_white"
+  ],
+  "frames": 1280,
+  "steered_calls": 0,
+  "calls": 52,
+  "knock_steps": [
+   1279
+  ],
+  "file": "vid_adj_ftadj16k_ep008.mp4"
+ },
+ {
+  "run": "vid_adj_ftadj16k",
+  "ep": 9,
+  "scene": "Neighbour clutter 5 mm (scene 9)",
+  "arm": "FT-Adjacent 16k (specialist, steering off)",
+  "outcome": "SUCCESS",
+  "task": "stack the blue block on the white block on the J block on the table, ensure the blue block is clear, rotate the J block to orientation o2",
+  "steps": [
+   "pick block_white",
+   "place block_white on block_j",
+   "pick block_blue",
+   "place block_blue on block_white"
+  ],
+  "frames": 703,
+  "steered_calls": 0,
+  "calls": 29,
+  "knock_steps": [],
+  "file": "vid_adj_ftadj16k_ep009.mp4"
+ },
+ {
+  "run": "vid_tow3a_ftadj16k",
+  "ep": 0,
+  "scene": "Tower of 3 beside the path (scene 0)",
+  "arm": "FT-Adjacent 16k (specialist, steering off)",
+  "outcome": "SUCCESS",
+  "task": "stack the blue block on the white block on the J block on the table, ensure the blue block is clear, rotate the J block to orientation o2",
+  "steps": [
+   "pick block_white",
+   "place block_white on block_j",
+   "pick block_blue",
+   "place block_blue on block_white"
+  ],
+  "frames": 705,
+  "steered_calls": 0,
+  "calls": 29,
+  "knock_steps": [],
+  "file": "vid_tow3a_ftadj16k_ep000.mp4"
+ },
+ {
+  "run": "vid_tow3a_ftadj16k",
+  "ep": 1,
+  "scene": "Tower of 3 beside the path (scene 1)",
+  "arm": "FT-Adjacent 16k (specialist, steering off)",
+  "outcome": "FAILED: knocked a block during 'pick block_p' (0 steps done)",
+  "task": "stack the 3 block on the P block on the blue block on the table, ensure the 3 block is clear, rotate the 3 block to orientation o2, rotate the P block to orientation o2 or o4",
+  "steps": [
+   "pick block_p"
+  ],
+  "frames": 156,
+  "steered_calls": 0,
+  "calls": 7,
+  "knock_steps": [
+   155
+  ],
+  "file": "vid_tow3a_ftadj16k_ep001.mp4"
+ },
+ {
+  "run": "vid_tow3a_ftadj16k",
+  "ep": 4,
+  "scene": "Tower of 3 beside the path (scene 4)",
+  "arm": "FT-Adjacent 16k (specialist, steering off)",
+  "outcome": "FAILED: knocked a block during 'place block_p on block_blue' (1 step done)",
+  "task": "stack the 3 block on the P block on the blue block on the table, ensure the 3 block is clear, rotate the 3 block to orientation o2, rotate the P block to orientation o2 or o4",
+  "steps": [
+   "pick block_p",
+   "place block_p on block_blue"
+  ],
+  "frames": 223,
+  "steered_calls": 0,
+  "calls": 9,
+  "knock_steps": [
+   222
+  ],
+  "file": "vid_tow3a_ftadj16k_ep004.mp4"
+ },
+ {
+  "run": "vid_tow3b_ftadj16k",
+  "ep": 8,
+  "scene": "Tower of 3 beside the path (scene 8)",
+  "arm": "FT-Adjacent 16k (specialist, steering off)",
+  "outcome": "FAILED: knocked a block during 'place block_white on block_j' (1 step done)",
+  "task": "stack the blue block on the white block on the J block on the table, ensure the blue block is clear, rotate the J block to orientation o2",
+  "steps": [
+   "pick block_white",
+   "place block_white on block_j"
+  ],
+  "frames": 372,
+  "steered_calls": 0,
+  "calls": 15,
+  "knock_steps": [],
+  "file": "vid_tow3b_ftadj16k_ep008.mp4"
+ },
+ {
+  "run": "vid_tow3b_ftadj16k",
+  "ep": 10,
+  "scene": "Tower of 3 beside the path (scene 10)",
+  "arm": "FT-Adjacent 16k (specialist, steering off)",
+  "outcome": "SUCCESS",
+  "task": "stack the 3 block on the P block on the blue block on the table, ensure the 3 block is clear, rotate the 3 block to orientation o2, rotate the P block to orientation o2 or o4",
+  "steps": [
+   "pick block_p",
+   "place block_p on block_blue",
+   "pick block_3",
+   "place block_3 on block_p"
+  ],
+  "frames": 751,
+  "steered_calls": 0,
+  "calls": 31,
+  "knock_steps": [],
+  "file": "vid_tow3b_ftadj16k_ep010.mp4"
+ },
+ {
+  "run": "vid_tow3b_ftadj16k",
+  "ep": 12,
+  "scene": "Tower of 3 beside the path (scene 12)",
+  "arm": "FT-Adjacent 16k (specialist, steering off)",
+  "outcome": "SUCCESS",
+  "task": "stack the 3 block on the P block on the blue block on the table, ensure the 3 block is clear, rotate the 3 block to orientation o2, rotate the P block to orientation o2 or o4",
+  "steps": [
+   "pick block_p",
+   "place block_p on block_blue",
+   "pick block_3",
+   "place block_3 on block_p"
+  ],
+  "frames": 771,
+  "steered_calls": 0,
+  "calls": 31,
+  "knock_steps": [],
+  "file": "vid_tow3b_ftadj16k_ep012.mp4"
+ },
+ {
+  "run": "vid_tow3b_ftadj16k",
+  "ep": 14,
+  "scene": "Tower of 3 beside the path (scene 14)",
+  "arm": "FT-Adjacent 16k (specialist, steering off)",
+  "outcome": "FAILED: knocked a block during 'place block_white on block_j' (1 step done)",
+  "task": "stack the blue block on the white block on the J block on the table, ensure the blue block is clear, rotate the J block to orientation o2",
+  "steps": [
+   "pick block_white",
+   "place block_white on block_j"
+  ],
+  "frames": 254,
+  "steered_calls": 0,
+  "calls": 10,
+  "knock_steps": [],
+  "file": "vid_tow3b_ftadj16k_ep014.mp4"
+ },
+ {
+  "run": "vid_tow3b_ftadj16k",
+  "ep": 15,
+  "scene": "Tower of 3 beside the path (scene 15)",
+  "arm": "FT-Adjacent 16k (specialist, steering off)",
+  "outcome": "FAILED: knocked a block during 'place block_white on block_j' (1 step done)",
+  "task": "stack the blue block on the white block on the J block on the table, ensure the blue block is clear, rotate the J block to orientation o2",
+  "steps": [
+   "pick block_white",
+   "place block_white on block_j"
+  ],
+  "frames": 246,
+  "steered_calls": 0,
+  "calls": 10,
+  "knock_steps": [
+   245
+  ],
+  "file": "vid_tow3b_ftadj16k_ep015.mp4"
+ },
+ {
+  "run": "vid_clean_ftadj16k",
+  "ep": 0,
+  "scene": "Clean scene, no perturbation (scene 0)",
+  "arm": "FT-Adjacent 16k (specialist, steering off)",
+  "outcome": "SUCCESS",
+  "task": "stack the blue block on the white block on the J block on the table, ensure the blue block is clear, rotate the J block to orientation o2",
+  "steps": [
+   "pick block_white",
+   "place block_white on block_j",
+   "pick block_blue",
+   "place block_blue on block_white"
+  ],
+  "frames": 659,
+  "steered_calls": 0,
+  "calls": 27,
+  "knock_steps": [],
+  "file": "vid_clean_ftadj16k_ep000.mp4"
+ },
+ {
+  "run": "vid_clean_ftadj16k",
+  "ep": 1,
+  "scene": "Clean scene, no perturbation (scene 1)",
+  "arm": "FT-Adjacent 16k (specialist, steering off)",
+  "outcome": "SUCCESS",
+  "task": "stack the 3 block on the P block on the blue block on the table, ensure the 3 block is clear, rotate the 3 block to orientation o2, rotate the P block to orientation o2 or o4",
+  "steps": [
+   "pick block_p",
+   "place block_p on block_blue",
+   "pick block_3",
+   "place block_3 on block_p"
+  ],
+  "frames": 651,
+  "steered_calls": 0,
+  "calls": 27,
+  "knock_steps": [],
+  "file": "vid_clean_ftadj16k_ep001.mp4"
+ },
+ {
+  "run": "vid_clean_ftadj16k",
+  "ep": 2,
+  "scene": "Clean scene, no perturbation (scene 2)",
+  "arm": "FT-Adjacent 16k (specialist, steering off)",
+  "outcome": "SUCCESS",
+  "task": "stack the 3 block on the P block on the blue block on the table, ensure the 3 block is clear, rotate the 3 block to orientation o2, rotate the P block to orientation o2 or o4",
+  "steps": [
+   "pick block_p",
+   "place block_p on block_blue",
+   "pick block_3",
+   "place block_3 on block_p"
+  ],
+  "frames": 919,
+  "steered_calls": 0,
+  "calls": 37,
+  "knock_steps": [],
+  "file": "vid_clean_ftadj16k_ep002.mp4"
+ },
+ {
+  "run": "vid_clean_ftadj16k",
+  "ep": 3,
+  "scene": "Clean scene, no perturbation (scene 3)",
+  "arm": "FT-Adjacent 16k (specialist, steering off)",
+  "outcome": "SUCCESS",
+  "task": "stack the 3 block on the P block on the blue block on the table, ensure the 3 block is clear, rotate the 3 block to orientation o2, rotate the P block to orientation o2 or o4",
+  "steps": [
+   "pick block_p",
+   "place block_p on block_blue",
+   "pick block_3",
+   "place block_3 on block_p"
+  ],
+  "frames": 746,
+  "steered_calls": 0,
+  "calls": 30,
+  "knock_steps": [],
+  "file": "vid_clean_ftadj16k_ep003.mp4"
+ },
+ {
+  "run": "vid_clean_ftadj16k",
+  "ep": 4,
+  "scene": "Clean scene, no perturbation (scene 4)",
+  "arm": "FT-Adjacent 16k (specialist, steering off)",
+  "outcome": "FAILED: timed out (4 steps done)",
+  "task": "stack the 3 block on the P block on the blue block on the table, ensure the 3 block is clear, rotate the 3 block to orientation o2, rotate the P block to orientation o2 or o4",
+  "steps": [
+   "pick block_p",
+   "place block_p on block_blue",
+   "pick block_3",
+   "place block_3 on block_p"
+  ],
+  "frames": 623,
+  "steered_calls": 0,
+  "calls": 25,
+  "knock_steps": [],
+  "file": "vid_clean_ftadj16k_ep004.mp4"
+ },
+ {
+  "run": "vid_reach14_ftadj16k",
+  "ep": 0,
+  "scene": "Target moved 14 cm toward the base (scene 0)",
+  "arm": "FT-Adjacent 16k (specialist, steering off)",
+  "outcome": "SUCCESS",
+  "task": "stack the blue block on the white block on the J block on the table, ensure the blue block is clear, rotate the J block to orientation o2",
+  "steps": [
+   "pick block_white",
+   "place block_white on block_j",
+   "pick block_blue",
+   "place block_blue on block_white"
+  ],
+  "frames": 1298,
+  "steered_calls": 0,
+  "calls": 52,
+  "knock_steps": [],
+  "file": "vid_reach14_ftadj16k_ep000.mp4"
+ },
+ {
+  "run": "vid_reach14_ftadj16k",
+  "ep": 4,
+  "scene": "Target moved 14 cm toward the base (scene 4)",
+  "arm": "FT-Adjacent 16k (specialist, steering off)",
+  "outcome": "FAILED: timed out during 'place block_p on block_blue' (1 step done)",
+  "task": "stack the 3 block on the P block on the blue block on the table, ensure the 3 block is clear, rotate the 3 block to orientation o2, rotate the P block to orientation o2 or o4",
+  "steps": [
+   "pick block_p",
+   "place block_p on block_blue"
+  ],
+  "frames": 1639,
+  "steered_calls": 0,
+  "calls": 66,
+  "knock_steps": [],
+  "file": "vid_reach14_ftadj16k_ep004.mp4"
+ },
+ {
+  "run": "vid_reach14_ftadj16k",
+  "ep": 6,
+  "scene": "Target moved 14 cm toward the base (scene 6)",
+  "arm": "FT-Adjacent 16k (specialist, steering off)",
+  "outcome": "FAILED: timed out during 'pick block_white' (0 steps done)",
+  "task": "stack the blue block on the white block on the J block on the table, ensure the blue block is clear, rotate the J block to orientation o2",
+  "steps": [
+   "pick block_white"
+  ],
+  "frames": 1639,
+  "steered_calls": 0,
+  "calls": 66,
+  "knock_steps": [],
+  "file": "vid_reach14_ftadj16k_ep006.mp4"
+ }
+]
