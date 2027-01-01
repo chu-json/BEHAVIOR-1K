@@ -4,7 +4,7 @@ All reports for this project, newest first. They are private claude.ai pages: op
 
 | Report | Covers | Link |
 |---|---|---|
-| **Steer vs Fine-Tune Log (current)** | Dec 11 – Jan 1: as below, plus the 16k specialist repeated, steering on every fine-tune, neighbour + clean fine-tune (v13 Jan 1) | https://claude.ai/artifact/4rKAuodhDEyAHV753KE3Co |
+| **Steer vs Fine-Tune Log (current)** | Dec 11 – Jan 1: as below, plus the 16k specialist repeated, steering on every fine-tune, neighbour + clean fine-tune, weight blends (v14 Jan 1) | https://claude.ai/artifact/4rKAuodhDEyAHV753KE3Co |
 | Steer vs Fine-Tune Log (old page, up to Dec 18) | Dec 11– : ToyBlocks + ManiFlow-TB, when is steering enough (gate, noise floor, perturbations, permission, sweep, grasp mode, rollout gallery v8, support edge v9 Dec 15, FT chapter + clips in chapters v10 Dec 17) | https://claude.ai/artifact/FEXUzhTgjWevxYH4SSUmCa |
 | Steerable Policy Log | Dec 2–11: box steering on the Franka; forgetting test (Comet pt50 vs radio SFT) | https://claude.ai/artifact/B8MusSTsRhkQ6xn7U6vKSr |
 | Radio Fine-Tune Log | Nov 21 – Dec 4: pi0.5 radio fine-tunes, CyberWAM comparison (**the style template**) | https://claude.ai/artifact/KUvJtdsoGJw3W8r4rB6EXC |

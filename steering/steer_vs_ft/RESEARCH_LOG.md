@@ -421,3 +421,27 @@ Tables regenerated (ft_adj_v1, ft_adj_direct, all_results). 16k steps, 2 unsteer
 - Steering on top (1 run): neighbour 0.75 (+11, n.s.), tower 0.71 (+10, n.s.). Neighbour vs frozen + steering +15 [-2,+32], p=0.14.
   Best neighbour number so far but a single run: second runs + clean + moved target queued (tb/queue_replay2.sh, unit tb-replay2, after tb-vid2).
 Next control to consider: 121 neighbour demos vs 121 mixed demos (same count), and replay with moved-target demos.
+
+## 2027-01-01 15:30 — weight blends and averaged weights (queue_interp complete)
+Blend = (1-a) * frozen + a * FT-Adj 16k; ONE run per cell, paired vs frozen, p uncorrected. results/ft_adj_v1.md.
+| skill1 | frozen | 25% | 50% | 75% | specialist |
+|---|---|---|---|---|---|
+| neighbour | 0.42 | 0.55 (+12 n.s.) | 0.50 (+8 n.s.) | 0.65 (+22, p=0.018) | 0.53 |
+| tower 3 | 0.50 | 0.74 (+24, p=0.001) | 0.65 (+15, p=0.075) | 0.65 (+15, p=0.076) | 0.60 |
+| target moved | 0.78 | 0.78 (+0) | 0.75 (-2) | 0.65 (-12, p=0.075) | 0.49 |
+| clean | 0.82 | 0.95 (+12, p=0.014) | 0.92 (+9, n.s.) | 0.72 (-11, n.s.) | 0.75 |
+- My prediction (a=0.5: moved target >= 0.65, little own-family gain) HELD: 0.75 and +8 n.s. Blends vs the specialist on moved targets: +29 / +26 / +16.
+- NOT predicted: 25% looks at least as good as frozen everywhere (tower whole task 0.24 -> 0.55, p<0.001). Best of three, one run, same scenes:
+  expect it to shrink. Steering on top of the blends adds +2 to +16, none significant; blend 25% + steering on tower 0.84 vs frozen + steering 0.76 (n.s.).
+- Averaged weights, FT-Adj 8k: +6 to +10 over raw on all families, none significant; still -25 on moved targets and -30 on the clean whole task.
+  So the 8k dip is mostly real; the un-annealed schedule explains a small part at most. Closed.
+
+### Confirmation plan (written before any run; tb/queue_confirm.sh, unit tb-confirm, after tb-replay2)
+Scenes: ToyBlocks TEST 0-499, never used by any run or training set, with block identities absent from Val. Drawn with a fixed seed from the
+servable scenes: 60 neighbour, 60 moved target, 30 tower (all there are), 60 clean (splits/confirm_test.json). Test 500-999 stay untouched.
+(Val has no free perturbed scenes: every servable problem outside eval and hold-out is in the FT-Adj data, except 10 moved-target scenes.)
+Arms: frozen x2, blend 25% x2, frozen + steering, FT-Adj+Clean, specialist, blend 25% + steering (neighbour, tower). Then second Val runs of all blends.
+- PRIMARY: blend 25% minus frozen, skill1, neighbour + tower pooled (90 scenes). Predicted +5 to +15. Confirmed if the 95% CI excludes 0.
+- SAFETY: moved target and clean each >= -5 (point estimate); the CI will be about +-12, so this cannot prove "no loss".
+- Also predicted: frozen + steering beats frozen on the pooled scenes; the specialist loses >= 15 on moved targets.
+Only the 25% blend is tested, so there is no new selection. Problems repeat across scenes, so also report a problem-clustered CI.

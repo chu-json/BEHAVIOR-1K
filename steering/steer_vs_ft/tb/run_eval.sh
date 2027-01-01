@@ -11,19 +11,20 @@ set -euo pipefail
 NAME=$1; EPS=$2; PERTURB=${3:-none}; MODE=${4:-official}; shift $(( $# < 4 ? $# : 4 ))
 [ "${1:-}" = "--" ] && shift
 TB=/home/behavior/ext/toyblocks; REPO=$TB/repo; HERE=/home/behavior/BEHAVIOR-1K/steering/steer_vs_ft/tb
+DATA=${DATASET:-$TB/data/toyblocks-data/Easy/Val/Easy_Val_1k}  # DATASET=<path>: another ToyBlocks split
 OUT=$TB/runs/$NAME; mkdir -p "$OUT"
 export OMNI_KIT_ACCEPT_EULA=YES PATH=$REPO/.venv/bin:$PATH
 cd "$REPO"
 if [ "$PERTURB" != none ]; then
   # eval task slots must match exactly the episodes the perturbed queue can serve -> pass that explicit list
-  python $HERE/steer_queue.py --dataset-path $TB/data/toyblocks-data/Easy/Val/Easy_Val_1k --episode-indices "$EPS" \
+  python $HERE/steer_queue.py --dataset-path $DATA --episode-indices "$EPS" \
     --perturb "$PERTURB" --permission ${PERMISSION:-movable} --dry --dump "$OUT/served.jsonl" --log-level ERROR >/dev/null 2>&1
   EPS=$(python -c "import json,sys; print(','.join(str(json.loads(l)['episode_index']) for l in open(sys.argv[1])))" "$OUT/served.jsonl")
   [ -z "$EPS" ] && { echo "$(date '+%F %T') no servable episodes; exit 3" >> "$OUT/launch.log"; exit 0; }
 fi
 CMD=$(python scripts/launch_eval.py --policy maniflow \
   --model-path ${MODEL_PATH:-$TB/models/maniflow-tb/checkpoints/steps_200000_model.safetensors} \
-  --dataset-path $TB/data/toyblocks-data/Easy/Val/Easy_Val_1k --episode-indices "$EPS" \
+  --dataset-path $DATA --episode-indices "$EPS" \
   --num-envs ${NUM_ENVS:-10} --expert-timeout-scale ${TIMEOUT_SCALE:-3.0} --no-save-lerobot "$@" --dry-run 2>/dev/null | tail -1)
 CMD=${CMD/$REPO\/scripts\/eval\/run_eval_pipeline.sh/$HERE\/run_eval_pipeline_steer.sh}
 ENVV="RUNS_ROOT=$OUT"
