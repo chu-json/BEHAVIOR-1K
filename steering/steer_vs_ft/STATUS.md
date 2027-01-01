@@ -1,4 +1,4 @@
-# STATUS (updated 2027-01-01 15:30)
+# STATUS (updated 2027-01-01 14:47)
 
 **Running, one after the other** (never start a second eval pipeline: fixed ports 8000/8001; do not edit a queue script while it runs):
 1. `tb-vid2` (tb/queue_vid2.sh): moved-target clips where frozen succeeds and the specialist fails. Started Jan 1 14:44.

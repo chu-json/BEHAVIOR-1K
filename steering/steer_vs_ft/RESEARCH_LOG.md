@@ -422,7 +422,7 @@ Tables regenerated (ft_adj_v1, ft_adj_direct, all_results). 16k steps, 2 unsteer
   Best neighbour number so far but a single run: second runs + clean + moved target queued (tb/queue_replay2.sh, unit tb-replay2, after tb-vid2).
 Next control to consider: 121 neighbour demos vs 121 mixed demos (same count), and replay with moved-target demos.
 
-## 2027-01-01 15:30 — weight blends and averaged weights (queue_interp complete)
+## 2027-01-01 14:47 — weight blends and averaged weights (queue_interp complete)
 Blend = (1-a) * frozen + a * FT-Adj 16k; ONE run per cell, paired vs frozen, p uncorrected. results/ft_adj_v1.md.
 | skill1 | frozen | 25% | 50% | 75% | specialist |
 |---|---|---|---|---|---|
