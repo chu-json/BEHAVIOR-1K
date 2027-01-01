@@ -331,7 +331,8 @@ def ft_fx(metric):
         for lab, runs, sub in [("Risk-gated guidance", steer, "inference-time, frozen weights")] + [
                 (q, S.ft(pre, f), "fine-tuned, steering off") for q, pre in FT_ARMS] + [
                 ("FT-Clean + guidance", S.ft("ftclean", f, "adapt"), "fine-tuned, steering on"),
-                ("FT-Adjacent 16k + guidance", S.ft("ftadj16k", f, "adapt"), "fine-tuned, steering on")]:
+                ("FT-Adjacent 16k + guidance", S.ft("ftadj16k", f, "adapt"), "fine-tuned, steering on"),
+                ("FT-Adj+Clean 16k + guidance", S.ft("ftadjcl16k", f, "adapt"), "fine-tuned, steering on")]:
             if runs:
                 html += fxrow(lab, f"{sub} · {len(runs)} run{'s' if len(runs) > 1 else ''}", pmr(bases, [load(x) for x in runs], metric))
     return html
@@ -531,9 +532,9 @@ def main():
 </style>
 <div class="wrap">
 <header>
-  <div class="eyebrow">ToyBlocks + ManiFlow-TB · Dec 11 – 31, 2026 · new project, follows "Steerable Policy Log"</div>
+  <div class="eyebrow">ToyBlocks + ManiFlow-TB · Dec 11, 2026 – Jan 1, 2027 · new project, follows "Steerable Policy Log"</div>
   <h1>When is steering enough? First baselines on a cluttered block world</h1>
-  <p>New question from the mentor proposal: for a robot policy facing a changed scene, when does an inference-time fix (steering) suffice, and when do we need to retrain it? We moved to Ai2's ToyBlocks simulator with its released ManiFlow-TB policy, built a steering stack, a perturbed-scene generator and a permission switch, and ran the first baselines. Since then we fine-tuned the policy three ways and compared every version with steering on the same scenes. So far: where crowding is the problem, steering the released policy helps clearly and no fine-tune we trained is measurably better, while fine-tuning on clean or neighbour scenes alone makes a moved target harder. The newest results are in the fine-tuning chapter.</p>
+  <p>New question from the mentor proposal: for a robot policy facing a changed scene, when does an inference-time fix (steering) suffice, and when do we need to retrain it? We moved to Ai2's ToyBlocks simulator with its released ManiFlow-TB policy, built a steering stack, a perturbed-scene generator and a permission switch, and ran the first baselines. Since then we fine-tuned the policy four ways and compared every version with steering on the same scenes. So far: where crowding is the problem, steering the released policy helps clearly. One fine-tune, trained on neighbour plus clean scenes, matches it beside a neighbour block, but that model and two of the other three get measurably worse when the target moves, and steering does not. The newest results are in the fine-tuning chapter.</p>
   <div class="timeline">
     <div><div class="date">Dec 11</div><div class="what">Platform chosen, installed, FK checked</div></div>
     <div><div class="date">Dec 11</div><div class="what">Steering stack + perturbed scenes</div></div>
@@ -550,6 +551,7 @@ def main():
     <div><div class="date">Dec 16 17:59</div><div class="what">GPU crash; specialist arm queued</div></div>
     <div><div class="date">Dec 20 08:24</div><div class="what">Specialist, training curve and steering-on-FT done</div></div>
     <div><div class="date">Dec 31 23:22</div><div class="what">Repeats done; steering tested on every fine-tune</div></div>
+    <div><div class="date">Jan 1 06:44</div><div class="what">Neighbour + clean fine-tune: first clear gain</div></div>
   </div>
 </header>
 
@@ -756,14 +758,15 @@ def main():
 </section>
 
 <section>
-  <div class="sec-head"><div class="num">Fine-tuning · Dec 16–31</div>
-  <h2>Fine-tuning on the same scenes: no fine-tune beats steering yet</h2>
+  <div class="sec-head"><div class="num">Fine-tuning · Dec 16 – Jan 1</div>
+  <h2>Fine-tuning on the same scenes: one matches steering beside a neighbour, none beats it</h2>
   <p>We fine-tuned the released policy on motion-planned expert demos generated in scenes with the same perturbations as the evaluation, but from different generator problems (no scene, layout or problem shared with any evaluated episode). Before training, every demo was audited: the expert's own success check does not test whether other blocks moved, so I replayed the evaluation's knock rule (2 cm / 15°) on every frame and dropped the 5–6% of demos that would have failed it, plus demos from any problem an evaluation touched. FT-Mix and FT-Clean trained for 8,000 steps (batch 16, learning rate 3e-5) from the released checkpoint with its own action normalisation, then ran on the same scenes as the steering arms, 2 repeats each.</p></div>
   <div class="grid2">
     <div class="panel"><h3>The arms</h3><table><tbody>
       <tr><td><b>FT-Mix</b></td><td>all four families: target moved, neighbour 5 mm, tower of 3, clean. 369 demos, 273k samples, 0.47 passes over the data</td></tr>
       <tr><td><b>FT-Clean</b></td><td>clean scenes only, same step budget. 97 demos, 79k samples, 1.6 passes</td></tr>
       <tr><td><b>FT-Adjacent</b></td><td>neighbour 5 mm only, no clean replay; specialist arm, 121 demos, 83k samples, 16,000 steps (3.1 passes), evaluated at 2k / 4k / 8k / 16k</td></tr>
+      <tr><td><b>FT-Adj+Clean</b></td><td>the neighbour demos plus the clean demos (218 in total), 16,000 steps, evaluated at 8k / 16k</td></tr>
     </tbody></table></div>
     <div class="panel"><h3>Same action range for everyone</h3><p>21–24% of the expert's motions fall outside the joint range the released policy was normalised to (1% for the released data). The policy server clips every command to that range, so frozen, steered and fine-tuned arms all act in the same box. A fine-tune with a wider range is a separate, later experiment.</p></div>
   </div>
@@ -777,9 +780,10 @@ def main():
   <p class="legend">FT-Adjacent, steering off, paired by scene with the frozen policy. * = 95% interval of the change excludes zero (not corrected for multiple tests). 8k and 16k are the mean of 2 runs, 2k and 4k are single runs. The learning rate falls over the full 16k steps, so 2k–8k are snapshots from the middle of training, and part of their drop may come from weights that had not settled yet. Only the 16k column is a finished model.</p></div>
   <div class="panel"><h3>Steering on top of fine-tuned models: first pick-and-place success (%)</h3>
   <div class="tscroll"><table><thead><tr><th>Scenes</th><th>Model</th><th class="n">scenes</th><th class="n">steering off</th><th class="n">steering on</th><th class="n">change</th></tr></thead><tbody>{ft_steer()}</tbody></table></div>
-  <p class="legend">Same checkpoint with and without risk-gated guidance. * as above. Neighbour and tower rows are 2 runs with steering on; for the fine-tuned models the near-base and clean rows are 1 run, and frozen + guidance on clean is 1 run.</p></div>
+  <p class="legend">Same checkpoint with and without risk-gated guidance. * as above. Neighbour and tower rows are 2 runs with steering on, except FT-Adj+Clean (1 run); for the fine-tuned models the near-base and clean rows are 1 run, and frozen + guidance on clean is 1 run.</p></div>
   <p class="takeaway">With repeats in, the specialist (neighbour scenes only, 16k steps) gains 10 points on its own scenes, which is within noise, and loses 29 points when the target moves 14 cm (p = 0.001, seen in both runs). Steering the frozen policy gains 18 points on neighbour scenes and 26 on towers, and costs nothing measurable on clean or moved-target scenes.</p>
-  <p class="takeaway">Steering still works after fine-tuning. On FT-Clean it adds 18 points on neighbour scenes (p = 0.01) and 18 on towers (p = 0.06), about what it adds to the frozen policy. But no fine-tune plus steering is measurably better than the frozen policy plus steering on any scene type, and FT-Clean and the specialist keep their moved-target losses. Steering only avoids collisions; it cannot restore reach that fine-tuning lost.</p>
+  <p class="takeaway">Steering still works after fine-tuning. On FT-Clean it adds 18 points on neighbour scenes (p = 0.01) and 18 on towers (p = 0.06), about what it adds to the frozen policy. <b>The neighbour + clean model is the first fine-tune with a clear gain.</b> FT-Adj+Clean gains 21 points on neighbour scenes (p = 0.005), level with steering (+18), and keeps its clean-scene success (84% vs 82%). It still loses 15 points when the target moves (p = 0.02), about half the specialist's loss. Compared directly with the specialist, it is 14 points better on moved targets (p = 0.04) and 11 better on neighbour scenes (p = 0.14, within noise). It also had nearly twice as many demos, so "clean scenes" and "more data" are not separated here.</p>
+  <p class="takeaway">No fine-tune plus steering is measurably better than the frozen policy plus steering on any scene type. On moved targets, steering did not repair the losses of FT-Clean or the specialist. Steering only avoids collisions; it cannot restore reach that fine-tuning lost.</p>
   <p class="takeaway warn">Limits: one training run per model, so a different seed could behave differently; 31–60 scenes per type; many comparisons, none corrected. A correction too: an earlier version reported +14 for steering FT-Mix on neighbour scenes from one run. With two runs it is +6, within noise.</p>
   {gallery("ft")}
   <div class="panel"><h3>A mistake and its fix</h3><p>On Dec 16 at 17:59 the GPU fell off the bus during FT-Adjacent training (kernel error Xid 79, reboot required). My queue did not notice: each later evaluation "finished" in seconds with no episodes, and nothing ran for a day. The queue now checks the GPU before every step and refuses to continue when a run produces no episodes, and it resumes itself after the reboot.</p></div>
@@ -809,11 +813,13 @@ def main():
     <li><span><span class="tag part">mixed</span></span><span><b>FT-Mix and FT-Clean</b> (2 runs each): neither clearly beats the frozen policy on perturbed scenes; FT-Clean +11 points on clean, −21 near the base.</span></li>
     <li><span><span class="tag ok">done</span></span><span><b>FT-Adjacent specialist at 16k steps</b>, repeated, steering off and on: +10 on its own neighbour scenes (within noise), −29 with the target moved 14 cm.</span></li>
     <li><span><span class="tag ok">done</span></span><span><b>Steering on top of every fine-tune</b>: still helps on neighbour and tower scenes for FT-Clean and the specialist, never repairs the moved-target loss.</span></li>
-    <li><span><span class="tag part">running</span></span><span><b>Neighbour + clean demos</b> (FT-Adj+Clean, 16k steps): does adding clean scenes prevent the losses? Training started Dec 31 23:22.</span></li>
+    <li><span><span class="tag ok">done</span></span><span><b>Neighbour + clean demos</b> (FT-Adj+Clean, 16k steps, 2 runs): +21 on neighbour scenes, no loss on clean scenes, −15 with the target moved 14 cm.</span></li>
+    <li><span><span class="tag part">running</span></span><span><b>Blending the specialist with the released policy</b>, started Jan 1 06:44.</span></li>
   </ul></div>
   <div class="panel"><h3>What comes next</h3><ul class="plain">
-    <li>Blend the specialist with the released policy (25 / 50 / 75%): can we keep the gain without the loss? Queued.</li>
+    <li>Blend the specialist with the released policy (25 / 50 / 75%): can we keep the gain without the loss? Running.</li>
     <li>Check the 8k specialist with averaged weights: was its dip real or unfinished training? Queued.</li>
+    <li>Complete steering on FT-Adj+Clean: second runs, plus clean and moved-target scenes. Queued.</li>
     <li>Record moved-target scenes where the frozen policy succeeds and the specialist fails; the clips above do not show that loss. Queued.</li>
     <li>Then fine-tune on the robot's own steered successes, and test an unseen combination (neighbour clutter plus a moved target).</li>
     <li>A reaching/posture-aware steering cost for the near-base scenes.</li>

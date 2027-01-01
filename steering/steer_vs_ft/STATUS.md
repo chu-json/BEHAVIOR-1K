@@ -1,17 +1,14 @@
-# STATUS (updated 2026-12-31)
+# STATUS (updated 2027-01-01 07:00)
 
-**Running:** user unit `tb-ftfill` (tb/queue_ftfill.sh, started Dec 31 11:36, roughly a day in total). Phases A (FT-Adj 16k
-repeats + steering), B (clips), C (steering on the other fine-tunes), D (FT-Adj+Clean training + evaluation).
-Log: ext/toyblocks/runs/queue_ftfill.log; phase markers queue_ftfill.{A,B,C,D}. Resumes by itself after a reboot (tb-resume.service).
-`tb-interp` (tb/queue_interp.sh, weight blends) is waiting for phase D; relaunch it by hand after a reboot.
-`tb-vid2` (tb/queue_vid2.sh, moved-target clips) is waiting for tb-interp; same caveat.
-Do NOT edit queue_ftfill.sh while it runs, or start a second eval pipeline (fixed ports 8000/8001).
-**Done:** clean gate, noise floor, perturbed families, permission switch, gap / tower / reach sweeps, grasp-mode
-repeats, FT data audit, FT-Mix, FT-Clean, FT-Adjacent (2k/4k/8k/16k), steering on fine-tuned checkpoints.
-**Phase A done Dec 31 15:49:** FT-Adj 16k is fully evaluated. No significant own-family gain (+10), 29 points lost on moved targets, never
-significantly better than frozen + steering (results/ft_adj_direct.md). B (clips) done 16:23; C (steering on every fine-tune) done 23:22: steering helps on neighbour / tower after fine-tuning too, but no fine-tune + steering beats frozen + steering. D (FT-Adj+Clean) is training.
-**Latest result (Dec 20 queue, analysed Dec 31):** results/ft_adj_v1.md, results/all_results.md. The specialist has
-no significant gain on its own family and loses 28 points on moved-target scenes at 16k; steering still helps on
-top of fine-tuned models.
-**Next:** weight interpolation frozen <-> specialist, then steer-then-distil, then unseen combined perturbation (IDEAS.md section 4).
-**Report:** report/steer_vs_ft_log.html, rebuilt Dec 31 23:30; page https://claude.ai/artifact/4rKAuodhDEyAHV753KE3Co (new; the Dec 18 page is not reachable from this login).
+**Running, one after the other** (never start a second eval pipeline: fixed ports 8000/8001; do not edit a queue script while it runs):
+1. `tb-interp` (tb/queue_interp.sh): blends of frozen and specialist weights, then FT-Adj 8k with averaged weights. Started Jan 1 06:44, ~10 h.
+2. `tb-vid2` (tb/queue_vid2.sh): moved-target clips where frozen succeeds and the specialist fails.
+3. `tb-replay2` (tb/queue_replay2.sh): remaining steering runs on FT-Adj+Clean.
+Logs: ext/toyblocks/runs/queue_{interp,vid2,replay2}.log, markers queue_*.DONE. None restart after a reboot; relaunch each with
+`systemd-run --user --unit=tb-NAME --collect /bin/bash <path>`, in this order (finished runs are skipped).
+**Done:** queue_ftfill (all phases A-D): every fine-tuned model has 2 unsteered runs at its final checkpoint on every family.
+**Latest result:** FT-Adj+Clean is the first fine-tune with a clear gain on its own family (+21, level with steering's +18), without losing clean
+scenes, but it still loses 15 points on moved targets. The specialist loses 29 there and gains +10 (n.s.) at home. Steering helps on
+neighbour / tower before and after fine-tuning; no fine-tune + steering measurably beats frozen + steering. See results/ft_adj_direct.md.
+**Next:** analyse blends and averaged weights, then steer-then-distil, equal-demo-count replay control, unseen combined perturbation (IDEAS.md section 4).
+**Report:** report/steer_vs_ft_log.html; page https://claude.ai/artifact/4rKAuodhDEyAHV753KE3Co

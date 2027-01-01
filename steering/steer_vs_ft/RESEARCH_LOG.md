@@ -406,3 +406,18 @@ Tables: results/ft_adj_v1.md, results/ft_adj_direct.md (now all models), results
   from one run, is +24 (p=0.007) on 31 scenes with two runs. FT-Adj 8k tower: +26 -> +11 (n.s.).
 - Report: ft charts now use the same 60 clean scenes for every arm (FT-Mix / FT-Clean rows used 30) and all repeats. The Dec 18 artifact cannot
   be opened by this login, so the report is a new private page (link in ../REPORTS.md).
+
+## 2027-01-01 07:00 — phase D done: neighbour + clean demos (FT-Adj+Clean). queue_ftfill complete
+Tables regenerated (ft_adj_v1, ft_adj_direct, all_results). 16k steps, 2 unsteered runs per family, paired vs frozen, p uncorrected.
+- skill1: neighbour 0.42 -> 0.64 (+21 [+9,+34], p=0.005; runs 0.58 / 0.70); clean 0.82 -> 0.84 (+2); tower 0.50 -> 0.61 (+11, n.s.);
+  target moved 0.78 -> 0.62 (-15 [-26,-5], p=0.018; runs 0.58 / 0.68). Whole task: +10 n.s. / +2 / +19 (p=0.035) / -6 n.s.
+- FIRST fine-tune with a clear gain on its own family. Level with frozen + steering there (+4, n.s.; task -9, n.s.), behind it on moved
+  targets (-16, p=0.021; task -15, p=0.029). This replaces "no fine-tune gains on its own family".
+- Prediction 3 HELD: replay fixes the clean loss, not the moved-target loss. But the loss is about half the specialist's: direct comparison
+  +14 [+2,+25], p=0.035 on moved targets, +11 (p=0.14) neighbour, +9 (p=0.11) clean.
+- Confound: 218 demos vs 121 at the same 16k steps, so "clean scenes" vs "more / more varied data" is not separated.
+- 8k checkpoint (1 run) is already the same: +18 / -1 / -15 / +15. It is also mid-schedule and shows no dip, so an un-annealed schedule alone
+  does not explain the specialist's 8k dip; the averaged-weights run (tb-interp) tests this directly.
+- Steering on top (1 run): neighbour 0.75 (+11, n.s.), tower 0.71 (+10, n.s.). Neighbour vs frozen + steering +15 [-2,+32], p=0.14.
+  Best neighbour number so far but a single run: second runs + clean + moved target queued (tb/queue_replay2.sh, unit tb-replay2, after tb-vid2).
+Next control to consider: 121 neighbour demos vs 121 mixed demos (same count), and replay with moved-target demos.
