@@ -30,6 +30,11 @@ for e in 0 4 6; do sc="Target moved 14 cm toward the base (scene $e)"
   add vid_reach14_ftmix $e "$sc" "FT-Mix (fine-tuned, steering off)"; add vid_reach14_ftclean $e "$sc" "FT-Clean (fine-tuned, steering off)"
   add vid_reach14_ftadj16k $e "$sc" "FT-Adjacent 16k (specialist, steering off)"
 done
+# scenes picked BECAUSE outcomes differ (see queue_vid2.sh): both frozen runs solved the first pick + place, both 16k runs failed; 62 is the reverse
+for e in 7 13 16 45 51 62; do sc="Target moved 14 cm toward the base (scene $e)"
+  add vid_reach14b_none $e "$sc" "Frozen policy, steering off"; add vid_reach14b_adapt $e "$sc" "Frozen + risk-gated guidance"
+  add vid_reach14b_ftadj16k $e "$sc" "FT-Adjacent 16k (specialist, steering off)"
+done
 for e in 1 2; do add vid_ontop_none $e "Block placed on the target, movable (scene $e)" "Frozen policy, steering off"; done
 # ONLY=ftadj16k JSON=clips_ftadj16k.json build_clips.sh  -> build just the matching runs into their own metadata file
 if [ -n "${ONLY:-}" ]; then K=(); for s in "${S[@]}"; do [[ "${s%%:*}" == *"$ONLY"* ]] && K+=("$s"); done; S=("${K[@]}"); fi

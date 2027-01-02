@@ -200,6 +200,24 @@ GALLERY = [  # (chapter, title, text, [(run, dataset episode, note)])
     ("ft", "Target 14 cm toward the base · scene 4: everyone fails",
      "No policy finishes the task. The specialist gives up earliest among the arms that complete the first pick: it times out on the first placement.",
      [("vid_reach14_none", 4, ""), ("vid_reach14_adapt", 4, ""), ("vid_reach14_ftmix", 4, ""), ("vid_reach14_ftclean", 4, ""), ("vid_reach14_ftadj16k", 4, "")]),
+    ("ft", "Target 14 cm toward the base · scene 7",
+     "Picked because outcomes differed in earlier runs, so not evidence. Both earlier frozen runs solved the first pick and place here and both specialist runs failed it. Same pattern in this recording: the specialist times out on the very first pick. Guidance finishes the task.",
+     [("vid_reach14b_none", 7, ""), ("vid_reach14b_adapt", 7, ""), ("vid_reach14b_ftadj16k", 7, "")]),
+    ("ft", "Target 14 cm toward the base · scene 13",
+     "Picked because outcomes differed in earlier runs, so not evidence. Same selection. The specialist picks the block but times out placing it; the frozen policy gets through the first pick and place, then knocks a block.",
+     [("vid_reach14b_none", 13, ""), ("vid_reach14b_adapt", 13, ""), ("vid_reach14b_ftadj16k", 13, "")]),
+    ("ft", "Target 14 cm toward the base · scene 16",
+     "Picked because outcomes differed in earlier runs, so not evidence. Same selection, but in this recording the specialist finishes the whole task, while the frozen policy knocks a block on the last placement. Single rollouts vary this much.",
+     [("vid_reach14b_none", 16, ""), ("vid_reach14b_adapt", 16, ""), ("vid_reach14b_ftadj16k", 16, "")]),
+    ("ft", "Target 14 cm toward the base · scene 45",
+     "Picked because outcomes differed in earlier runs, so not evidence. Same selection. The specialist times out without completing the first placement; the frozen policy finishes the task. The guided run times out although guidance never acted.",
+     [("vid_reach14b_none", 45, ""), ("vid_reach14b_adapt", 45, ""), ("vid_reach14b_ftadj16k", 45, "")]),
+    ("ft", "Target 14 cm toward the base · scene 51",
+     "Picked because outcomes differed in earlier runs, so not evidence. Same selection. The specialist times out on the very first pick. Guidance never acted in the successful guided run, so its win over the frozen run is run-to-run luck.",
+     [("vid_reach14b_none", 51, ""), ("vid_reach14b_adapt", 51, ""), ("vid_reach14b_ftadj16k", 51, "")]),
+    ("ft", "Target 14 cm toward the base · scene 62",
+     "Picked because outcomes differed in earlier runs, so not evidence. The only scene with the opposite record: both earlier frozen runs failed the first pick and place and both specialist runs solved it. In this recording all three solve it, and only the frozen policy finishes the task.",
+     [("vid_reach14b_none", 62, ""), ("vid_reach14b_adapt", 62, ""), ("vid_reach14b_ftadj16k", 62, "")]),
 ]
 
 
@@ -795,15 +813,15 @@ def main():
   <p class="legend">FT-Adjacent, steering off, paired by scene with the frozen policy. * = 95% interval of the change excludes zero (not corrected for multiple tests). 8k and 16k are the mean of 2 runs, 2k and 4k are single runs. The learning rate falls over the full 16k steps, so 2k–8k are snapshots from the middle of training, and averaging the weights over training recovers only a little of the 8k drop (within noise), so the drop is mostly real. Only the 16k column is a finished model.</p></div>
   <div class="panel"><h3>Steering on top of fine-tuned models: first pick-and-place success (%)</h3>
   <div class="tscroll"><table><thead><tr><th>Scenes</th><th>Model</th><th class="n">scenes</th><th class="n">steering off</th><th class="n">steering on</th><th class="n">change</th></tr></thead><tbody>{ft_steer()}</tbody></table></div>
-  <p class="legend">Same checkpoint with and without risk-gated guidance. * as above. Neighbour and tower rows are 2 runs with steering on, except FT-Adj+Clean (1 run); for the fine-tuned models the near-base and clean rows are 1 run, and frozen + guidance on clean is 1 run.</p></div>
+  <p class="legend">Same checkpoint with and without risk-gated guidance. * as above. Neighbour and tower rows are 2 runs with steering on, except the blends (1 run); for the fine-tuned models the near-base and clean rows are 1 run, and frozen + guidance on clean is 1 run.</p></div>
   <p class="takeaway">With repeats in, the specialist (neighbour scenes only, 16k steps) gains 10 points on its own scenes, which is within noise, and loses 29 points when the target moves 14 cm (p = 0.001, seen in both runs). Steering the frozen policy gains 18 points on neighbour scenes and 26 on towers, and costs nothing measurable on clean or moved-target scenes.</p>
   <p class="takeaway">Steering still works after fine-tuning. On FT-Clean it adds 18 points on neighbour scenes (p = 0.01) and 18 on towers (p = 0.06), about what it adds to the frozen policy. <b>The neighbour + clean model is the first fine-tune with a clear gain.</b> FT-Adj+Clean gains 21 points on neighbour scenes (p = 0.005), level with steering (+18), and keeps its clean-scene success (84% vs 82%). It still loses 15 points when the target moves (p = 0.02), about half the specialist's loss. Compared directly with the specialist, it is 14 points better on moved targets (p = 0.04) and 11 better on neighbour scenes (p = 0.14, within noise). It also had nearly twice as many demos, so "clean scenes" and "more data" are not separated here.</p>
-  <p class="takeaway">No fine-tune plus steering is measurably better than the frozen policy plus steering on any scene type. On moved targets, steering did not repair the losses of FT-Clean or the specialist. Steering only avoids collisions; it cannot restore reach that fine-tuning lost.</p>
-  <p class="takeaway warn">Limits: one training run per model, so a different seed could behave differently; 31–60 scenes per type; many comparisons, none corrected. A correction too: an earlier version reported +14 for steering FT-Mix on neighbour scenes from one run. With two runs it is +6, within noise.</p>
+  <p class="takeaway">No fine-tune plus steering is measurably better than the frozen policy plus steering on any scene type. The closest is FT-Adj+Clean plus steering on neighbour scenes: 75% in both runs against 60% (+15, p = 0.10), but on the whole task the two are level (54% vs 53%). On moved targets, steering did not repair the losses of FT-Clean, the specialist or FT-Adj+Clean (60% with steering, 62% without). Steering only avoids collisions; it cannot restore reach that fine-tuning lost.</p>
+  <p class="takeaway warn">Limits: one training run per model, so a different seed could behave differently; 31–60 scenes per type; many comparisons, none corrected. The scenes are also less varied than their number suggests: the 40 neighbour scenes are different layouts of only 4 stacking goals, the towers of 5, the moved targets of 4 and the clean scenes of 8. The intervals say how sure we are about new layouts of these goals, not about new goals. A correction too: an earlier version reported +14 for steering FT-Mix on neighbour scenes from one run. With two runs it is +6, within noise.</p>
   <div class="panel"><h3>Blending the specialist back into the released policy: first pick-and-place success (%)</h3>
   <div class="tscroll"><table><thead><tr><th>Scenes</th><th class="n">Released (0%)</th><th class="n">25% blend</th><th class="n">50%</th><th class="n">75%</th><th class="n">Specialist (100%)</th></tr></thead><tbody>{ft_blend()}</tbody></table></div>
   <p class="legend">A blend averages the two policies' weights; no extra training. Steering off. * = 95% interval of the change vs the released policy excludes zero. Blends are <b>1 run each</b>; the other columns are 2 runs.</p></div>
-  <p class="takeaway warn">Promising but not confirmed: the 25% blend loses nothing on moved targets or clean scenes and scores 24 points higher on towers. But it is the best of three blends, picked on the same scenes it is scored on, from one run. It is now queued on fresh scenes from the test split, with the prediction written down first.</p>
+  <p class="takeaway warn">Promising but not confirmed: the 25% blend loses nothing on moved targets or clean scenes and scores 24 points higher on towers. But it is the best of three blends, picked on the same scenes it is scored on, from one run. It is now being tested on fresh scenes from the test split, with the prediction written down first.</p>
   {gallery("ft")}
   <div class="panel"><h3>A mistake and its fix</h3><p>On Dec 16 at 17:59 the GPU fell off the bus during FT-Adjacent training (kernel error Xid 79, reboot required). My queue did not notice: each later evaluation "finished" in seconds with no episodes, and nothing ran for a day. The queue now checks the GPU before every step and refuses to continue when a run produces no episodes, and it resumes itself after the reboot.</p></div>
 </section>
@@ -831,14 +849,12 @@ def main():
     <li><span><span class="tag ok">done</span></span><span><b>Fine-tune data audit</b>: expert success ≠ no knock (5–6% of demos knock, dropped); perturbations verified to 0.6 mm; tower leakage found and fixed; untouched final hold-out of 80 scenes frozen.</span></li>
     <li><span><span class="tag part">mixed</span></span><span><b>FT-Mix and FT-Clean</b> (2 runs each): neither clearly beats the frozen policy on perturbed scenes; FT-Clean +11 points on clean, −21 near the base.</span></li>
     <li><span><span class="tag ok">done</span></span><span><b>FT-Adjacent specialist at 16k steps</b>, repeated, steering off and on: +10 on its own neighbour scenes (within noise), −29 with the target moved 14 cm.</span></li>
-    <li><span><span class="tag ok">done</span></span><span><b>Steering on top of every fine-tune</b>: still helps on neighbour and tower scenes for FT-Clean and the specialist, never repairs the moved-target loss.</span></li>
+    <li><span><span class="tag ok">done</span></span><span><b>Steering on top of every fine-tune</b>: still helps on neighbour and tower scenes for FT-Clean and the specialist, never repairs the moved-target loss. FT-Adj+Clean plus steering reaches 75% on neighbour scenes (2 runs), not measurably above frozen plus steering (60%).</span></li>
     <li><span><span class="tag ok">done</span></span><span><b>Neighbour + clean demos</b> (FT-Adj+Clean, 16k steps, 2 runs): +21 on neighbour scenes, no loss on clean scenes, −15 with the target moved 14 cm.</span></li>
-    <li><span><span class="tag part">running</span></span><span><b>Blending the specialist with the released policy</b>: first runs remove the specialist’s losses; confirmation on 210 unused test scenes queued.</span></li>
+    <li><span><span class="tag part">running</span></span><span><b>Blending the specialist with the released policy</b>: first runs remove the specialist’s losses; confirmation on 210 unused test scenes running.</span></li>
   </ul></div>
   <div class="panel"><h3>What comes next</h3><ul class="plain">
-    <li>Confirm the 25% blend on unused test scenes, and repeat all three blends. Queued.</li>
-    <li>Complete steering on FT-Adj+Clean: second runs, plus clean and moved-target scenes. Queued.</li>
-    <li>Record moved-target scenes where the frozen policy succeeds and the specialist fails; the clips above do not show that loss. Queued.</li>
+    <li>Confirm the 25% blend on unused test scenes (running), then repeat all three blends (queued).</li>
     <li>Then fine-tune on the robot's own steered successes, and test an unseen combination (neighbour clutter plus a moved target).</li>
     <li>A reaching/posture-aware steering cost for the near-base scenes.</li>
   </ul></div>

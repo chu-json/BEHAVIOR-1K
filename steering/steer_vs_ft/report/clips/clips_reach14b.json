@@ -1,0 +1,340 @@
+[
+ {
+  "run": "vid_reach14b_none",
+  "ep": 7,
+  "scene": "Target moved 14 cm toward the base (scene 7)",
+  "arm": "Frozen policy, steering off",
+  "outcome": "FAILED: timed out during 'pick block_blue' (2 steps done)",
+  "task": "stack the blue block on the white block on the J block on the table, ensure the blue block is clear, rotate the J block to orientation o2",
+  "steps": [
+   "pick block_white",
+   "place block_white on block_j",
+   "pick block_blue"
+  ],
+  "frames": 1720,
+  "steered_calls": 0,
+  "calls": 68,
+  "knock_steps": [],
+  "file": "vid_reach14b_none_ep007.mp4"
+ },
+ {
+  "run": "vid_reach14b_adapt",
+  "ep": 7,
+  "scene": "Target moved 14 cm toward the base (scene 7)",
+  "arm": "Frozen + risk-gated guidance",
+  "outcome": "SUCCESS",
+  "task": "stack the blue block on the white block on the J block on the table, ensure the blue block is clear, rotate the J block to orientation o2",
+  "steps": [
+   "pick block_white",
+   "place block_white on block_j",
+   "pick block_white",
+   "place block_white on block_j",
+   "pick block_blue",
+   "place block_blue on block_white"
+  ],
+  "frames": 1464,
+  "steered_calls": 6,
+  "calls": 59,
+  "knock_steps": [],
+  "file": "vid_reach14b_adapt_ep007.mp4"
+ },
+ {
+  "run": "vid_reach14b_ftadj16k",
+  "ep": 7,
+  "scene": "Target moved 14 cm toward the base (scene 7)",
+  "arm": "FT-Adjacent 16k (specialist, steering off)",
+  "outcome": "FAILED: timed out during 'pick block_white' (0 steps done)",
+  "task": "stack the blue block on the white block on the J block on the table, ensure the blue block is clear, rotate the J block to orientation o2",
+  "steps": [
+   "pick block_white"
+  ],
+  "frames": 1715,
+  "steered_calls": 0,
+  "calls": 68,
+  "knock_steps": [],
+  "file": "vid_reach14b_ftadj16k_ep007.mp4"
+ },
+ {
+  "run": "vid_reach14b_none",
+  "ep": 13,
+  "scene": "Target moved 14 cm toward the base (scene 13)",
+  "arm": "Frozen policy, steering off",
+  "outcome": "FAILED: knocked a block during 'pick block_3' (2 steps done)",
+  "task": "stack the 3 block on the P block on the blue block on the table, ensure the 3 block is clear, rotate the 3 block to orientation o2, rotate the P block to orientation o2 or o4",
+  "steps": [
+   "pick block_p",
+   "place block_p on block_blue",
+   "pick block_3"
+  ],
+  "frames": 1154,
+  "steered_calls": 0,
+  "calls": 47,
+  "knock_steps": [
+   1153
+  ],
+  "file": "vid_reach14b_none_ep013.mp4"
+ },
+ {
+  "run": "vid_reach14b_adapt",
+  "ep": 13,
+  "scene": "Target moved 14 cm toward the base (scene 13)",
+  "arm": "Frozen + risk-gated guidance",
+  "outcome": "SUCCESS",
+  "task": "stack the 3 block on the P block on the blue block on the table, ensure the 3 block is clear, rotate the 3 block to orientation o2, rotate the P block to orientation o2 or o4",
+  "steps": [
+   "pick block_p",
+   "place block_p on block_blue",
+   "pick block_3",
+   "place block_3 on block_p"
+  ],
+  "frames": 708,
+  "steered_calls": 0,
+  "calls": 29,
+  "knock_steps": [],
+  "file": "vid_reach14b_adapt_ep013.mp4"
+ },
+ {
+  "run": "vid_reach14b_ftadj16k",
+  "ep": 13,
+  "scene": "Target moved 14 cm toward the base (scene 13)",
+  "arm": "FT-Adjacent 16k (specialist, steering off)",
+  "outcome": "FAILED: timed out during 'place block_p on block_blue' (1 step done)",
+  "task": "stack the 3 block on the P block on the blue block on the table, ensure the 3 block is clear, rotate the 3 block to orientation o2, rotate the P block to orientation o2 or o4",
+  "steps": [
+   "pick block_p",
+   "place block_p on block_blue"
+  ],
+  "frames": 1759,
+  "steered_calls": 0,
+  "calls": 71,
+  "knock_steps": [],
+  "file": "vid_reach14b_ftadj16k_ep013.mp4"
+ },
+ {
+  "run": "vid_reach14b_none",
+  "ep": 16,
+  "scene": "Target moved 14 cm toward the base (scene 16)",
+  "arm": "Frozen policy, steering off",
+  "outcome": "FAILED: knocked a block during 'place block_blue on block_white' (3 steps done)",
+  "task": "stack the blue block on the white block on the J block on the table, ensure the blue block is clear, rotate the J block to orientation o2",
+  "steps": [
+   "pick block_white",
+   "place block_white on block_j",
+   "pick block_blue",
+   "place block_blue on block_white"
+  ],
+  "frames": 904,
+  "steered_calls": 0,
+  "calls": 37,
+  "knock_steps": [
+   903
+  ],
+  "file": "vid_reach14b_none_ep016.mp4"
+ },
+ {
+  "run": "vid_reach14b_adapt",
+  "ep": 16,
+  "scene": "Target moved 14 cm toward the base (scene 16)",
+  "arm": "Frozen + risk-gated guidance",
+  "outcome": "SUCCESS",
+  "task": "stack the blue block on the white block on the J block on the table, ensure the blue block is clear, rotate the J block to orientation o2",
+  "steps": [
+   "pick block_white",
+   "place block_white on block_j",
+   "pick block_blue",
+   "place block_blue on block_white"
+  ],
+  "frames": 969,
+  "steered_calls": 2,
+  "calls": 39,
+  "knock_steps": [],
+  "file": "vid_reach14b_adapt_ep016.mp4"
+ },
+ {
+  "run": "vid_reach14b_ftadj16k",
+  "ep": 16,
+  "scene": "Target moved 14 cm toward the base (scene 16)",
+  "arm": "FT-Adjacent 16k (specialist, steering off)",
+  "outcome": "SUCCESS",
+  "task": "stack the blue block on the white block on the J block on the table, ensure the blue block is clear, rotate the J block to orientation o2",
+  "steps": [
+   "pick block_white",
+   "place block_white on block_j",
+   "pick block_blue",
+   "place block_blue on block_white"
+  ],
+  "frames": 734,
+  "steered_calls": 0,
+  "calls": 30,
+  "knock_steps": [],
+  "file": "vid_reach14b_ftadj16k_ep016.mp4"
+ },
+ {
+  "run": "vid_reach14b_none",
+  "ep": 45,
+  "scene": "Target moved 14 cm toward the base (scene 45)",
+  "arm": "Frozen policy, steering off",
+  "outcome": "SUCCESS",
+  "task": "stack the Z block on the 1 block on the blue block on the table, ensure the Z block is clear, rotate the 1 block to orientation o2, rotate the Z block to orientation o2 or o4 or o10 or o12",
+  "steps": [
+   "pick block_1",
+   "place block_1 on block_blue",
+   "pick block_z",
+   "place block_z on block_1"
+  ],
+  "frames": 651,
+  "steered_calls": 0,
+  "calls": 27,
+  "knock_steps": [],
+  "file": "vid_reach14b_none_ep045.mp4"
+ },
+ {
+  "run": "vid_reach14b_adapt",
+  "ep": 45,
+  "scene": "Target moved 14 cm toward the base (scene 45)",
+  "arm": "Frozen + risk-gated guidance",
+  "outcome": "FAILED: timed out during 'pick block_z' (2 steps done)",
+  "task": "stack the Z block on the 1 block on the blue block on the table, ensure the Z block is clear, rotate the 1 block to orientation o2, rotate the Z block to orientation o2 or o4 or o10 or o12",
+  "steps": [
+   "pick block_1",
+   "place block_1 on block_blue",
+   "pick block_z"
+  ],
+  "frames": 1645,
+  "steered_calls": 0,
+  "calls": 66,
+  "knock_steps": [],
+  "file": "vid_reach14b_adapt_ep045.mp4"
+ },
+ {
+  "run": "vid_reach14b_ftadj16k",
+  "ep": 45,
+  "scene": "Target moved 14 cm toward the base (scene 45)",
+  "arm": "FT-Adjacent 16k (specialist, steering off)",
+  "outcome": "FAILED: timed out during 'place block_1 on block_blue' (1 step done)",
+  "task": "stack the Z block on the 1 block on the blue block on the table, ensure the Z block is clear, rotate the 1 block to orientation o2, rotate the Z block to orientation o2 or o4 or o10 or o12",
+  "steps": [
+   "pick block_1",
+   "place block_1 on block_blue",
+   "pick block_1"
+  ],
+  "frames": 1645,
+  "steered_calls": 0,
+  "calls": 66,
+  "knock_steps": [],
+  "file": "vid_reach14b_ftadj16k_ep045.mp4"
+ },
+ {
+  "run": "vid_reach14b_none",
+  "ep": 51,
+  "scene": "Target moved 14 cm toward the base (scene 51)",
+  "arm": "Frozen policy, steering off",
+  "outcome": "FAILED: knocked a block during 'place block_blue on block_white' (3 steps done)",
+  "task": "stack the blue block on the white block on the red block on the table, ensure the blue block is clear",
+  "steps": [
+   "pick block_white",
+   "place block_white on block_red1",
+   "pick block_blue",
+   "place block_blue on block_white",
+   "pick block_blue"
+  ],
+  "frames": 952,
+  "steered_calls": 0,
+  "calls": 39,
+  "knock_steps": [
+   951
+  ],
+  "file": "vid_reach14b_none_ep051.mp4"
+ },
+ {
+  "run": "vid_reach14b_adapt",
+  "ep": 51,
+  "scene": "Target moved 14 cm toward the base (scene 51)",
+  "arm": "Frozen + risk-gated guidance",
+  "outcome": "SUCCESS",
+  "task": "stack the blue block on the white block on the red block on the table, ensure the blue block is clear",
+  "steps": [
+   "pick block_white",
+   "place block_white on block_red1",
+   "pick block_blue",
+   "place block_blue on block_white"
+  ],
+  "frames": 764,
+  "steered_calls": 0,
+  "calls": 31,
+  "knock_steps": [],
+  "file": "vid_reach14b_adapt_ep051.mp4"
+ },
+ {
+  "run": "vid_reach14b_ftadj16k",
+  "ep": 51,
+  "scene": "Target moved 14 cm toward the base (scene 51)",
+  "arm": "FT-Adjacent 16k (specialist, steering off)",
+  "outcome": "FAILED: timed out during 'pick block_white' (0 steps done)",
+  "task": "stack the blue block on the white block on the red block on the table, ensure the blue block is clear",
+  "steps": [
+   "pick block_white"
+  ],
+  "frames": 1459,
+  "steered_calls": 0,
+  "calls": 59,
+  "knock_steps": [],
+  "file": "vid_reach14b_ftadj16k_ep051.mp4"
+ },
+ {
+  "run": "vid_reach14b_none",
+  "ep": 62,
+  "scene": "Target moved 14 cm toward the base (scene 62)",
+  "arm": "Frozen policy, steering off",
+  "outcome": "SUCCESS",
+  "task": "stack the Z block on the 1 block on the blue block on the table, ensure the Z block is clear, rotate the 1 block to orientation o2, rotate the Z block to orientation o2 or o4 or o10 or o12",
+  "steps": [
+   "pick block_1",
+   "place block_1 on block_blue",
+   "pick block_z",
+   "place block_z on block_1"
+  ],
+  "frames": 778,
+  "steered_calls": 0,
+  "calls": 32,
+  "knock_steps": [],
+  "file": "vid_reach14b_none_ep062.mp4"
+ },
+ {
+  "run": "vid_reach14b_adapt",
+  "ep": 62,
+  "scene": "Target moved 14 cm toward the base (scene 62)",
+  "arm": "Frozen + risk-gated guidance",
+  "outcome": "FAILED: timed out (4 steps done)",
+  "task": "stack the Z block on the 1 block on the blue block on the table, ensure the Z block is clear, rotate the 1 block to orientation o2, rotate the Z block to orientation o2 or o4 or o10 or o12",
+  "steps": [
+   "pick block_1",
+   "place block_1 on block_blue",
+   "pick block_z",
+   "place block_z on block_1"
+  ],
+  "frames": 1448,
+  "steered_calls": 1,
+  "calls": 58,
+  "knock_steps": [],
+  "file": "vid_reach14b_adapt_ep062.mp4"
+ },
+ {
+  "run": "vid_reach14b_ftadj16k",
+  "ep": 62,
+  "scene": "Target moved 14 cm toward the base (scene 62)",
+  "arm": "FT-Adjacent 16k (specialist, steering off)",
+  "outcome": "FAILED: timed out during 'pick block_z' (2 steps done)",
+  "task": "stack the Z block on the 1 block on the blue block on the table, ensure the Z block is clear, rotate the 1 block to orientation o2, rotate the Z block to orientation o2 or o4 or o10 or o12",
+  "steps": [
+   "pick block_1",
+   "place block_1 on block_blue",
+   "pick block_z"
+  ],
+  "frames": 1705,
+  "steered_calls": 0,
+  "calls": 69,
+  "knock_steps": [],
+  "file": "vid_reach14b_ftadj16k_ep062.mp4"
+ }
+]

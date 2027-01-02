@@ -445,3 +445,18 @@ Arms: frozen x2, blend 25% x2, frozen + steering, FT-Adj+Clean, specialist, blen
 - SAFETY: moved target and clean each >= -5 (point estimate); the CI will be about +-12, so this cannot prove "no loss".
 - Also predicted: frozen + steering beats frozen on the pooled scenes; the specialist loses >= 15 on moved targets.
 Only the 25% blend is tested, so there is no new selection. Problems repeat across scenes, so also report a problem-clustered CI.
+
+## 2027-01-01 17:03 — steering on FT-Adj+Clean complete (queue_replay2), moved-target clips, analysis script for the confirmation
+Tables: results/ft_adj_v1.md, results/ft_adj_direct.md. Paired, p uncorrected.
+- FT-Adj+Clean + steering, skill1: neighbour 0.75 in both runs (+11 over unsteered, p=0.077), tower 0.73 (2 runs, +11, p=0.090), clean 0.85 and
+  moved target 0.60 (1 run each, +1 / -2). Steering again adds on clutter and does not repair the moved-target loss.
+- Against frozen + steering: neighbour skill1 +15 [+0,+30], p=0.098, but whole task +1 (0.54 vs 0.53); tower -3; clean -2; moved target -19
+  (p=0.010). "No fine-tune + steering measurably beats frozen + steering" stands; neighbour skill1 is the closest case.
+- Clips vid_reach14b (scenes chosen on outcome, not evidence): of the 5 "specialist loses" scenes the new recording repeats the first pick+place
+  failure in 4 (16 succeeds); in the one "specialist wins" scene (62) all three arms solve it.
+- LIMIT, found while writing the analysis: few distinct goals. Dev: neighbour 4, tower 5, moved target 4, clean 8 goals. Test selection: neighbour 9,
+  tower 4, neighbour + tower pooled 9, moved target 11, clean 35. Per-scene CIs cover new layouts of these goals, not new goals.
+- tb/confirm_analysis.py written before any Test run had finished; checked with --dry-run on dev runs. Plan unchanged: the verdict uses the
+  per-scene CI. The by-goal CI has only 9 clusters and is probably too narrow, so it only shows whether one goal drives the result.
+- Power, noted in advance: on dev the pooled CI is about +-11 (71 scenes, one blend run). A true gain of +5 to +10 can easily miss significance
+  with 90 scenes, so "not confirmed" would not mean "no gain".
