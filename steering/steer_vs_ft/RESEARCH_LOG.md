@@ -460,3 +460,24 @@ Tables: results/ft_adj_v1.md, results/ft_adj_direct.md. Paired, p uncorrected.
   per-scene CI. The by-goal CI has only 9 clusters and is probably too narrow, so it only shows whether one goal drives the result.
 - Power, noted in advance: on dev the pooled CI is about +-11 (71 scenes, one blend run). A true gain of +5 to +10 can easily miss significance
   with 90 scenes, so "not confirmed" would not mean "no gain".
+
+## 2027-01-02 04:59 — fresh Test scenes: the 25% blend is NOT confirmed, and steering's success gain shrinks too
+results/confirm_test.md (script committed before any Test run finished, a6b05d8, unchanged). skill1, Test 0-499, paired, p uncorrected.
+- PRIMARY FAILED: blend 25% minus frozen on neighbour + tower +1 [-8,+11] (neighbour -3, tower +10), predicted +5 to +15. Dev had +18.
+- SAFETY held (point estimates): moved target +8 n.s., clean +7 [+2,+13] p=0.053. Blending keeps general skill; it does not add the specialist's.
+- Secondary, not a planned test: blend on tower whole task +20 [+5,+35] p=0.034 (dev +31).
+- PREDICTION FAILED: frozen + steering on neighbour + tower +8 [-1,+17] p=0.13, 1 run (dev +21, 2 runs). Neighbour +2 (dev +18), tower +18 p=0.039.
+  Whole task +4 n.s. (dev +23).
+- PREDICTION HELD: specialist on moved targets -27 p<0.001 (dev -29). It also loses 28 on clean (p<0.001; dev -8 n.s.).
+- FT-Adj+Clean: neighbour +4 n.s. (dev +21), moved target -13 p=0.057 (dev -15), clean 0. Its own-family gain is not reproduced (1 run).
+- Specialist on neighbour +12 n.s. (dev +10).
+Exploratory, why steering gains less: it still removes knocks (neighbour + tower, whole episode 0.43 -> 0.22, -21 [-31,-9] p=0.001; dev -31), but on the
+first pick+place they become timeouts: knock 0.33 -> 0.11, timeout 0.13 -> 0.27 (dev: knock 0.40 -> 0.17, timeout 0.14 -> 0.16). Neighbour timeouts
+0.16 -> 0.35. Frozen is also better on fresh neighbour scenes (0.53 vs 0.42), which leaves less room.
+READING: what transfers to new scenes is (1) steering prevents knocks, (2) fine-tuning on narrow data loses moved targets. What does not clearly
+transfer is any SUCCESS gain beside a neighbour, by steering or by fine-tuning. Dev gains were inflated: few goals, and the same scenes reused since Dec 12.
+
+### Second Test runs (POST HOC, decided after the results above; tb/queue_test2.sh, unit tb-test2, after tb-confirm)
+One more run of frozen + steering, FT-Adj+Clean, specialist (all families) and blend + steering (neighbour, tower), steering first. The PRIMARY
+verdict stays NO whatever they show. Report run 1 and the 2-run mean. Expect: steering pooled skill1 +4 to +12, knocks -15 to -25.
+No tuning on these scenes: stalls under steering are to be studied on DEV scenes only. Test 500-999 stay untouched.
