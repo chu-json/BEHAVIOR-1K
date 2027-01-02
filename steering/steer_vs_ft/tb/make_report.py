@@ -589,9 +589,9 @@ def main():
 </style>
 <div class="wrap">
 <header>
-  <div class="eyebrow">ToyBlocks + ManiFlow-TB · Dec 11, 2026 – Jan 1, 2027 · new project, follows "Steerable Policy Log"</div>
+  <div class="eyebrow">ToyBlocks + ManiFlow-TB · Dec 11, 2026 – Jan 2, 2027 · new project, follows "Steerable Policy Log"</div>
   <h1>When is steering enough? First baselines on a cluttered block world</h1>
-  <p>New question from the mentor proposal: for a robot policy facing a changed scene, when does an inference-time fix (steering) suffice, and when do we need to retrain it? We moved to Ai2's ToyBlocks simulator with its released ManiFlow-TB policy, built a steering stack, a perturbed-scene generator and a permission switch, and ran the first baselines. Since then we fine-tuned the policy four ways and compared every version with steering on the same scenes. So far: where crowding is the problem, steering the released policy helps clearly. One fine-tune, trained on neighbour plus clean scenes, matches it beside a neighbour block, but that model and two of the other three get measurably worse when the target moves, and steering does not. The newest results are in the fine-tuning chapter.</p>
+  <p>New question from the mentor proposal: for a robot policy facing a changed scene, when does an inference-time fix (steering) suffice, and when do we need to retrain it? We moved to Ai2's ToyBlocks simulator with its released ManiFlow-TB policy, built a steering stack, a perturbed-scene generator and a permission switch, and ran the first baselines. Since then we fine-tuned the policy four ways and compared every version with steering on the same scenes. On the scenes we developed on, steering the released policy helped clearly with clutter, and one fine-tune matched it beside a neighbour block. On 210 fresh scenes most of those gains shrink: steering still prevents knocks, but success rises only 8 points, within noise. What holds on both sets is the cost of narrow fine-tuning: the specialist gets much worse when the target moves. The newest results come first.</p>
   <div class="timeline">
     <div><div class="date">Dec 11</div><div class="what">Platform chosen, installed, FK checked</div></div>
     <div><div class="date">Dec 11</div><div class="what">Steering stack + perturbed scenes</div></div>
